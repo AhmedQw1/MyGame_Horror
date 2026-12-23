@@ -30,6 +30,7 @@ namespace MonsterSuit
         public static float Level(Bus b) { var o = Options.Now; return b == Bus.Effects ? o.effects : b == Bus.Monsters ? o.monsters : b == Bus.Ambience ? o.ambience : o.music; }
 
         /// <summary>A wall takes the bright part of a sound away. Far-off steps next door sound like steps next door.</summary>
+        public static float Wall(Vector3 at) => Muffle(at);
         static float Muffle(Vector3 at)
         {
             var cam = Camera.main; if (cam == null) return 22000f; var ear = cam.transform.position; float d = Vector3.Distance(at, ear); if (d < 1.5f) return 22000f;

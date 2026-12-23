@@ -6,8 +6,6 @@ using UnityEngine.AI;
 
 namespace MonsterSuit
 {
-    public enum Blame : byte { Seen, Locker, Moved, NoAir, Dressed, Pattern, Car }
-
     public enum Mood : byte { Away, Ride, Patrol, Approach, Inspect, Check, Chase, Search, Leave, Grab }
 
     /// <summary>
@@ -15,13 +13,10 @@ namespace MonsterSuit
     /// He travels on the overhead rail, checks everyone who wears a suit and takes everyone who does not.
     /// </summary>
     [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
-    public partial class Hush : NetworkBehaviour
+    public partial class Hush : Monster
     {
-        public Puppet puppet; public Light lantern;
+        public Light lantern;
         public readonly NetworkVariable<Mood> State = new NetworkVariable<Mood>();
-        public readonly NetworkVariable<ulong> Prey = new NetworkVariable<ulong>(ulong.MaxValue);
-        /// <summary>Who he is staring at, not sure yet. The last moment to get out of sight.</summary>
-        public readonly NetworkVariable<ulong> Stare = new NetworkVariable<ulong>(ulong.MaxValue);
 
         const float EyeHeight = 2.25f, Reach = 1.3f, RidePace = 3.6f;
         NavMeshAgent agent; NetworkTransform net; Renderer[] skin; AudioSource hooks, breath;
@@ -32,12 +27,10 @@ namespace MonsterSuit
         // everyone
         float stride; Vector3 lastPos; Mood shown = (Mood)255;
 
-        public Puppet Puppet => puppet;
         public Transform Head => puppet.Head;
-        public bool Away => State.Value == Mood.Away;
-        public bool Angry => State.Value == Mood.Chase || State.Value == Mood.Search || State.Value == Mood.Grab;
-        public bool Hunts(PlayerAvatar p) => State.Value == Mood.Chase && Prey.Value == p.NetworkObjectId;
-        public bool Near(Vector3 at, float d) => !Away && Vector3.Distance(at, transform.position) < d;
+        public override bool Away => State.Value == Mood.Away;
+        public override bool Angry => State.Value == Mood.Chase || State.Value == Mood.Search || State.Value == Mood.Grab;
+        public override bool Hunts(PlayerAvatar p) => State.Value == Mood.Chase && Prey.Value == p.NetworkObjectId;
 
         void Awake() { agent = GetComponent<NavMeshAgent>(); net = GetComponent<NetworkTransform>(); skin = GetComponentsInChildren<Renderer>(true); }
         public override void OnNetworkSpawn()
@@ -46,7 +39,6 @@ namespace MonsterSuit
         }
 
         Mind Of(PlayerAvatar p) { if (!minds.TryGetValue(p, out var m)) minds[p] = m = new Mind(); return m; }
-        GameDirector G => GameDirector.Instance;
         void Set(Mood m) { if (State.Value == m && since > 0) return; State.Value = m; since = 0; wait = 0; }
 
         void Update()
@@ -67,14 +59,14 @@ namespace MonsterSuit
                 if (see) { m.lastSeen = Time.time; m.at = p.transform.position; m.bare = guilty; }
                 if (guilty)
                 {
-                    float quick = (d < 3f ? 5f : Mathf.Lerp(1.5f, 0.4f, Mathf.InverseLerp(3f, 17f, d))) * (p.Crouched.Value ? 0.6f : 1f) * Mathf.Lerp(0.8f, 1.35f, G.Pressure); m.notice = Mathf.Clamp01(m.notice + (see ? quick : -0.35f) * dt); m.doubt = 0;
+                    float quick = (d < 3f ? 5f : Mathf.Lerp(1.5f, 0.4f, Mathf.InverseLerp(3f, 17f, d))) * (p.Low ? 0.6f : 1f) * Mathf.Lerp(0.8f, 1.35f, G.Pressure) * G.Rules.Eyes; m.notice = Mathf.Clamp01(m.notice + (see ? quick : -0.35f) * dt); m.doubt = 0;
                     if (m.notice >= 1f && State.Value != Mood.Chase && State.Value != Mood.Grab) Spot(p); if (see && m.notice > most) { most = m.notice; odd = p; } if (!see && Time.time - m.lastSeen > 3f) m.dressedInSight = false;
                 }
                 else
                 {
                     m.notice = Mathf.Max(0, m.notice - dt); if (!see || d > 9f || p.HiddenIn != null) { m.doubt = Mathf.Max(0, m.doubt - 0.03f * dt); continue; }
                     // In a suit you are one of them, as long as you do not draw attention.
-                    m.doubt += dt * (d < 3.5f ? 0.2f : 0.1f) * (p.ServerSpeed > 0.4f ? 1f : 0.6f) * (State.Value == Mood.Search ? 3f : 1f) * Mathf.Lerp(0.7f, 1.3f, G.Pressure);
+                    m.doubt += dt * (d < 3.5f ? 0.2f : 0.1f) * (p.ServerSpeed > 0.4f ? 1f : 0.6f) * (State.Value == Mood.Search ? 3f : 1f) * Mathf.Lerp(0.7f, 1.3f, G.Pressure) * G.Rules.Eyes;
                     if (m.doubt > 1f && Time.time > nextInspect && (State.Value == Mood.Patrol || State.Value == Mood.Check || State.Value == Mood.Search)) { prey = p; Set(Mood.Approach); }
                 }
             }
@@ -87,23 +79,23 @@ namespace MonsterSuit
 
         bool Sees(PlayerAvatar p, float d)
         {
-            if (Away || State.Value == Mood.Ride && d > 7f) return false; if (p.HiddenIn != null) return false; float range = p.Crouched.Value ? 11f : 20f; if (p.Torch.Value) range += 8f; if (d > range) return false;
+            if (Away || State.Value == Mood.Ride && d > 7f) return false; if (p.HiddenIn != null) return false; float range = p.Low ? 11f : 20f; if (p.Torch.Value) range += 8f; if (d > range) return false;
             var eyes = transform.position + Vector3.up * EyeHeight; var to = p.Chest - eyes; to.y = 0; if (d > 1.7f && Vector3.Angle(transform.forward, to) > (Angry ? 75f : 60f)) return false;
-            return Map.Clear(eyes, p.Chest) || Map.Clear(eyes, p.transform.position + Vector3.up * (p.Crouched.Value ? 0.95f : 1.6f));
+            return Map.Clear(eyes, p.Chest) || Map.Clear(eyes, p.transform.position + Vector3.up * (p.Low ? 0.95f : 1.6f));
         }
 
         /// <summary>A sound somewhere. Walls and floors are already counted in the distance.</summary>
-        public void ServerHear(Vector3 at, float range)
+        public override void ServerHear(Vector3 at, float range)
         {
             if (State.Value == Mood.Away || State.Value == Mood.Ride || State.Value == Mood.Leave || State.Value == Mood.Chase || State.Value == Mood.Grab || State.Value == Mood.Inspect || State.Value == Mood.Approach) return;
             float d = Map.Far(at, transform.position); if (d > range) return; area = Map.Ground(at + Fuzz(d * 0.12f)); areaSize = 5f; goal = area; boost = Time.time + 6f; Set(Mood.Check); Go(goal);
         }
         static Vector3 Fuzz(float r) { var o = Random.insideUnitCircle * r; return new Vector3(o.x, 0, o.y); }
 
-        public void ServerDoubt(PlayerAvatar p, float amount) { if (!Away && Vector3.Distance(p.transform.position, transform.position) < 12f) Of(p).doubt += amount; }
+        public override void ServerDoubt(PlayerAvatar p, float amount) { if (!Away && Vector3.Distance(p.transform.position, transform.position) < 12f) Of(p).doubt += amount; }
         /// <summary>He watched you climb into or out of the suit. Now he knows.</summary>
-        public void ServerDressed(PlayerAvatar p) { var m = Of(p); if (Time.time - m.lastSeen < 1.4f && !Away) m.dressedInSight = true; }
-        public void ServerWatchedHiding(PlayerAvatar p) { bool saw = State.Value == Mood.Chase && prey == p && Time.time - Of(p).lastSeen < 1.6f; if (saw) watched = p.HiddenIn; if (!Away && Map.Far(p.transform.position, transform.position) < 28f) p.HidRpc(saw); }
+        public override void ServerDressed(PlayerAvatar p) { var m = Of(p); if (Time.time - m.lastSeen < 1.4f && !Away) m.dressedInSight = true; }
+        public override void ServerWatchedHiding(PlayerAvatar p) { bool saw = State.Value == Mood.Chase && prey == p && Time.time - Of(p).lastSeen < 1.6f; if (saw) watched = p.HiddenIn; if (!Away && Map.Far(p.transform.position, transform.position) < 28f) p.HidRpc(saw); }
 
         [Rpc(SendTo.Everyone)] void NoticeRpc() => Sfx.At("hush_notice", Head.position);
         void Spot(PlayerAvatar p) { staring = null; Stare.Value = ulong.MaxValue; reason = p.Suit.Value ? (Of(p).dressedInSight ? Blame.Dressed : Blame.Pattern) : Blame.Seen; prey = p; Prey.Value = p.NetworkObjectId; watched = null; if (State.Value == Mood.Ride) Land(); Set(Mood.Chase); SpotRpc(); G.ServerSpotted(p); }
@@ -119,7 +111,7 @@ namespace MonsterSuit
         {
             since += dt; var s = State.Value; if (G.State.Value != Phase.Night && G.State.Value != Phase.Escape) { if (s != Mood.Away) Vanish(); return; }
             if (s != Mood.Away && s != Mood.Grab) Sense(dt); s = State.Value; if (s != Mood.Inspect && s != Mood.Approach) ClearInspected();
-            if (agent.enabled) agent.speed = s == Mood.Chase ? Mathf.Lerp(4.35f, 4.95f, G.Pressure) + (raged ? 0.3f : 0f) : s == Mood.Search ? 2.7f : s == Mood.Check ? (Time.time < boost ? 3.1f : 2.3f) : s == Mood.Approach ? 1.9f : s == Mood.Leave ? 2.4f : 1.7f;
+            if (agent.enabled) agent.speed = s == Mood.Chase ? Mathf.Lerp(4.35f, 4.95f, G.Pressure) + (raged ? 0.3f : 0f) : s == Mood.Search ? 2.7f : s == Mood.Check ? (Time.time < boost ? 3.1f : 2.3f) : s == Mood.Approach ? 1.9f : s == Mood.Leave ? 2.4f : 1.7f; if (agent.enabled) agent.speed *= G.Rules.Pace;
             if (staring != null) return; if (agent.enabled && s != Mood.Inspect && s != Mood.Grab && Doors()) return;
             switch (s)
             {
@@ -136,7 +128,7 @@ namespace MonsterSuit
         }
 
         /// <summary>The director sends him somewhere. He comes along the rail, so you hear the hooks before you see him.</summary>
-        public void ServerCome(Vector3 near, float radius)
+        public override void ServerCome(Vector3 near, float radius)
         {
             if (!Away) return; area = near; areaSize = radius; railTo = Map.RailNear(near); float best = -1, from = 0;
             for (int i = 0; i < 24; i++) { float d = i * Map.RailLength / 24f, close = 99f; var at = Map.Rail(d, out _); foreach (var p in PlayerAvatar.Players) if (!p.Gone) close = Mathf.Min(close, Vector3.Distance(p.transform.position, at)); float gap = Mathf.Repeat(railTo - d, Map.RailLength); if (close > 13f && gap > 12f && gap < 60f && close > best) { best = close; from = d; } }
@@ -155,18 +147,18 @@ namespace MonsterSuit
         float landed = -9;
         [Rpc(SendTo.Everyone)] void LandRpc() { Sfx.At("hush_land", transform.position); if (PlayerAvatar.Local != null) PlayerAvatar.Local.FeelStep(transform.position, true); }
 
-        void Vanish() { agent.enabled = false; prey = null; Prey.Value = ulong.MaxValue; raged = false; ClearInspected(); Set(Mood.Away); G.ServerHushLeft(); }
+        void Vanish() { agent.enabled = false; prey = null; Prey.Value = ulong.MaxValue; raged = false; ClearInspected(); Set(Mood.Away); G.ServerLeft(this); }
         /// <summary>A new rough area to walk around in.</summary>
-        public void ServerArea(Vector3 at, float size) { if (State.Value == Mood.Patrol || State.Value == Mood.Search) { area = at; areaSize = size; } }
+        public override void ServerArea(Vector3 at, float size) { if (State.Value == Mood.Patrol || State.Value == Mood.Search) { area = at; areaSize = size; } }
         /// <summary>The director has had enough of him, or the players have.</summary>
-        public void ServerSendAway() { if (State.Value == Mood.Patrol || State.Value == Mood.Check || State.Value == Mood.Search) { goal = Map.Ground(Map.Rail(Map.RailNear(transform.position), out _)); Set(Mood.Leave); Go(goal); } }
+        public override void ServerSendAway() { if (State.Value == Mood.Patrol || State.Value == Mood.Check || State.Value == Mood.Search) { goal = Map.Ground(Map.Rail(Map.RailNear(transform.position), out _)); Set(Mood.Leave); Go(goal); } }
         void Leave(float dt) { if (!There(0.9f) && since < 25f) return; wait += dt; if (wait < 0.7f) return; railAt = Map.RailNear(transform.position); railTo = -999f; ridden = 0; agent.enabled = false; Set(Mood.Ride); }
 
         void Patrol(float dt)
         {
             if (!There()) return; wait += dt; if (wait < lookIn) return; wait = 0; lookIn = Random.Range(0.6f, 3f); points++;
             // Mostly around the area he was told about, now and then a look into the next room.
-            var to = points % 4 == 3 ? Map.rooms[Random.Range(0, 10)].Center + Fuzz(3f) : area + Fuzz(areaSize); goal = Map.Ground(to); Go(goal);
+            var to = points % 4 == 3 ? Map.Somewhere + Fuzz(3f) : area + Fuzz(areaSize); goal = Map.Ground(to); Go(goal);
         }
 
         void Chase()
@@ -196,7 +188,7 @@ namespace MonsterSuit
         void Approach()
         {
             if (prey == null || prey.Gone || !prey.Suit.Value) { Set(Mood.Patrol); return; } float d = Map.Far(prey.transform.position, transform.position); prey.Inspected.Value = d < 5.5f; if (since > 14f || d > 14f || prey.HiddenIn != null) { nextInspect = Time.time + 12f; Of(prey).doubt = 0.4f; Set(Mood.Patrol); return; }
-            Go(prey.transform.position); if (d < 1.55f) { agent.isStopped = true; agent.ResetPath(); var m = Of(prey); m.still = m.moved = 0; wait = G.Alone ? Random.Range(2.6f, 3.6f) : Random.Range(3.2f, 5f); float need = wait; Set(Mood.Inspect); wait = need; SniffRpc(); }
+            Go(prey.transform.position); if (d < 1.55f) { agent.isStopped = true; agent.ResetPath(); var m = Of(prey); m.still = m.moved = 0; wait = G.Rules.Look; float need = wait; Set(Mood.Inspect); wait = need; SniffRpc(); }
         }
         [Rpc(SendTo.Everyone)] void SniffRpc() => Sfx.At("hush_sniff", Head.position);
 
@@ -208,11 +200,12 @@ namespace MonsterSuit
         }
         [Rpc(SendTo.Everyone)] void FooledRpc() => Sfx.At("hush_lost", Head.position, 0.6f, 0.85f);
         void ClearInspected() { foreach (var p in PlayerAvatar.Players) if (p.Inspected.Value) p.Inspected.Value = false; }
-        public void ServerPull(PlayerAvatar p) { p.SafeUntil = 0; Grab(p, Blame.Car); }
+        public override void ServerHunt(PlayerAvatar p) { if (Away) { transform.position = Map.Ground(p.transform.position - p.transform.forward * 9f); Land(); } Of(p).lastSeen = Time.time; Of(p).at = p.transform.position; Spot(p); }
+        public override void ServerPull(PlayerAvatar p) { p.SafeUntil = 0; Grab(p, Blame.Car); }
 
         void Grab(PlayerAvatar p, Blame why)
         {
-            Set(Mood.Grab); if (agent.enabled) { agent.isStopped = true; agent.ResetPath(); } var to = p.transform.position - transform.position; to.y = 0; if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(to); p.ServerCatch(why); prey = null; Prey.Value = ulong.MaxValue;
+            Set(Mood.Grab); if (agent.enabled) { agent.isStopped = true; agent.ResetPath(); } var to = p.transform.position - transform.position; to.y = 0; if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(to); p.ServerCatch(why, this); prey = null; Prey.Value = ulong.MaxValue;
         }
 
         /// <summary>A shut door holds him for a moment. In a chase he pounds on it, then it flies open.</summary>

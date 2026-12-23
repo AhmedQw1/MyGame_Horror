@@ -6,10 +6,26 @@ namespace MonsterSuit
 {
     public struct Line { public string text; public bool done; public Line(string text, bool done) { this.text = text; this.done = done; } }
 
-    /// <summary>One job of the night. It says what is written on the clipboard, where to go, and when it is finished.</summary>
+    /// <summary>When an order comes: always as the first one, some nights in the middle, always at the end, or on its own next to the list.</summary>
+    public enum Turn : byte { First, Middle, Last, Side }
+
+    /// <summary>
+    /// One job of the night. It says what is written on the clipboard, where to go, and when it is finished.
+    /// Put one into a map and the night finds it by itself. What everybody has to see goes into network variables, and only the server changes them.
+    /// That is all it takes to work online, also for people who come in late.
+    /// </summary>
     public abstract class WorkOrder : NetworkBehaviour
     {
         public string title, reason, tip; public Transform[] marks;
+        /// <summary>For how many people this order makes sense. It is never picked for other crews.</summary>
+        [Range(1, 4)] public int least = 1, most = 4;
+        public virtual Turn When => Turn.Middle;
+        /// <summary>The place that stands for it: the box, the machine, the door.</summary>
+        public virtual Vector3 Heart => transform.position;
+        /// <summary>For the last order: nobody is left inside, but the night is not over yet, because everybody is still on the way out.</summary>
+        public virtual bool Going => false;
+        /// <summary>Everything that depends on the size of the crew and on how hard the night is. Never count players yourself.</summary>
+        protected static Rules Rules => GameDirector.Instance.Rules;
         public readonly NetworkVariable<bool> Active = new NetworkVariable<bool>(), Done = new NetworkVariable<bool>();
         protected static GameDirector G => GameDirector.Instance;
 

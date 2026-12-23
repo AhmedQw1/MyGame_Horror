@@ -25,9 +25,9 @@ namespace MonsterSuit
         public override void ServerUse(PlayerAvatar who)
         {
             if (who.HiddenIn == this) { ServerOut(); return; }
-            if (Who.Value != ulong.MaxValue || Blocked(who) != null) return; Who.Value = who.NetworkObjectId; who.MoveRpc(inside.position, inside.eulerAngles.y); GameDirector.Instance.ServerNoise(Point, 4f); GameDirector.Instance.hush.ServerWatchedHiding(who);
+            if (Who.Value != ulong.MaxValue || Blocked(who) != null) return; Who.Value = who.NetworkObjectId; who.ServerMove(inside.position, inside.eulerAngles.y); GameDirector.Instance.ServerNoise(Point, 4f); foreach (var m in Monster.All) if (m.IsSpawned) m.ServerWatchedHiding(who);
         }
-        public void ServerOut() { var p = Inside; Who.Value = ulong.MaxValue; if (p != null) p.MoveRpc(outside.position, outside.eulerAngles.y); }
+        public void ServerOut() { var p = Inside; Who.Value = ulong.MaxValue; if (p != null) p.ServerMove(outside.position, outside.eulerAngles.y); }
         public void ServerClear() => Who.Value = ulong.MaxValue;
     }
 }

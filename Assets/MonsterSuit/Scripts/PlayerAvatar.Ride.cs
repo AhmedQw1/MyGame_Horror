@@ -32,11 +32,11 @@ namespace MonsterSuit
             }
             else if (!IsOwner) { look = Mathf.Lerp(look, rideYaw.Value * 3f, 1f - Mathf.Exp(-12f * dt)); leanNow = Vector2.Lerp(leanNow, new Vector2(leanX.Value, leanY.Value) / 50f, 1f - Mathf.Exp(-9f * dt)); }
             // You are part of the car now. The feet are below the seat, so that whoever measures from your feet is still right.
-            transform.SetPositionAndRotation(at.position - at.up * 0.95f, at.rotation * Quaternion.Euler(0, look, 0)); person.transform.SetPositionAndRotation(at.position - at.up * 0.95f, at.rotation); lastPos = lastServerPos = transform.position; ServerSpeed = 0; if (IsServer) SafeUntil = Mathf.Max(SafeUntil, Time.time + 0.5f);
+            transform.SetPositionAndRotation(at.position - at.up * 0.95f, at.rotation * Quaternion.Euler(0, look, 0)); person.transform.SetPositionAndRotation(at.position - at.up * 0.95f, at.rotation); lastPos = lastServerPos = transform.position; ServerSpeed = 0; graceUntil = Time.time + 2f; if (IsServer) SafeUntil = Mathf.Max(SafeUntil, Time.time + 0.5f);
             if (puppet.Holding != "idle-subtle") puppet.Hold("idle-subtle"); puppet.neck = 78f; puppet.watch = IsOwner ? null : person.transform.position + at.up * 1.6f + transform.rotation * Quaternion.Euler(Pitch.Value, 0, 0) * Vector3.forward * 4f; var arm = puppet.Arm; float yawArm = Mathf.Clamp(look, -75f, 75f); if (arm != null) { arm.lit = Torch.Value; arm.free = true; arm.pitch = Mathf.Clamp(IsOwner ? pitch : Pitch.Value, -40f, 40f); arm.yaw = yawArm; }
             pose.on = true; pose.seat = at; pose.drives = seat == Van.Driver; pose.column = van.column; pose.turn = van.SteerAngle; pose.gas = van.Braking ? 0 : 1; pose.lean = leanNow; pose.twist = Mathf.Clamp(look * 0.35f, -40f, 40f); pose.reach = seat < 2 ? 0.6f : 0.5f; pose.floor = -0.34f; InHand = null; Target = null;
             torch.enabled = Torch.Value; if (torch.enabled) TorchLight(dt); if (IsOwner) { if (safe) { torch.enabled = false; Watch(c, dt); } else Eyes(at, dt); } if (IsServer && dt > 0) ServerUpdate(dt); Sfx.Fade(breath, 0);
-            if (IsOwner && !safe && c.use && van.Mode.Value == Gear.Parked && (Arrival.Instance == null || Arrival.Instance.Over) && GameDirector.Instance.last.Cranked.Value < 0 && Time.time > satAt + 0.6f) OutRpc(); return true;
+            if (IsOwner && !safe && c.use && van.Mode.Value == Gear.Parked && (Arrival.Instance == null || Arrival.Instance.Over) && !(GameDirector.Instance.last is ExitOrder { Started: true }) && Time.time > satAt + 0.6f) OutRpc(); return true;
         }
 
         /// <summary>Everything from the neck up is folded away while you look out of it. Folding only the head would leave a long thin neck in front of your eyes.</summary>
@@ -71,7 +71,7 @@ namespace MonsterSuit
             if (throat != null) throat.localScale = headSize; pose.back = Vector3.zero; torch.shadows = torchShadow; tilt = 0; if (State.Value != Fate.Free) return; var way = Van.Instance != null ? Van.Instance.exits[seat] : null; if (way == null) return; var to = way.position; to.y = 0.05f; Teleport(to, way.eulerAngles.y); body.enabled = State.Value == Fate.Free;
         }
 
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)] void HornRpc() { if (Time.time < hornAt) return; hornAt = Time.time + 0.5f; Van.Instance.HornRpc(); GameDirector.Instance.ServerNoise(transform.position, 60f); } float hornAt;
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)] void HornRpc() { if (Time.time < hornAt || Van.Instance == null || Van.Instance.At(Van.Driver) != this) return; hornAt = Time.time + 0.5f; Van.Instance.HornRpc(); GameDirector.Instance.ServerNoise(transform.position, 60f); } float hornAt;
 
         /// <summary>The view from the seat. The film camera takes over when there is one.</summary>
         void Eyes(Transform at, float dt)

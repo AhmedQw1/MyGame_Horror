@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 439403c5c6251b14eabcdfa9482414ca, type: 3}
+  m_Name: CostumeWorks
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterSuit.MapCard
+  id: costume-works
+  title: The Costume Works
+  scene: Map01_CostumeWorks
+  job: JOB ONE
+  owner: Hollow & Sons. Closed for years.
+  about: A sewing factory that has been closed for years. Its last foreman never went home, and he still checks everybody who wears a suit. Bring back the power, do the orders that came in, and drive away.
+  picture: {fileID: 2800000, guid: 75ecdcc9041e44c4dbf7620b92b80653, type: 3}
+  place: 1
+  least: 1
+  most: 4
+  hidden: 0

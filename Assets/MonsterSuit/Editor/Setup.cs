@@ -103,6 +103,8 @@ namespace MonsterSuit.EditorTools
         static int Index(int level, SerializedProperty list) { for (int k = 0; k < list.arraySize; k++) if (list.GetArrayElementAtIndex(k).FindPropertyRelative("name").stringValue == names[level]) return k; return 0; }
 
         /// <summary>The camera look, one profile for every quality.</summary>
+        /// <summary>The look that is there already, without making it again.</summary>
+        public static VolumeProfile Now(int level) => AssetDatabase.LoadAssetAtPath<VolumeProfile>(Dir + "/Look " + names[level] + ".asset");
         public static VolumeProfile Look(int level)
         {
             string path = Dir + "/Look " + names[level] + ".asset"; AssetDatabase.DeleteAsset(path);

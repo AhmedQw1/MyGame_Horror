@@ -19,10 +19,12 @@ namespace MonsterSuit.EditorTools
 
         // ---------- helpers ----------
 
+        /// <summary>Goes in front of every part that is drawn for a new map, so that nothing of the maps before it is ever written over.</summary>
+        static string pack = "";
         /// <summary>Draws something once and keeps it as its own object, lit by every lamp like all moving things.</summary>
         static Transform Part(string name, Transform parent, Action draw)
         {
-            int before = parent.childCount; draw(); Save("Parts/" + name, parent, false); var t = parent.GetChild(before); t.name = name;
+            int before = parent.childCount; draw(); Save("Parts/" + pack + name, parent, false); var t = parent.GetChild(before); t.name = name;
             foreach (var r in t.GetComponentsInChildren<MeshRenderer>()) { r.renderingLayerMask = Moving; GameObjectUtility.SetStaticEditorFlags(r.gameObject, 0); } return t;
         }
         static Transform Copy(Transform part, Transform parent, Vector3 at, Quaternion turn) { var g = UnityEngine.Object.Instantiate(part.gameObject, parent).transform; g.name = part.name; g.localPosition = at; g.localRotation = turn; g.gameObject.SetActive(true); return g; }
@@ -66,9 +68,14 @@ namespace MonsterSuit.EditorTools
         static void Floor()
         {
             // Nobody walks through the staff door except the players, so for everyone else it is a wall.
-            var wall = Solid("Staff door", new Vector3(-21, 1.2f, -21), new Vector3(1.4f, 2.4f, 0.5f)); Physics.SyncTransforms();
-            var list = new List<NavMeshBuildSource>(); NavMeshBuilder.CollectSources(new Bounds(new Vector3(2, 3, -4), new Vector3(60, 14, 70)), 1, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), list); var s = NavMesh.GetSettingsByID(0); s.agentRadius = 0.36f; s.agentHeight = 2.1f; s.agentClimb = 0.35f; s.agentSlope = 48; s.overrideVoxelSize = true; s.voxelSize = 0.08f;
-            var data = NavMeshBuilder.BuildNavMeshData(s, list, new Bounds(new Vector3(2, 3, -4), new Vector3(60, 14, 70)), Vector3.zero, Quaternion.identity); string path = Root + "/Prefabs/Walkable floor.asset"; AssetDatabase.DeleteAsset(path); AssetDatabase.CreateAsset(data, path); Art.Body("Walkable floor", root).gameObject.AddComponent<WalkFloor>().data = data; NavMesh.RemoveAllNavMeshData(); NavMesh.AddNavMeshData(data); Debug.Log("[MonsterSuit] walkable floor from " + list.Count + " shapes"); UnityEngine.Object.DestroyImmediate(wall.gameObject);
+            var wall = Solid("Staff door", new Vector3(-21, 1.2f, -21), new Vector3(1.4f, 2.4f, 0.5f)); Walkable("Walkable floor", new Bounds(new Vector3(2, 3, -4), new Vector3(60, 14, 70))); UnityEngine.Object.DestroyImmediate(wall.gameObject);
+        }
+        /// <summary>Works out where people can walk inside this box, from everything solid in the scene, and keeps it under this name.</summary>
+        static void Walkable(string file, Bounds box)
+        {
+            Physics.SyncTransforms();
+            var list = new List<NavMeshBuildSource>(); NavMeshBuilder.CollectSources(box, 1, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), list); var s = NavMesh.GetSettingsByID(0); s.agentRadius = 0.36f; s.agentHeight = 2.1f; s.agentClimb = 0.35f; s.agentSlope = 48; s.overrideVoxelSize = true; s.voxelSize = 0.08f;
+            var data = NavMeshBuilder.BuildNavMeshData(s, list, box, Vector3.zero, Quaternion.identity); string path = Root + "/Prefabs/" + file + ".asset"; AssetDatabase.DeleteAsset(path); AssetDatabase.CreateAsset(data, path); Art.Body("Walkable floor", root).gameObject.AddComponent<WalkFloor>().data = data; NavMesh.RemoveAllNavMeshData(); NavMesh.AddNavMeshData(data); Debug.Log("[MonsterSuit] walkable floor from " + list.Count + " shapes");
         }
 
         static void Doors()
@@ -237,7 +244,7 @@ namespace MonsterSuit.EditorTools
         static ClipBook book;
         static ClipBook Book()
         {
-            if (book != null) return book; string path = Root + "/Prefabs/Movements.asset"; book = AssetDatabase.LoadAssetAtPath<ClipBook>(path); if (book == null) { book = ScriptableObject.CreateInstance<ClipBook>(); AssetDatabase.CreateAsset(book, path); } book.clips = AssetDatabase.LoadAllAssetsAtPath(Root + "/Art/Characters/Moves.fbx").OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview")).ToArray(); EditorUtility.SetDirty(book); Debug.Log("[MonsterSuit] movements: " + book.clips.Length); return book;
+            if (book != null) return book; string path = Root + "/Prefabs/Movements.asset"; book = AssetDatabase.LoadAssetAtPath<ClipBook>(path); if (book != null && pack.Length > 0) return book; if (book == null) { book = ScriptableObject.CreateInstance<ClipBook>(); AssetDatabase.CreateAsset(book, path); } book.clips = AssetDatabase.LoadAllAssetsAtPath(Root + "/Art/Characters/Moves.fbx").OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview")).ToArray(); EditorUtility.SetDirty(book); Debug.Log("[MonsterSuit] movements: " + book.clips.Length); return book;
         }
 
         public static Puppet Person(string model, Transform parent, float scale = 1f)
@@ -245,14 +252,20 @@ namespace MonsterSuit.EditorTools
             var g = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/Art/Characters/" + model + ".fbx"), parent.gameObject.scene.IsValid() ? parent.gameObject.scene : default); g.name = model; g.transform.SetParent(parent, false); g.transform.localScale = Vector3.one * scale; foreach (var r in g.GetComponentsInChildren<Renderer>(true)) { r.sharedMaterials = r.sharedMaterials.Select(m => m == null ? null : Mat(m.name)).ToArray(); r.renderingLayerMask = Moving; if (r is SkinnedMeshRenderer s) { s.updateWhenOffscreen = false; s.quality = SkinQuality.Bone4; } } var a = g.GetComponent<Animator>(); if (a == null) a = g.AddComponent<Animator>(); if (a.avatar == null || !a.avatar.isHuman) Debug.LogWarning("[MonsterSuit] " + model + " is not a human body for the engine"); var p = g.AddComponent<Puppet>(); p.book = Book(); return p;
         }
 
-        static void People()
+        static readonly string[] kinds = { "SuitGrin", "SuitRabbit", "SuitGoat" };
+        static void People() { Foreman(); Crowd(9); Player(); }
+        /// <summary>Mr. Hush. He waits outside the map until the director calls him.</summary>
+        static void Foreman()
         {
-            string[] kinds = { "SuitGrin", "SuitRabbit", "SuitGoat" };
-            // Mr. Hush
             var h = Art.Body("Mr. Hush", root); h.position = new Vector3(0, 0, -40); h.gameObject.AddComponent<NetworkObject>(); h.gameObject.AddComponent<NetworkTransform>(); var ha = h.gameObject.AddComponent<NavMeshAgent>(); ha.radius = 0.34f; ha.height = 2.1f; ha.acceleration = 14; ha.angularSpeed = 300; ha.stoppingDistance = 0.1f; ha.enabled = false; ha.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance; ha.avoidancePriority = 10; var hush = h.gameObject.AddComponent<Hush>(); hush.puppet = Person("Hush", h); hush.puppet.walkPace = 2.0f; hush.puppet.runPace = 5.6f; hush.puppet.runFrom = 3.3f; director.hush = hush;
-            // The empty suits
-            director.workers = Enumerable.Range(0, 9).Select(i => { var w = Art.Body("Worker " + (i + 1), root); w.position = new Vector3(i, 0, -42); w.gameObject.layer = 2; w.gameObject.AddComponent<NetworkObject>(); w.gameObject.AddComponent<NetworkTransform>(); var a = w.gameObject.AddComponent<NavMeshAgent>(); a.radius = 0.32f; a.height = 1.9f; a.acceleration = 5; a.angularSpeed = 150; a.stoppingDistance = 0.1f; a.enabled = false; a.avoidancePriority = 40 + i; var c = w.gameObject.AddComponent<CapsuleCollider>(); c.center = Vector3.up * 0.95f; c.height = 1.9f; c.radius = 0.26f; var k = w.gameObject.AddComponent<Worker>(); k.suits = kinds.Select(q => Person(q, w)).ToArray(); return k; }).ToArray();
-            // The player
+        }
+        /// <summary>The empty suits. As many as can be on their feet at the same time.</summary>
+        static void Crowd(int count)
+        {
+            director.workers = Enumerable.Range(0, count).Select(i => { var w = Art.Body("Worker " + (i + 1), root); w.position = new Vector3(i, 0, -42); w.gameObject.layer = 2; w.gameObject.AddComponent<NetworkObject>(); w.gameObject.AddComponent<NetworkTransform>(); var a = w.gameObject.AddComponent<NavMeshAgent>(); a.radius = 0.32f; a.height = 1.9f; a.acceleration = 5; a.angularSpeed = 150; a.stoppingDistance = 0.1f; a.enabled = false; a.avoidancePriority = 40 + i; var c = w.gameObject.AddComponent<CapsuleCollider>(); c.center = Vector3.up * 0.95f; c.height = 1.9f; c.radius = 0.26f; var k = w.gameObject.AddComponent<Worker>(); k.suits = kinds.Select(q => Person(q, w)).ToArray(); return k; }).ToArray();
+        }
+        static void Player()
+        {
             var p = new GameObject("Player") { layer = 2 }.transform; var cc = p.gameObject.AddComponent<CharacterController>(); cc.radius = 0.27f; cc.height = 1.72f; cc.center = Vector3.up * 0.86f; cc.stepOffset = 0.35f; cc.slopeLimit = 50; cc.skinWidth = 0.03f; p.gameObject.AddComponent<NetworkObject>(); p.gameObject.AddComponent<NetworkTransform>().AuthorityMode = NetworkTransform.AuthorityModes.Owner; var me = p.gameObject.AddComponent<PlayerAvatar>(); me.person = Person("Person", p).gameObject; me.person.AddComponent<TorchArm>(); me.person.AddComponent<SeatPose>(); me.tags = new[] { Mat("PersonTag"), Mat("PersonTag blue"), Mat("PersonTag green"), Mat("PersonTag red") }; me.suits = kinds.Select(q => { var sg = Person(q, p).gameObject; sg.AddComponent<TorchArm>().hand = 1.9f; return sg; }).ToArray();
             var chest = me.person.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Spine); me.backHeads = kinds.Select(q => { var b = Prop(q + "_Head", chest, Vector3.zero); b.SetPositionAndRotation(p.TransformPoint(0.03f, 1.0f, -0.33f), Yaw(180)); b.localScale *= 0.85f; b.gameObject.SetActive(false); return b.gameObject; }).ToArray();
             me.torchPivot = Art.Body("Torch", p); me.torchPivot.localPosition = new Vector3(0.22f, 1.4f, 0.25f); var l = me.torchPivot.gameObject.AddComponent<Light>(); l.type = LightType.Spot; l.spotAngle = 62; l.innerSpotAngle = 20; l.range = 20; l.intensity = 34; l.color = new Color(1f, 0.94f, 0.83f); l.shadows = LightShadows.Soft; l.enabled = false; l.cookie = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Art/Decals/Torch_cookie.png"); me.torch = l; var ld = l.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalLightData>(); ld.renderingLayers = uint.MaxValue & ~1u; var ls = new SerializedObject(ld); ls.FindProperty("m_AdditionalLightsShadowResolutionTier").intValue = 2; ls.ApplyModifiedPropertiesWithoutUndo();

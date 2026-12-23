@@ -32,7 +32,7 @@ namespace MonsterSuit
             along = float.NaN;
         }
 
-        void LateUpdate() { var cam = Camera.main; if (cam != null) Draw(cam); }
+        void LateUpdate() { if (!SystemInfo.supportsInstancing) return; /* a copy without a graphics card draws nothing */ var cam = Camera.main; if (cam != null) Draw(cam); }
 
         public void Draw(Camera cam)
         {

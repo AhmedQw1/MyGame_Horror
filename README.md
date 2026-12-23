@@ -33,13 +33,26 @@ You are a small crew that takes jobs in places nobody else wants to enter. The f
 | Flashlight | F | D-pad up |
 | Work order | Tab | D-pad down |
 | Put down | Q | D-pad right |
+| Talk (hold) | V | Left shoulder |
 | Pause | Esc | Start |
 
 All keys can be changed in the settings.
 
 ## Playing with friends
 
-One player hosts, the others join with the host's IP address (port 7777, UDP). This works on the same home network, or through an app such as Radmin VPN or Hamachi. Joining over the internet with a code is planned.
+1. One player picks **Play with friends** and opens a room. Private rooms can only be found with their code, public rooms are also shown in a list.
+2. Send the six-character code or the copied invitation to your friends. They type or paste it and press **Join**.
+3. Everybody picks a name and a colour and presses **Ready**. The host chooses the map, how hard the night is, and how many players fit in.
+
+Nobody has to open a port or install a VPN. The game uses a relay of Unity, so players never see each other's address. Without internet the room opens in your home network instead. If a network only lets web pages through, or loses much on the way, the game notices it and connects in a way that still works.
+
+- **Somebody drops out:** the game brings them back by itself. Their place, their stitches and their suit are kept.
+- **Somebody comes late:** they can join a running night, unless the host switched that off.
+- **The host leaves:** the night ends for everybody, with a page that shows how far you got. The night lives on the host's computer.
+- **Voice:** hold V. Friends hear you if they are close, and so does Mr. Hush. You can change it to always on, or off.
+- **Trouble with someone:** mute or block them in the list of players. The host can remove them.
+
+Everybody needs the same version of the game. If it differs, the game says so before you get in.
 
 ## Opening the project
 
@@ -72,7 +85,9 @@ To export the game, use **Monster Suit > Build the game for Windows**.
 | `Assets/MonsterSuit/Settings` | Graphics levels and baked light |
 | `ArtSource` | The Blender and sound scripts that made the art. They are kept as a record and need the original downloads to run again |
 
-Good files to start with: `GameDirector.cs` runs the night, `Hush.cs` is the monster, `PlayerAvatar.cs` is the player, and `Arrival.cs` with `Van.cs` is the drive.
+**Your own map:** use **Monster Suit > Make a new map...** and read [Docs/NEW-MAP.md](Docs/NEW-MAP.md). A new map or quest works online by itself.
+
+Good files to start with: `GameDirector.cs` runs the night, `Hush.cs` is the monster, `PlayerAvatar.cs` is the player, `Arrival.cs` with `Van.cs` is the drive, and the folder `Online` holds the room, the connection, the voice and the rules for each crew size.
 
 ## Speed
 
@@ -87,8 +102,6 @@ The game picks a level by itself. Ultra needs a stronger card than this one.
 
 ## What is planned
 
-- Joining over the internet with a code
-- Voice chat
 - More maps, each one a new job for the same crew
 - Tuning of fear, difficulty and sound after more people have played
 

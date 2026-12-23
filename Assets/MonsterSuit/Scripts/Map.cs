@@ -4,19 +4,29 @@ using UnityEngine;
 
 namespace MonsterSuit
 {
-    /// <summary>The plan of the factory in numbers. The builder and the game both read it, so they always agree.</summary>
+    /// <summary>The plan of the map in numbers. The builder and the game both read it, so they always agree. The first map is written here, others bring a MapPlan.</summary>
     [NoAutoStaticsCleanup]
     public static class Map
     {
+        [System.Serializable]
         public class Room
         {
+            /// <summary>From 1 on. Lamps with this number only light this room.</summary>
             public int index; public string name, title; public float x0, z0, x1, z1, y, h;
             public Vector3 Center => new Vector3((x0 + x1) / 2, y, (z0 + z1) / 2);
             public bool Has(Vector3 p) => p.x >= x0 && p.x <= x1 && p.z >= z0 && p.z <= z1 && p.y > y - 0.6f && p.y < y + h + 0.5f;
         }
 
         static Room R(int i, string name, string title, float x0, float z0, float x1, float z1, float y, float h) => new Room { index = i, name = name, title = title, x0 = x0, z0 = z0, x1 = x1, z1 = z1, y = y, h = h };
-        public static readonly Room[] rooms =
+        static MapPlan plan;
+        /// <summary>A map brings its own plan when it wakes up, and takes it away again when it goes.</summary>
+        public static void Use(MapPlan p, MapPlan only = null) { if (only != null && plan != only) return; plan = p; path = null; }
+        public static Room[] rooms => plan != null ? plan.rooms : works;
+        public static Vector3 Fitting => plan != null ? plan.fitting : new Vector3(7f, 0, 13.4f);
+        public static Vector3 WatchFrom => plan != null ? plan.watchFrom : new Vector3(-9f, 3.2f, -30f); public static Vector3 WatchTurn => plan != null ? plan.watchTurn : new Vector3(4f, 0, 0);
+        /// <summary>A room with a floor on the level of the street, picked by chance. Good enough as a goal for someone who walks around.</summary>
+        public static Vector3 Somewhere { get { var a = rooms; if (a.Length == 0) return Vector3.zero; for (int i = 0; i < 12; i++) { var r = a[Random.Range(0, a.Length)]; if (r.y < 0.5f && r.name != "Yard" && r.name != "Entry") return r.Center; } return a[0].Center; } }
+        static readonly Room[] works =
         {
             R(1, "Hall", "Sewing hall", -12, -9, 12, 9, 0, 7.5f), R(2, "Break", "Break room", -22, -9, -12, -1, 0, 3.4f), R(3, "Clock", "Clock corridor", -22, -1, -12, 3, 0, 3.4f), R(4, "Wash", "Washroom", -22, 3, -12, 9, 0, 3.4f),
             R(5, "Store", "Display figures", -12, 9, 2, 23, 0, 4.6f), R(6, "Fitting", "Fitting room", 2, 9, 12, 19, 0, 4.6f), R(7, "Dye", "Dye works", 12, -3, 26, 13, 0, 6f), R(8, "Boiler", "Boiler and power", 12, -17, 26, -3, 0, 5f),
@@ -43,7 +53,7 @@ namespace MonsterSuit
         // ---------- the overhead rail ----------
 
         public const float RailHeight = 3f;
-        static readonly Vector2[] corners = { new Vector2(-7, 9), new Vector2(-7, -1), new Vector2(19, -1), new Vector2(19, 11), new Vector2(7, 11), new Vector2(7, 14), new Vector2(-7, 14) };
+        static Vector2[] corners => plan != null ? plan.rail : track; static readonly Vector2[] track = { new Vector2(-7, 9), new Vector2(-7, -1), new Vector2(19, -1), new Vector2(19, 11), new Vector2(7, 11), new Vector2(7, 14), new Vector2(-7, 14) };
         static List<Vector3> path; static float[] along; static float length;
 
         /// <summary>The rail as a closed row of points with rounded corners.</summary>
@@ -51,7 +61,7 @@ namespace MonsterSuit
         {
             get
             {
-                if (path != null) return path;
+                if (path != null) return path; if (corners.Length < 3) { path = new List<Vector3> { Vector3.up * RailHeight, new Vector3(1, RailHeight, 0) }; along = new[] { 0f, 1f, 2f }; length = 2f; return path; }
                 var p = new List<Vector3>(); int n = corners.Length; const float r = 1.3f;
                 for (int i = 0; i < n; i++)
                 {

@@ -25,6 +25,8 @@ Label { margin: 0; padding: 0; white-space: normal; }
 .menufoot { position: absolute; left: 124px; bottom: 44px; font-size: 20px; color: var(--faint); }
 .message { font-size: 26px; color: #f0705c; margin-top: 16px; max-width: 620px; }
 .h1 { font-size: 76px; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); margin-bottom: 6px; }
+.overfield { margin-bottom: 10px; }
+.setrow > .field { height: 52px; }
 .h2 { font-size: 40px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); }
 .para { font-size: 25px; color: var(--dim); }
 
@@ -68,6 +70,39 @@ Label { margin: 0; padding: 0; white-space: normal; }
 .unity-scroller--vertical > .unity-slider { margin: 0; width: 8px; }
 .unity-scroller--vertical .unity-base-slider__tracker { background-color: rgba(233, 226, 210, 0.06); border-width: 0; }
 .unity-scroller--vertical .unity-base-slider__dragger { background-color: rgba(233, 226, 210, 0.35); border-width: 0; width: 8px; left: 0; border-radius: 2px; }
+
+/* ---- playing with friends ---- */
+.crew { flex-shrink: 0; }
+.seat { flex-direction: row; align-items: center; height: 96px; margin-bottom: 10px; padding: 0 18px 0 0; background-color: rgba(233, 226, 210, 0.06); }
+.seat.empty { background-color: rgba(233, 226, 210, 0.02); }
+.seatbar { width: 8px; height: 96px; margin-right: 22px; }
+.seat.empty .seattext { margin-left: 30px; }
+.seattext { flex-grow: 1; flex-shrink: 1; }
+.seatname { font-size: 34px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); }
+.seatstate { font-size: 23px; color: var(--dim); }
+.seatstate.good { color: #a5cf86; }
+.seatstate.red { color: #f0705c; }
+.seatping { width: 92px; -unity-text-align: middle-right; font-size: 23px; color: var(--dim); }
+.seatbtn { height: 44px; font-size: 23px; padding: 0 16px; margin: 0 8px 0 0; }
+.tiny { width: 48px; padding: 0; font-size: 30px; }
+.speaks { width: 12px; height: 12px; border-radius: 6px; margin: 4px 12px 0 12px; background-color: #a5cf86; opacity: 0; }
+.crewside { position: absolute; right: 110px; top: 150px; width: 860px; }
+.pick { flex-direction: row; align-items: center; height: 54px; border-bottom-width: 1px; border-color: rgba(233, 226, 210, 0.09); }
+.pickname { flex-grow: 1; font-size: 26px; color: var(--dim); }
+.pickval { width: 270px; -unity-text-align: middle-center; font-size: 27px; }
+.pick .arrow:focus { color: var(--bone); background-color: rgba(233, 226, 210, 0.18); }
+.pickhelp { font-size: 22px; color: var(--dim); margin-top: 8px; min-height: 56px; }
+.mappic { height: 240px; flex-shrink: 1; margin-bottom: 12px; justify-content: flex-end; -unity-background-scale-mode: scale-and-crop; background-color: #15120f; }
+.maptitle { font-size: 48px; padding: 6px 20px; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); text-shadow: 0 2px 10px black; background-color: rgba(9, 8, 7, 0.5); }
+.codebox { align-items: flex-end; }
+.code { font-size: 72px; letter-spacing: 10px; -unity-font-definition: resource("Fonts/CourierPrime-Bold"); margin-bottom: -8px; }
+.chip { width: 34px; height: 34px; margin: 0 6px 0 0; padding: 0; border-width: 3px; border-color: rgba(0, 0, 0, 0); border-radius: 17px; }
+.chip:hover, .chip:focus { border-color: rgba(233, 226, 210, 0.6); }
+.chip.on { border-color: white; width: 42px; height: 42px; border-radius: 21px; }
+.found { flex-direction: row; align-items: center; height: 88px; padding: 0 0 0 20px; margin-bottom: 8px; background-color: rgba(233, 226, 210, 0.06); }
+.found .small { margin-left: 20px; }
+.mymic { font-size: 21px; color: var(--dim); margin-top: 4px; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9); }
+.weak { position: absolute; left: 0; right: 0; top: 40px; -unity-text-align: upper-center; font-size: 28px; color: #ff9a86; text-shadow: 0 2px 6px black; }
 
 /* ---- how it works ---- */
 .cards { flex-direction: row; flex-grow: 1; margin-top: 14px; }

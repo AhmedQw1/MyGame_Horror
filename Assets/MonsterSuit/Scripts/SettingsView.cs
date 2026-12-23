@@ -12,7 +12,7 @@ namespace MonsterSuit
     {
         public readonly VisualElement Root; readonly VisualElement tabs, side; readonly ScrollView list; readonly Label title, text, speed, foot; readonly List<Action> refresh = new List<Action>(); readonly List<Button> tab = new List<Button>(); int page; InputActionRebindingExtensions.RebindingOperation waiting; float fps, fpsAt; int frames;
         static OptionData O => Options.Now;
-        static readonly string[] pages = { "Graphics", "Sound", "Controls", "Gameplay" };
+        static readonly string[] pages = { "Graphics", "Sound", "Controls", "Gameplay", "Friends" };
         public bool Waiting => waiting != null || Time.unscaledTime < quietUntil; float quietUntil;
 
         public SettingsView(VisualElement parent, Action back)
@@ -25,7 +25,7 @@ namespace MonsterSuit
 
         public void Open(int p)
         {
-            page = p; for (int i = 0; i < tab.Count; i++) tab[i].EnableInClassList("on", i == p); list.Clear(); refresh.Clear(); Help(pages[p], ""); if (p == 0) Graphics(); else if (p == 1) Sound(); else if (p == 2) Controls(); else Play(); foreach (var r in refresh) r(); list.scrollOffset = Vector2.zero; foot.Put(Keys.Pad ? "Left and right to change, B to go back" : "Arrow keys or mouse to change, Esc to go back");
+            page = p; for (int i = 0; i < tab.Count; i++) tab[i].EnableInClassList("on", i == p); list.Clear(); refresh.Clear(); Help(pages[p], ""); if (p == 0) Graphics(); else if (p == 1) Sound(); else if (p == 2) Controls(); else if (p == 3) Play(); else Mates(); foreach (var r in refresh) r(); list.scrollOffset = Vector2.zero; foot.Put(Keys.Pad ? "Left and right to change, B to go back" : "Arrow keys or mouse to change, Esc to go back");
         }
         public void Focus() { foreach (var e in list.Children()) if (e.focusable) { e.Focus(); return; } }
         public void Turn(int by) { Open((page + by + pages.Length) % pages.Length); Focus(); }
@@ -34,7 +34,7 @@ namespace MonsterSuit
         /// <summary>Shows how fast the game runs right now, so nobody has to guess what a choice costs.</summary>
         public void Tick()
         {
-            frames++; if (Time.unscaledTime < fpsAt + 0.5f) return; fps = frames / (Time.unscaledTime - fpsAt); frames = 0; fpsAt = Time.unscaledTime; speed.Put(page == 0 ? Mathf.RoundToInt(fps) + " frames per second on " + SystemInfo.graphicsDeviceName.Replace(" with Max-Q Design", "") : "");
+            if (meter != null && page == 4) { float now = Voice.Me != null && Voice.Me.Open ? Voice.Me.Level : 0; meter.style.width = Length.Percent(now * 100); } frames++; if (Time.unscaledTime < fpsAt + 0.5f) return; fps = frames / (Time.unscaledTime - fpsAt); frames = 0; fpsAt = Time.unscaledTime; speed.Put(page == 0 ? Mathf.RoundToInt(fps) + " frames per second on " + SystemInfo.graphicsDeviceName.Replace(" with Max-Q Design", "") : "");
         }
 
         // ---------- building blocks ----------
@@ -101,9 +101,20 @@ namespace MonsterSuit
             }
         }
 
+        VisualElement meter;
+        void Mates()
+        {
+            meter = null; var r = Row("Your name", "Friends see this name. Up to 14 letters. Rude names are not shown."); r.focusable = false; var f = new TextField { value = O.name, maxLength = 14 }; Ui.Classes(f, "field"); r.Add(f); Voice.Watch(f); f.RegisterValueChangedCallback(e => { O.name = e.newValue; Options.Save(); }); f.RegisterCallback<FocusOutEvent>(_ => { string n = Names.Clean(f.value); if (n != f.value) f.value = n; Crew.Me.Rename(n); });
+            Choice("Your color", "Cap, arm bands and your name. If somebody else in the room has it, you get the next one.", () => O.color, i => { O.color = i; Crew.Me.Paint(i); }, Crew.ColorNames);
+            Section("Voice"); Choice("Your voice", "Friends hear you as far as a voice carries. " + Keys.Show(Keys.Talk) + " is the key, you can change it under Controls. Your microphone is only on while you are with others.", () => O.voice, i => O.voice = i, "Off", "Hold the key", "Always open"); Slider("Voices of friends", "How loud the others are. Use the list in the pause menu to mute only one of them.", () => O.voices, v => O.voices = v, 0, 1, 0.01f, Percent);
+            var mics = new List<string> { "The one Windows uses" }; mics.AddRange(Microphone.devices); Choice("Microphone", "Which one to use.", () => Mathf.Max(0, mics.IndexOf(O.micName)), i => O.micName = i == 0 ? "" : mics[i], mics.Select(m => m.Length > 24 ? m.Substring(0, 23) + "…" : m).ToArray()); Slider("Microphone volume", "Raise it if friends say that you are too quiet.", () => O.mic, v => O.mic = v, 0, 1, 0.01f, Percent); Slider("Leave out quiet sounds", "Only for \"Always open\". Higher keeps out fans and keyboards, but may cut off a whisper.", () => O.gate, v => O.gate = v, 0, 1, 0.01f, Percent);
+            var level = Row("You right now", "Moves while you speak. It only works while you are in a room with somebody."); level.focusable = false; var bar = Ui.Box(level, "bar"); Ui.Box(bar, "barback"); meter = Ui.Box(bar, "barfill"); meter.style.top = 15; meter.style.width = 0;
+            Section("Invitations"); Switch("Links open the game", "Lets Windows start the game when you click an invitation that begins with monstersuit://. It writes one entry for your user into Windows, and switching it off removes it.", () => O.links, b => { O.links = b; Doorbell.Register(b); });
+            Section("Blocked"); if (O.blocked.Count == 0) Ui.Text(list, "Nobody. Somebody you block cannot come into your rooms, and you never hear them.", "para").style.marginLeft = 18; foreach (var b in O.blocked.ToArray()) { var q = b; var row = Row(b.name, "Let this player back in."); row.focusable = false; Ui.Small(row, "Unblock", () => { O.blocked.Remove(q); Options.Touch(); Open(4); }); }
+        }
+
         void Play()
         {
-            var r = Row("Your name", "Friends see this name."); r.focusable = false; var f = new TextField { value = O.name, maxLength = 14 }; Ui.Classes(f, "field"); r.Add(f); f.RegisterValueChangedCallback(e => { O.name = e.newValue; Options.Save(); });
             Section("Help"); Switch("Hints", "Tells you what to do next, and shows the way when you are stuck.", () => O.hints, b => O.hints = b); Choice("First lesson", "Shows the short lesson in the break room again.", () => O.taught ? 0 : 1, i => O.taught = i == 0, "Seen", "Show again"); Switch("Dot in the middle", "Helps you aim, and helps against motion sickness.", () => O.dot, b => O.dot = b); Slider("Text size", "Hints, captions and your work order.", () => O.textSize, v => O.textSize = v, 0, 1, 0.05f, v => Mathf.RoundToInt(Mathf.Lerp(80, 140, v)) + "%"); Switch("Names on the dye pipes", "Writes the color on every valve, for players who do not see all colors.", () => O.dyeNames, b => O.dyeNames = b);
             Section("Comfort"); Slider("Head movement", "How much the picture moves while you walk.", () => O.bob, v => O.bob = v, 0, 1, 0.05f, Percent); Slider("Shaking", "How much fear and heavy steps shake the picture.", () => O.shake, v => O.shake = v, 0, 1, 0.05f, Percent); Switch("Calm lights", "No flicker and no flashes. Turn this on if flashing light is dangerous for you.", () => O.calmLights, b => O.calmLights = b); Switch("Softer scares", "Mr. Hush still catches you, but quieter and without the shaking.", () => O.softScares, b => O.softScares = b);
         }

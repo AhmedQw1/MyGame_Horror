@@ -51,6 +51,7 @@ namespace MonsterSuit
             (800, "That is the place. The suits are in the back. Wear them when he..."),
         };
 
+        public override Turn When => Turn.Side;
         void Awake() => Instance = this;
         public override void OnDestroy() { base.OnDestroy(); if (Instance == this) Instance = null; }
         public override void OnNetworkSpawn()
@@ -78,8 +79,8 @@ namespace MonsterSuit
             if (s < Trip.Out) foreach (var p in all) if (van.IsSpawned && van.SeatOf(p) < 0) van.ServerSeat(p);
             if (s == Trip.Wait)
             {
-                if (timer < 0.1f || van.Mode.Value != Gear.Parked) return; if (all.Count == 0 || me == null) { timer = 0.1f; return; } if (Session.Alone ? timer < 1.2f : !me.Asked) return;
-                van.ServerShuffle(); van.ServerLook(true, true, true); van.ServerDoors(0); var at = Road.At(From, Road.Lane, out var turn); van.PlaceRpc(at, turn.eulerAngles.y, 11f); van.Mode.Value = Gear.Glide; Go(Trip.Intro);
+                if (timer < 0.1f || van.Mode.Value != Gear.Parked) return; if (all.Count == 0 || me == null) { timer = 0.1f; return; } if (timer < (all.Count > 1 ? 3.5f : 1.2f)) return;
+                van.ServerShuffle(); van.ServerLook(true, true, true); van.ServerDoors(0); var at = Road.At(From, Road.Lane, out var turn); van.ServerPlace(at, turn.eulerAngles.y, 11f); van.Mode.Value = Gear.Glide; Go(Trip.Intro);
             }
             else if (s == Trip.Intro) { if (timer > IntroSeconds) { van.ServerLook(true, true, false); van.Mode.Value = Gear.Drive; Go(Trip.Road); } }
             else if (s == Trip.Road)
@@ -89,7 +90,7 @@ namespace MonsterSuit
             }
             else if (s == Trip.Yard)
             {
-                if (van.transform.position.z < -31f || !van.Stopped) { if (timer > 45f) { timer = 0; van.ServerTake(); van.PlaceRpc(Van.Spot, 0, 0); van.Mode.Value = Gear.Parked; } else if (van.transform.position.z >= -31f) firstIn = Time.time; return; }
+                if (van.transform.position.z < -31f || !van.Stopped) { if (timer > 45f) { timer = 0; van.ServerTake(); van.ServerPlace(Van.Spot, 0, 0); van.Mode.Value = Gear.Parked; } else if (van.transform.position.z >= -31f) firstIn = Time.time; return; }
                 if (Time.time - firstIn < 0.9f) return; if (van.Running) { van.ServerLook(true, false, true); van.Mode.Value = Gear.Parked; timer = 0; SoundRpc("handbrake", van.transform.position + Vector3.up, 1f); return; } if (timer < 1.7f) return;
                 van.ServerDoors(15); van.ServerEmpty(); van.ServerTake(); Active.Value = true; firstIn = 0; Go(Trip.Out);
             }
@@ -97,14 +98,14 @@ namespace MonsterSuit
             {
                 int need = 0, have = 0, inn = 0; bool clear = true; foreach (var p in all) { need++; if (Has(p)) have++; var q = p.transform.position; if (q.z > -20.5f) inn++; if (Mathf.Abs(q.z + 21f) < 0.95f) clear = false; } if (have > 0 && firstIn == 0) firstIn = Time.time;
                 if (door.Locked.Value) { if (Read.Value && (have == need || have > 0 && Time.time - firstIn > 45f)) { door.Locked.Value = false; door.ServerOpen(entry + Vector3.back, 0); timer = 0; } return; }
-                if (door.Shut) door.ServerOpen(entry + Vector3.back, 0); if (inn == 0) { timer = 0; return; } if (inn < need && timer > 60f) { int k = 0; foreach (var p in all) if (p.transform.position.z <= -20.5f) p.MoveRpc(inside[k++ % inside.Length].position, 0); timer = 50f; }
+                if (door.Shut) door.ServerOpen(entry + Vector3.back, 0); if (inn == 0) { timer = 0; return; } if (inn < need && timer > 60f) { int k = 0; foreach (var p in all) if (p.transform.position.z <= -20.5f) p.ServerMove(inside[k++ % inside.Length].position, 0); timer = 50f; }
                 if (inn < need || !clear) return; Geared.Value = 15; door.Side.Value = 0; door.Locked.Value = true; SlamRpc(); Active.Value = false; Done.Value = true; Go(Trip.Done);
             }
             else if (!turnedVan && van.IsSpawned && G.State.Value != Phase.Lobby) { turnedVan = true; ServerTurn(); }
         }
-        void Jump() { if (Stage.Value != Trip.Road) return; var at = Road.At(Near - 22f, Road.Lane, out var turn); van.PlaceRpc(at, turn.eulerAngles.y, 9f); van.Mode.Value = Gear.Park; Go(Trip.Yard); }
+        void Jump() { if (Stage.Value != Trip.Road) return; var at = Road.At(Near - 22f, Road.Lane, out var turn); van.ServerPlace(at, turn.eulerAngles.y, 9f); van.Mode.Value = Gear.Park; Go(Trip.Yard); }
         /// <summary>While everybody is inside, somebody turns the car around.</summary>
-        void ServerTurn() { van.ServerTake(); van.Mode.Value = Gear.Parked; van.ServerDoors(0); van.ServerLook(false, false, false); van.PlaceRpc(turned, 180, 0); }
+        void ServerTurn() { van.ServerTake(); van.Mode.Value = Gear.Parked; van.ServerDoors(0); van.ServerLook(false, false, false); van.ServerPlace(turned, 180, 0); }
         [Rpc(SendTo.Everyone)] void FadeRpc() => fadeAt = Time.time;
         [Rpc(SendTo.Everyone)] void SlamRpc() { Sfx.At("door_bang", door.Point); Sfx.At("locker_shut", door.Point, 1f, 0.7f); if (PlayerAvatar.Local != null) PlayerAvatar.Local.Jolt(0.8f); }
 
@@ -113,7 +114,7 @@ namespace MonsterSuit
         void Everyone(float dt)
         {
             var s = Stage.Value; float t = Seconds; float dark = s == Trip.Wait ? 1f - (t - 0.4f) / 1.2f : s == Trip.Intro ? Mathf.Max(1f - t / 0.8f, (t - IntroSeconds + 0.5f) / 0.4f) : s == Trip.Road ? 1f - t / 0.7f : 0f; if (fadeAt > 0) { float f = Time.time - fadeAt; dark = Mathf.Max(dark, f < 0.75f ? f / 0.45f : 1f - (f - 0.75f) / 0.7f); if (f > 3f) fadeAt = -9f; } Dark = Mathf.Clamp01(dark);
-            var me = PlayerAvatar.Local; var last = G != null ? G.last : null; bool open = s < Trip.Done; if (me != null && !open && last != null) { var p = me.transform.position; open = p.z < -21.15f || me.Riding || me.State.Value == Fate.Safe || last.Rise > 0.01f && p.x > -20f && p.x < 2f && p.z < -9f && p.y < 3f || !door.Shut; } OpenAir.Show(open);
+            var me = PlayerAvatar.Local; var last = G != null ? G.last as ExitOrder : null; bool open = s < Trip.Done; if (me != null && !open && last != null) { var p = me.transform.position; open = p.z < -21.15f || me.Riding || me.State.Value == Fate.Safe || last.Rise > 0.01f && p.x > -20f && p.x < 2f && p.z < -9f && p.y < 3f || !door.Shut; } OpenAir.Show(open);
             float wind = !open ? 0 : s < Trip.Out ? Mathf.Lerp(0.9f, 0.45f, Mathf.InverseLerp(Road.District - 60, Road.District + 60, van.Along)) : 0.45f; Sfx.Fade(forest, me != null && me.Riding ? wind * 0.6f : wind); Sfx.Fade(radio, s == Trip.Road || s == Trip.Wait ? 0.35f : 0f);
             for (int i = 0; i < gear.Length; i++) { bool there = (Geared.Value >> i & 1) == 0 && !Over; if (gear[i].gameObject.activeSelf != there) gear[i].gameObject.SetActive(there); if (!there) continue; var q = back[i]; gear[i].SetPositionAndRotation(q.position, q.rotation); }
             // The radio follows the road and not the clock. Whoever drives slowly hears everything in the right place.
@@ -129,7 +130,7 @@ namespace MonsterSuit
             var body = stranger.gameObject; float left = FigureAt - van.Along; bool leaving = last != null && van.Mode.Value == Gear.Leave;
             if (s == Trip.Road && !gone && left < 95f && left > 20f) { if (!body.activeSelf) { body.SetActive(true); stranger.Hold("idle-subtle", 0.25f); } stranger.watch = van.transform.position + Vector3.up * 1.6f; if (left < 34f) { gone = true; van.DarkUntil = Time.time + 0.85f; Sfx.At("radio_static", van.transform.TransformPoint(0, 1.3f, 2f)); Sfx.Here("hush_breath", 0.5f, 0.8f); } }
             else if (gone && s == Trip.Road && Time.time > van.DarkUntil - 0.45f || s != Trip.Road && !leaving) { if (body.activeSelf) body.SetActive(false); }
-            else if (leaving && !body.activeSelf && Vector3.Distance(G.hush.transform.position, Road.Gate) > 22f) { body.SetActive(true); body.transform.SetPositionAndRotation(Road.Gate + new Vector3(0.4f, 0, 1.5f), Quaternion.Euler(0, 180, 0)); stranger.Hold("idle-subtle", 0.3f); stranger.watch = null; }
+            else if (leaving && !body.activeSelf && (G.hush == null || Vector3.Distance(G.hush.transform.position, Road.Gate) > 22f)) { body.SetActive(true); body.transform.SetPositionAndRotation(Road.Gate + new Vector3(0.4f, 0, 1.5f), Quaternion.Euler(0, 180, 0)); stranger.Hold("idle-subtle", 0.3f); stranger.watch = null; }
         }
 
         /// <summary>The camera of the film shot, and of the last look at the car. False while you look through your own eyes.</summary>

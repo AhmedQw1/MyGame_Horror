@@ -65,12 +65,14 @@ namespace MonsterSuit
         {
             var all = new System.Collections.Generic.List<PlayerAvatar>(PlayerAvatar.Players); for (int i = all.Count - 1; i > 0; i--) { int k = Random.Range(0, i + 1); (all[i], all[k]) = (all[k], all[i]); } Seats.Value = 0; for (int i = 0; i < all.Count && i < 4; i++) Set(i, all[i].Number.Value + 1); if (all.Count > 0) ServerOwner(all[0].OwnerClientId);
         }
-        void ServerOwner(ulong id) { if (NetworkObject.OwnerClientId != id) NetworkObject.ChangeOwnership(id); }
+        void ServerOwner(ulong id) { graceUntil = Time.time + 1.5f; if (NetworkObject.OwnerClientId != id) NetworkObject.ChangeOwnership(id); }
         /// <summary>The server takes the car back, for everything that happens without a driver.</summary>
         public void ServerTake() => ServerOwner(NetworkManager.ServerClientId);
         public void ServerDoors(int bits) => Look.Value = (byte)(Look.Value & 15 | bits << 4);
         public void ServerLook(bool lights, bool engineOn, bool lamp) => Look.Value = (byte)(Look.Value & 240 | (lights ? 1 : 0) | (engineOn ? 2 : 0) | (lamp ? 4 : 0));
-        [Rpc(SendTo.Owner)] public void PlaceRpc(Vector3 at, float facing, float speed) { pos = at; yaw = facing; v = speed; angle = 0; path = 0; mine = true; Along = Road.Near(at); Sit(1f); }
+        /// <summary>The server puts the car somewhere else.</summary>
+        public void ServerPlace(Vector3 at, float facing, float speed) { graceUntil = Time.time + 2.5f; PlaceRpc(at, facing, speed); }
+        [Rpc(SendTo.Owner)] void PlaceRpc(Vector3 at, float facing, float speed) { pos = at; yaw = facing; v = speed; angle = 0; path = 0; mine = true; Along = Road.Near(at); Sit(1f); }
 
         // ---------- the computer that drives ----------
 
@@ -129,6 +131,13 @@ namespace MonsterSuit
         [Rpc(SendTo.Everyone)] public void BangRpc(Vector3 from) { Sfx.At("van_bang", from + Vector3.up * 1.2f); leanV += (transform.InverseTransformPoint(from).x > 0 ? 1 : -1) * 34f; if (PlayerAvatar.Local != null && PlayerAvatar.Local.Riding) PlayerAvatar.Local.Jolt(1.4f); }
         [Rpc(SendTo.Everyone)] public void HornRpc() => Sfx.At("horn", transform.position + Vector3.up + transform.forward * 2f);
 
+        /// <summary>The computer of the driver moves the car. The host makes sure that it never moves faster than it can.</summary>
+        void Honest(float dt)
+        {
+            var step = transform.position - last; step.y = 0; if (Mode.Value == Gear.Parked || Time.time < graceUntil) { reserve = 70f; return; } reserve = Mathf.Min(70f, reserve + (Top + 2f) * dt) - step.magnitude; if (reserve > 0) return; Debug.LogWarning("[MonsterSuit] the car was too fast and is put back"); PlaceRpc(last, transform.eulerAngles.y, 0); graceUntil = Time.time + 2f; transform.position = last;
+        }
+        float reserve = 70f, graceUntil;
+
         // ---------- everyone ----------
 
         void Update()
@@ -136,7 +145,7 @@ namespace MonsterSuit
             float dt = Time.deltaTime; if (!IsSpawned || dt <= 0) return;
             // If the driver leaves the game on the way, the next one takes the wheel.
             if (IsServer && Mode.Value != Gear.Parked && Mode.Value != Gear.Park && At(Driver) == null) for (int i = 1; i < 4; i++) { var next = At(i); if (next == null) continue; ServerSeat(next, Driver); break; }
-            if (IsOwner) Drive(dt); else mine = false;
+            if (IsOwner) Drive(dt); else { mine = false; if (IsServer) Honest(dt); }
             // How it moves is measured, not sent. So it looks right on every computer.
             var step = transform.position - last; last = transform.position; float now = step.magnitude > 12f ? 0 : Vector3.Dot(step, transform.forward) / dt; Speed = IsOwner ? v : Mathf.Lerp(Speed, now, 1f - Mathf.Exp(-9f * dt)); if (!IsOwner) Along = Road.Near(transform.position); float spin = Mathf.DeltaAngle(lastYaw, transform.eulerAngles.y) / dt; lastYaw = transform.eulerAngles.y; if (Mathf.Abs(spin) > 200) spin = 0;
             float push = Mathf.Clamp((Speed - lastSpeed) / dt, -12, 12); lastSpeed = Speed; Pull = Vector2.Lerp(Pull, new Vector2(-spin * Mathf.Deg2Rad * Speed, -push), 1f - Mathf.Exp(-6f * dt));

@@ -1,5 +1,36 @@
 # Changes
 
+## 0.2.0 - not released yet
+
+**Playing together over the internet.**
+
+### Rooms
+- Open a room and send its six-character code. No open ports and no VPN app needed.
+- Private rooms, and public rooms in a list. The host chooses 1 to 4 places, the map and how hard the night is.
+- Names, colours, ready button, and the connection of every player.
+- The host can remove players. Everybody can mute and block. Rude names are filtered.
+- Different versions of the game cannot get into the same room and are told why.
+- Home network rooms still work without internet, now with a code and a list too.
+- The game measures the internet line first. On a line that loses much, or in a network that only lets web pages through, it connects like a web page does.
+
+### In the night
+- A lost connection comes back by itself. Your place, stitches, air and suit are kept.
+- Friends can join a night that is already running.
+- When the host leaves, everybody sees how far the crew got instead of an error.
+- Voice chat that gets quieter with distance. Mr. Hush hears it too.
+- The host's computer checks everything that decides the night: how fast people move, what they can reach and how long work takes.
+- The night fits one, two, three or four players: length, empty suits, how often Mr. Hush comes and how long he stays.
+- Three levels: Calm, Normal and Hard.
+
+### Small things
+- Menu pictures stay sharp on the Low preset. The big order title no longer shines through the pause page.
+
+### Not tested yet
+- Separate computers in separate homes, and real microphones between them. All tests ran several copies of the game on one computer, the internet ones through the real relay.
+
+### For making more maps
+- **Monster Suit > Make a new map...** builds a small map that already works online. New maps and quests register themselves. See `Docs/NEW-MAP.md`.
+
 ## 0.1.0 - 2026-12-23
 
 The first version on GitHub, with the first complete map: **The Costume Works**.

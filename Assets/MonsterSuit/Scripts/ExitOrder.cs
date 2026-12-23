@@ -12,6 +12,10 @@ namespace MonsterSuit
         public float Rise => Since.Value < 0 ? 0f : Mathf.Clamp01((float)(G.Now - Since.Value) / Seconds);
         /// <summary>The car is out of the gate and on its way.</summary>
         public bool Leaving => van.IsSpawned && van.Mode.Value == Gear.Leave;
+        public override Turn When => Turn.Last; public override Vector3 Heart => gate.position;
+        /// <summary>Somebody turned the key. From now on nobody gets out again.</summary>
+        public bool Started => Cranked.Value >= 0;
+        public override bool Going => Leaving && van.transform.position.z > -112f;
         public override void OnNetworkSpawn() { motor = Sfx.Endless(gate.gameObject, "gate", 0f); }
         void Update()
         {
@@ -28,12 +32,12 @@ namespace MonsterSuit
             {
                 if (Cranked.Value >= 0 && G.Now - Cranked.Value > Crank) { van.ServerDoors(0); van.ServerLook(true, true, false); van.Mode.Value = Gear.Drive; G.ServerNoise(van.transform.position, 90f); }
                 // A locked car door buys you some time. Not much.
-                var h = G.hush; bool here = van.Riders > 0 && !h.Away && Vector3.Distance(h.transform.position, van.transform.position) < 4.2f; if (!here) { bang = 0.7f; bangs = 0; return; } bang -= dt; if (bang > 0) return; bang = 1.45f; van.BangRpc(h.transform.position); if (++bangs < 8 || Cranked.Value >= 0) return;
+                var h = Monster.Closest(van.transform.position); bool here = van.Riders > 0 && h != null && Vector3.Distance(h.transform.position, van.transform.position) < 4.2f; if (!here) { bang = 0.7f; bangs = 0; return; } bang -= dt; if (bang > 0) return; bang = 1.45f; van.BangRpc(h.transform.position); if (++bangs < 8 || Cranked.Value >= 0) return;
                 PlayerAvatar who = null; float near = 99f; for (int i = 0; i < 4; i++) { var p = van.At(i); if (p == null) continue; float d = Vector3.Distance(p.transform.position, h.transform.position); if (d < near) { near = d; who = p; } } if (who == null) return; bangs = 3; van.ServerEmpty(who); h.ServerPull(who); return;
             }
             if (van.transform.position.z > Free) return; if (van.Mode.Value != Gear.Leave) { van.Mode.Value = Gear.Leave; for (int i = 0; i < 4; i++) van.At(i)?.ServerSafe(); }
         }
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)] void CrankRpc() { if (Cranked.Value >= 0 || van.At(Van.Driver) == null) return; Cranked.Value = G.Now; SoundRpc("van_crank", van.transform.position + van.transform.forward * 1.5f + Vector3.up, 1f); G.ServerNoise(van.transform.position, 90f); }
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)] void CrankRpc(RpcParams from = default) { var who = van.At(Van.Driver); if (Cranked.Value >= 0 || who == null || who.OwnerClientId != from.Receive.SenderClientId || Rise <= 0.2f) return; Cranked.Value = G.Now; SoundRpc("van_crank", van.transform.position + van.transform.forward * 1.5f + Vector3.up, 1f); G.ServerNoise(van.transform.position, 90f); }
 
         public override void Lines(List<Line> l) { l.Add(new Line("Start the main line at the loading dock", Since.Value >= 0)); l.Add(new Line("Wait for the big door" + (Rise > 0 && Rise < 1 ? "  " + Mathf.RoundToInt(Rise * 100) + "%" : ""), Rise >= 0.5f)); var me = PlayerAvatar.Local; bool sits = me != null && me.Riding; l.Add(new Line("Get to the car", sits || Done.Value)); l.Add(new Line(sits && me.Seat != Van.Driver ? van.At(Van.Driver) == null ? "Somebody has to drive" : "Hold on" : "Drive", Done.Value)); }
         public override void Places(List<Vector3> into) => into.Add(Since.Value < 0 ? lever.position : Rise < 0.5f ? gate.position + new Vector3(0, 1.2f, -2f) : van.transform.position + Vector3.up * 1.4f);

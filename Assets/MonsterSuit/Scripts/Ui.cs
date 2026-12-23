@@ -38,6 +38,14 @@ namespace MonsterSuit
         void Draw(MeshGenerationContext c) { var p = c.painter2D; p.strokeColor = Ui.Thread; p.lineWidth = 3f; p.lineCap = LineCap.Round; for (float x = 2; x < now - 6; x += 17f) { p.BeginPath(); p.MoveTo(new Vector2(x, 3.4f)); p.LineTo(new Vector2(Mathf.Min(x + 9f, now), 2.4f)); p.Stroke(); } }
     }
 
+    /// <summary>How good a line is, as three bars.</summary>
+    public class Signal : VisualElement
+    {
+        int bars = -1; public Signal() { pickingMode = PickingMode.Ignore; generateVisualContent += Draw; style.width = 30; style.height = 24; style.marginLeft = 12; style.flexShrink = 0; }
+        public void Set(int n, bool show = true) { this.Show(show); if (n == bars) return; bars = n; MarkDirtyRepaint(); }
+        void Draw(MeshGenerationContext c) { var p = c.painter2D; for (int i = 0; i < 3; i++) { float h = 8 + i * 7, x = 2 + i * 9; p.fillColor = i < bars ? bars == 1 ? Ui.Thread : bars == 2 ? new Color(0.9f, 0.7f, 0.3f) : new Color(0.62f, 0.8f, 0.5f) : new Color(0.91f, 0.89f, 0.82f, 0.22f); p.BeginPath(); p.MoveTo(new Vector2(x, 23 - h)); p.LineTo(new Vector2(x + 6, 23 - h)); p.LineTo(new Vector2(x + 6, 23)); p.LineTo(new Vector2(x, 23)); p.ClosePath(); p.Fill(); } if (bars > 0) return; p.strokeColor = Ui.Thread; p.lineWidth = 3; p.BeginPath(); p.MoveTo(new Vector2(3, 4)); p.LineTo(new Vector2(25, 22)); p.Stroke(); }
+    }
+
     /// <summary>The ring in the middle of the screen while a job runs.</summary>
     public class Ring : VisualElement
     {

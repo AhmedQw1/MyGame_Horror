@@ -75,9 +75,9 @@ namespace MonsterSuit.EditorTools
             }
         }
 
-        public static void Volumes()
+        public static void Volumes(bool asTheyAre = false)
         {
-            var v = new GameObject("Look").AddComponent<Volume>(); v.isGlobal = true; var looks = Enumerable.Range(0, 4).Select(Setup.Look).ToArray(); v.sharedProfile = looks[2]; v.gameObject.AddComponent<LookBook>().profiles = looks;
+            var v = new GameObject("Look").AddComponent<Volume>(); v.isGlobal = true; var looks = Enumerable.Range(0, 4).Select(i => asTheyAre ? Setup.Now(i) : Setup.Look(i)).ToArray(); v.sharedProfile = looks[2]; v.gameObject.AddComponent<LookBook>().profiles = looks;
         }
 
         // ---------- baking ----------

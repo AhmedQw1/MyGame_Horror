@@ -18,7 +18,7 @@ namespace MonsterSuit.EditorTools
     {
         public const string MenuPath = "Assets/MonsterSuit/Scenes/Menu.unity"; const string Res = "Assets/MonsterSuit/Resources";
 
-        public static void Build() { Folder(Res); Sounds.Build(); Panel(); Game(); Menu(); Scenes(); }
+        public static void Build() { Folder(Res); Sounds.Build(); Panel(); Game(); Menu(); Card(); Scenes(); }
 
         static void Panel()
         {
@@ -28,7 +28,7 @@ namespace MonsterSuit.EditorTools
 
         static void Game()
         {
-            var g = new GameObject("Game"); var net = g.AddComponent<NetworkManager>(); var utp = g.AddComponent<UnityTransport>(); g.AddComponent<Session>(); utp.MaxConnectAttempts = 12; utp.ConnectTimeoutMS = 700; utp.DisconnectTimeoutMS = 15000;
+            var g = new GameObject("Game"); var net = g.AddComponent<NetworkManager>(); var utp = g.AddComponent<UnityTransport>(); g.AddComponent<Session>(); utp.MaxConnectAttempts = 12; utp.ConnectTimeoutMS = 700; utp.DisconnectTimeoutMS = 12000; utp.HeartbeatTimeoutMS = 500;
             string listPath = Root + "/Prefabs/Network list.asset"; var list = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(listPath); if (list == null) { list = ScriptableObject.CreateInstance<NetworkPrefabsList>(); AssetDatabase.CreateAsset(list, listPath); }
             foreach (var q in list.PrefabList.ToArray()) list.Remove(q); list.Add(new NetworkPrefab { Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/Prefabs/Player.prefab") }); EditorUtility.SetDirty(list);
             net.NetworkConfig = new NetworkConfig { NetworkTransport = utp, TickRate = 30, ConnectionApproval = true, EnableSceneManagement = true, ClientConnectionBufferTimeout = 12, LoadSceneTimeOut = 180 }; net.NetworkConfig.Prefabs.NetworkPrefabsLists.Clear(); net.NetworkConfig.Prefabs.NetworkPrefabsLists.Add(list); net.RunInBackground = true;
@@ -59,10 +59,27 @@ namespace MonsterSuit.EditorTools
             var cam = new GameObject("Main Camera") { tag = "MainCamera" }.AddComponent<Camera>(); cam.gameObject.AddComponent<AudioListener>(); Factory.Eye(cam); cam.fieldOfView = 46; cam.transform.SetPositionAndRotation(P(0.2f, 1.45f, -4.6f), Quaternion.Euler(-2.5f, 6f, 0)); show.eye = cam.transform; Factory.Volumes(); EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene, MenuPath);
         }
 
-        static void Scenes()
+        /// <summary>The card of the first map. It is only written when there is none, so changes made in the inspector stay.</summary>
+        public static void Card()
         {
-            var mine = new[] { MenuPath, Factory.ScenePath }; EditorBuildSettings.scenes = mine.Select(s => new EditorBuildSettingsScene(s, true)).Concat(EditorBuildSettings.scenes.Where(s => !mine.Contains(s.path))).ToArray();
+            string path = Res + "/Maps/CostumeWorks.asset"; Folder(Res + "/Maps"); if (AssetDatabase.LoadAssetAtPath<MapCard>(path) != null) return; var c = ScriptableObject.CreateInstance<MapCard>(); c.about = "A sewing factory that has been closed for years. Its last foreman never went home, and he still checks everybody who wears a suit. Bring back the power, do the orders that came in, and drive away."; c.picture = AssetDatabase.LoadAssetAtPath<Texture2D>(Res + "/Pictures/Map1.jpg"); AssetDatabase.CreateAsset(c, path); AssetDatabase.SaveAssets();
         }
+
+        /// <summary>Every map that has a card, in the order of the menu. This is what makes a new map part of the game.</summary>
+        public static string[] AllScenes()
+        {
+            var list = new List<string> { MenuPath }; foreach (var c in AssetDatabase.FindAssets("t:MapCard").Select(g => AssetDatabase.LoadAssetAtPath<MapCard>(AssetDatabase.GUIDToAssetPath(g))).Where(c => c != null).OrderBy(c => c.place)) { string p = AssetDatabase.FindAssets(c.scene + " t:Scene").Select(AssetDatabase.GUIDToAssetPath).FirstOrDefault(s => Path.GetFileNameWithoutExtension(s) == c.scene); if (p == null) Debug.LogError("[MonsterSuit] the card of " + c.title + " names a scene that does not exist: " + c.scene); else if (!list.Contains(p)) list.Add(p); } return list.ToArray();
+        }
+        public static void Scenes()
+        {
+            var mine = AllScenes(); var now = EditorBuildSettings.scenes; var want = mine.Select(s => new EditorBuildSettingsScene(s, true)).Concat(now.Where(s => !mine.Contains(s.path))).ToArray(); if (!now.Select(s => s.path).SequenceEqual(want.Select(s => s.path))) EditorBuildSettings.scenes = want;
+        }
+        /// <summary>A new or changed card puts its map into the build by itself.</summary>
+        class Watch : AssetPostprocessor { static void OnPostprocessAllAssets(string[] made, string[] gone, string[] moved, string[] from) { if (made.Concat(gone).Concat(moved).Any(p => p.Contains("/Resources/Maps/"))) EditorApplication.delayCall += Scenes; } }
+
+        /// <summary>For an older project: brings in what playing together needs, without building any map again.</summary>
+        [MenuItem("Monster Suit/Prepare playing together")]
+        public static void Online() { Folder(Res); Game(); Card(); Scenes(); AssetDatabase.SaveAssets(); Debug.Log("[MonsterSuit] ready to play together, maps: " + string.Join(", ", AllScenes().Skip(1).Select(Path.GetFileNameWithoutExtension))); }
 
         /// <summary>One picture of the menu room, to judge it without starting the game.</summary>
         public static void Shot()
@@ -74,8 +91,8 @@ namespace MonsterSuit.EditorTools
         [MenuItem("Monster Suit/Build the game for Windows")]
         public static void Export()
         {
-            var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-out"); string to = i >= 0 ? a[i + 1] : "Builds/MonsterSuit/MonsterSuit.exe"; Setup.Layers(); foreach (var s in new[] { MenuPath, Factory.ScenePath }) if (!File.Exists(s)) { Debug.LogError("[MonsterSuit] scene is missing: " + s); return; }
-            var watch = System.Diagnostics.Stopwatch.StartNew(); var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { MenuPath, Factory.ScenePath }, locationPathName = to, target = BuildTarget.StandaloneWindows64, options = System.Array.IndexOf(a, "-clean") >= 0 ? BuildOptions.CleanBuildCache : BuildOptions.None }); Debug.Log("[MonsterSuit] game " + r.summary.result + ", errors " + r.summary.totalErrors + ", MB " + r.summary.totalSize / 1048576 + ", seconds " + watch.ElapsedMilliseconds / 1000 + "\n" + string.Join("\n", r.steps.Where(q => q.duration.TotalSeconds > 4).Select(q => "  " + new string(' ', q.depth * 2) + q.name + " " + (int)q.duration.TotalSeconds + " s")));
+            var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-out"); string to = i >= 0 ? a[i + 1] : "Builds/MonsterSuit/MonsterSuit.exe"; Setup.Layers(); if (System.Array.IndexOf(a, "-testmap") >= 0) NewMap.Test(); var scenes = AllScenes(); foreach (var s in scenes) if (!File.Exists(s)) { Debug.LogError("[MonsterSuit] scene is missing: " + s); return; }
+            var watch = System.Diagnostics.Stopwatch.StartNew(); var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = scenes, locationPathName = to, target = BuildTarget.StandaloneWindows64, options = System.Array.IndexOf(a, "-clean") >= 0 ? BuildOptions.CleanBuildCache : BuildOptions.None }); Debug.Log("[MonsterSuit] game " + r.summary.result + ", errors " + r.summary.totalErrors + ", MB " + r.summary.totalSize / 1048576 + ", seconds " + watch.ElapsedMilliseconds / 1000 + "\n" + string.Join("\n", r.steps.Where(q => q.duration.TotalSeconds > 4).Select(q => "  " + new string(' ', q.depth * 2) + q.name + " " + (int)q.duration.TotalSeconds + " s")));
         }
     }
 }

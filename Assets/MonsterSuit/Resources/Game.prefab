@@ -97,7 +97,7 @@ MonoBehaviour:
   m_HeartbeatTimeoutMS: 500
   m_ConnectTimeoutMS: 700
   m_MaxConnectAttempts: 12
-  m_DisconnectTimeoutMS: 15000
+  m_DisconnectTimeoutMS: 12000
   ConnectionData:
     Address: 127.0.0.1
     Port: 7777

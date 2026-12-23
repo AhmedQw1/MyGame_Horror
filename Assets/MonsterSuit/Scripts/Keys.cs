@@ -10,7 +10,7 @@ namespace MonsterSuit
     [NoAutoStaticsCleanup]
     public static class Keys
     {
-        public static InputAction Move, Look, Run, Crouch, Jump, Use, Light, Suit, Order, Drop, Pause, Struggle;
+        public static InputAction Move, Look, Run, Crouch, Jump, Use, Light, Suit, Order, Drop, Pause, Struggle, Talk;
         /// <summary>What the settings page lists: the action, its name, and which of its keys to change.</summary>
         public static readonly List<(InputAction action, string title, int key, int pad)> List = new List<(InputAction, string, int, int)>();
         static InputActionMap map;
@@ -31,6 +31,7 @@ namespace MonsterSuit
             Light = Button("Light", "<Keyboard>/f", "<Gamepad>/dpad/up", "Flashlight");
             Order = Button("Order", "<Keyboard>/tab", "<Gamepad>/dpad/down", "Look at the work order");
             Drop = Button("Drop", "<Keyboard>/q", "<Gamepad>/dpad/right", "Put down what you carry");
+            Talk = Button("Talk", "<Keyboard>/v", "<Gamepad>/leftShoulder", "Talk to friends");
             Struggle = map.AddAction("Struggle", InputActionType.Button); Struggle.AddBinding("<Keyboard>/space"); Struggle.AddBinding("<Gamepad>/buttonSouth");
             Pause = map.AddAction("Pause", InputActionType.Button); Pause.AddBinding("<Keyboard>/escape"); Pause.AddBinding("<Gamepad>/start");
             Load(); map.Enable();

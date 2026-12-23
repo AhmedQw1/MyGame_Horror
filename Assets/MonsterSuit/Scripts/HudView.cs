@@ -12,7 +12,7 @@ namespace MonsterSuit
     public class HudView
     {
         public readonly VisualElement Root; readonly VisualElement mask, slots, black, prompt, job, team, marks, captions, call, teach, air, airFill, struggle, dot, stitches, bars, paper; readonly Label cap, act, why, jobTitle, jobStep, jobKeyCap, callSmall, callBig, callWhy, teachTitle, teachText, airName, struggleText; readonly Ring ring = new Ring();
-        readonly List<(VisualElement box, Label text)> spots = new List<(VisualElement, Label)>(); readonly List<(Label l, float until)> spoken = new List<(Label, float)>(); readonly (Label name, Label state, VisualElement row)[] mates = new (Label, Label, VisualElement)[4]; readonly List<Line> lines = new List<Line>(); readonly List<Vector3> places = new List<Vector3>(); readonly Queue<(string, string)> tips = new Queue<(string, string)>(); readonly HashSet<string> told = new HashSet<string>();
+        readonly List<(VisualElement box, Label text)> spots = new List<(VisualElement, Label)>(); readonly List<(Label l, float until)> spoken = new List<(Label, float)>(); readonly (Label name, Label state, VisualElement row, Signal line, VisualElement voice)[] mates = new (Label, Label, VisualElement, Signal, VisualElement)[4]; readonly List<Line> lines = new List<Line>(); readonly List<Vector3> places = new List<Vector3>(); readonly Queue<(string, string)> tips = new Queue<(string, string)>(); readonly HashSet<string> told = new HashSet<string>();
         float callUntil, maskNow, stuckSince, tipUntil, walked, still, looked; string lastStep = ""; int lesson = -1; bool lessonDone; Vector3 lastAt; PlayerAvatar me; GameDirector g; int hadStitches;
         static OptionData O => Options.Now;
 
@@ -20,14 +20,15 @@ namespace MonsterSuit
         {
             Root = Ui.Box(parent, "all"); marks = Ui.Box(Root, "all"); mask = Ui.Box(Root, "mask"); slots = Ui.Box(Root, "slots"); slots.Show(false); stitches = Ui.Box(Root, "all"); stitches.generateVisualContent += DrawStitches; dot = Ui.Box(Root, "dot"); Root.Add(ring);
             prompt = Ui.Box(Root, "prompt"); (cap, act) = Ui.Key(prompt, "E", ""); why = Ui.Text(prompt, "", "why"); job = Ui.Box(Root, "job"); jobTitle = Ui.Text(job, "", "jobtitle"); jobStep = Ui.Text(job, "", "jobstep"); var k = Ui.Box(job, "jobkey"); jobKeyCap = Ui.Text(k, "Tab", "cap"); Ui.Text(k, "Work order and the way there", "dim").style.fontSize = 20;
-            team = Ui.Box(Root, "team"); for (int i = 0; i < 4; i++) { var r = Ui.Box(team, "mate"); mates[i] = (Ui.Text(r, "", "matename"), Ui.Text(r, "", "matestate"), r); r.Show(false); }
+            team = Ui.Box(Root, "team"); for (int i = 0; i < 4; i++) { var r = Ui.Box(team, "mate"); var v = Ui.Box(r, "speaks"); var n = Ui.Text(r, "", "matename"); var t = Ui.Text(r, "", "matestate"); var l = new Signal(); r.Add(l); mates[i] = (n, t, r, l, v); r.Show(false); } mine = Ui.Text(team, "", "mymic"); weak = Ui.Text(Root, "", "weak"); weak.Show(false);
             air = Ui.Box(Root, "air"); var ab = Ui.Box(air, "airback"); airFill = Ui.Box(ab, "airfill"); airName = Ui.Text(air, "Air", "airname"); struggle = Ui.Box(Root, "struggle"); struggleText = Ui.Text(struggle, "", "prtext"); captions = Ui.Box(Root, "captions"); teach = Ui.Box(Root, "teach"); var tb = Ui.Box(teach, "teachbox"); teachTitle = Ui.Text(tb, "", "teachtitle"); teachText = Ui.Text(tb, "", "teachtext"); teach.Show(false);
             bars = Ui.Box(Root, "all"); foreach (bool top in new[] { true, false }) { var b = Ui.Box(bars, ""); b.style.position = Position.Absolute; b.style.left = b.style.right = 0; b.style.height = Length.Percent(11); b.style.backgroundColor = Color.black; if (top) b.style.top = 0; else b.style.bottom = 0; } bars.Show(false); paper = Ui.Box(Root, "paper"); Ui.Box(paper, "paperpage"); paperHint = Ui.Text(paper, "", "paperhint"); paper.Show(false);
             call = Ui.Box(Root, "call"); callSmall = Ui.Text(call, "", "callsmall"); callBig = Ui.Text(call, "", "callbig"); callWhy = Ui.Text(call, "", "callwhy"); call.Show(false); black = Ui.Box(Root, "all black"); black.style.opacity = 0; mask.style.opacity = 0; for (int i = 0; i < 6; i++) { var m = Ui.Box(marks, "mark"); var t = Ui.Text(marks, "", "marktext"); m.Show(false); t.Show(false); spots.Add((m, t)); }
-            GameDirector.Said += OnSaid; Sfx.Caption += OnCaption; Arrival.Talk += OnTalk; Root.Show(false);
+            GameDirector.Said += OnSaid; Sfx.Caption += OnCaption; Arrival.Talk += OnTalk; Crew.Moved += OnMoved; Root.Show(false);
         }
-        readonly Label paperHint; bool paperShown; float roadHelp;
-        public void Close() { GameDirector.Said -= OnSaid; Sfx.Caption -= OnCaption; Arrival.Talk -= OnTalk; }
+        readonly Label mine, weak; readonly Label paperHint; bool paperShown; float roadHelp;
+        public void Close() { GameDirector.Said -= OnSaid; Sfx.Caption -= OnCaption; Arrival.Talk -= OnTalk; Crew.Moved -= OnMoved; }
+        void OnMoved(string who, bool back) { if (GameDirector.Instance != null) Tip(back ? who + " is back" : who + " dropped out", back ? "With everything they had, at the place where they were." : "What they carried lies where they were. Their place is kept for them."); }
         /// <summary>What people say is always written down, with or without captions.</summary>
         void OnTalk(string who, string text, float seconds) { var l = Ui.Text(captions, who + ":  " + text, "caption talk"); spoken.Add((l, Time.time + seconds)); while (spoken.Count > 4) { spoken[0].l.RemoveFromHierarchy(); spoken.RemoveAt(0); } }
 
@@ -39,10 +40,10 @@ namespace MonsterSuit
         void OnSaid(string s, float seconds)
         {
             int cut = s.IndexOf('|'); string kind = cut < 0 ? "" : s.Substring(0, cut), rest = s.Substring(cut + 1); var d = GameDirector.Instance;
-            if (kind == "ORDER" && d != null) { var o = d.Order; int n = d.State.Value == Phase.Escape ? 0 : d.Current.Value + 1; string why = ""; foreach (var q in new WorkOrder[] { d.first, d.last }) if (q.title == rest) why = q.reason; foreach (var q in d.others) if (q.title == rest) why = q.reason; Call(rest == d.last.title ? "THE LAST ORDER" : "WORK ORDER " + Math.Max(1, Number(d, rest)) + " OF " + GameDirector.OrdersPerNight, rest, why, seconds); }
+            if (kind == "ORDER" && d != null) { var o = d.Order; int n = d.State.Value == Phase.Escape ? 0 : d.Current.Value + 1; string why = ""; foreach (var q in new WorkOrder[] { d.first, d.last }) if (q.title == rest) why = q.reason; foreach (var q in d.others) if (q.title == rest) why = q.reason; Call(rest == d.last.title ? "THE LAST ORDER" : "WORK ORDER " + Math.Max(1, Number(d, rest)) + " OF " + d.Orders.Value, rest, why, seconds); }
             else if (kind == "CAUGHT") Call("HE HAS SOMEONE", rest, "Hanging in the fitting room. You can cut your friend down.", seconds); else if (kind == "LOST") Call("LOST", rest, "Sewn in. One more suit walks the floor now.", seconds); else Tip(rest, "");
         }
-        static int Number(GameDirector d, string title) { for (int i = 0; i < GameDirector.OrdersPerNight; i++) if (d.OrderAt(i).title == title) return i + 1; return 1; }
+        static int Number(GameDirector d, string title) { for (int i = 0; i < d.Orders.Value; i++) if (d.OrderAt(i).title == title) return i + 1; return 1; }
         void Call(string small, string big, string text, float seconds) { callSmall.Put(small); callBig.Put(big); callWhy.Put(text); callUntil = Time.time + seconds; call.Show(true); }
         void OnCaption(string text, Vector3? at, bool monster)
         {
@@ -65,7 +66,7 @@ namespace MonsterSuit
             foreach (var e in new[] { job, teach, team, captions, call, prompt, marks, air, struggle, stitches }) e.style.visibility = me.Scared ? Visibility.Hidden : StyleKeyword.Null;
             if (hidSaid != me.HidAt) { hidSaid = me.HidAt; tips.Clear(); tipUntil = 0; teach.Show(false); if (me.HidWatched) Call("HE SAW YOU GO IN", "Get out", "He is coming to open it.", 3f); else Call("HIDDEN", "He did not see you", "He cannot find you in here. Listen, and wait until he has gone.", 3.2f); }
             if (me.State.Value != fate && !me.Scared) { fate = me.State.Value; if (fate == Fate.Rail) { tips.Clear(); tipUntil = 0; teach.Show(false); var (a, b) = Reasons[(int)me.Why.Value]; Call("CAUGHT", a, b, 7f); } }
-            Aim(play && !menu && !me.Riding); Order((night || coming && trip.Stage.Value == Trip.Out) && play && !paperShown); Team(); Air(play, night); Hang(); Marks((night || coming) && play && !menu && !paperShown); if (callUntil > 0) { float left = callUntil - Time.time; call.style.opacity = Mathf.Clamp01(left * 1.5f); if (left <= 0) { callUntil = 0; call.Show(false); } }
+            Line(); Aim(play && !menu && !me.Riding); Order((night || coming && trip.Stage.Value == Trip.Out) && play && !paperShown); Team(); Air(play, night); Hang(); Marks((night || coming) && play && !menu && !paperShown); call.style.visibility = menu ? Visibility.Hidden : Visibility.Visible; if (callUntil > 0) { float left = callUntil - Time.time; call.style.opacity = Mathf.Clamp01(left * 1.5f); if (left <= 0) { callUntil = 0; call.Show(false); } }
             for (int i = spoken.Count - 1; i >= 0; i--) if (Time.time > spoken[i].until) { spoken[i].l.RemoveFromHierarchy(); spoken.RemoveAt(i); } Paper(trip, menu); captions.style.bottom = coming && trip.Stage.Value != Trip.Out ? 300 : 120; bool film = coming && trip.Stage.Value == Trip.Intro; bars.Show(film); if (film) team.style.visibility = Visibility.Hidden; if (coming) Drive(trip); else if (g.State.Value == Phase.Lobby) Lesson(); else { if (lesson >= 0) { lesson = -1; teach.Show(false); if (!O.taught && Session.Instance != null) { O.taught = true; Options.Save(); } } Learn(night && play); Tips(); }
             if (hadStitches != me.Stitches.Value) { hadStitches = me.Stitches.Value; stitches.MarkDirtyRepaint(); }
         }
@@ -81,8 +82,8 @@ namespace MonsterSuit
         void Drive(Arrival trip)
         {
             var s = trip.Stage.Value; int n = PlayerAvatar.Players.Count; float t = trip.Seconds; var van = trip.van; dot.Show(false);
-            if (s == Trip.Wait) { if (Session.Alone) { teach.Show(false); return; } if (g.IsServer) Say(n < 4 ? n + " of 4 are in the car" : "Everybody is in the car", "Press " + Keys.Show(Keys.Use) + " to drive to the job. Who gets the wheel is decided by chance."); else Say("Waiting for the others", n + " of 4 are in the car. Whoever opened the night starts the drive."); return; }
-            if (s == Trip.Intro) { teach.Show(false); if (t > 5f && told.Add("title")) Call("JOB ONE", "The Costume Works", "Hollow & Sons. Closed for years.", 4f); return; }
+            if (s == Trip.Wait) { if (n < 2) { teach.Show(false); return; } Say("Everybody is in the car", "Who gets the wheel is decided by chance."); return; }
+            if (s == Trip.Intro) { teach.Show(false); if (t > 5f && told.Add("title")) Call(Crew.Me.Map.job, Crew.Me.Map.title, Crew.Me.Map.owner, 4f); return; }
             if (s == Trip.Road)
             {
                 bool wheel = me.Seat == Van.Driver; if (t < 1f) roadHelp = Time.time + 13f; if (wheel && Mathf.Abs(van.Speed) < 1f) roadHelp = Mathf.Max(roadHelp, Time.time + 1f); string skip = g.IsServer ? "  Hold " + Keys.Show(Keys.Order) + " to skip the drive." : ""; ring.Set(trip.SkipPart); if (Time.time > roadHelp) { teach.Show(false); return; }
@@ -96,7 +97,7 @@ namespace MonsterSuit
         {
             ("He saw you without your suit", "When he stops and stares, get out of his sight at once."), ("He saw you go into hiding", "Lose him around a corner or behind a door first. Then hide."), ("You moved while he checked you", "When he stands in front of you, let go of everything until he turns away."),
             ("You had to breathe", "Climb out of your suit in time, somewhere he cannot see you."), ("He watched you put on the suit", "Put it on before he can see you."), ("He knows that pattern", "While you carry the first pattern, your suit does not fool him. Stay out of his sight."),
-            ("He pulled you out of the car", "The doors do not hold for long. Start the engine before he gets one open."),
+            ("He pulled you out of the car", "The doors do not hold for long. Start the engine before he gets one open."), ("Your line broke while he was after you", "He does not wait for anybody. A friend can cut you down."),
         };
 
         void Aim(bool on)
@@ -112,7 +113,18 @@ namespace MonsterSuit
 
         void Team()
         {
-            bool many = PlayerAvatar.Players.Count > 1; team.Show(many); if (!many) return; for (int i = 0; i < 4; i++) { bool there = i < PlayerAvatar.Players.Count; mates[i].row.Show(there); if (!there) continue; var p = PlayerAvatar.Players[i]; mates[i].name.Put(p.Called + (p == me ? " (you)" : "")); mates[i].name.style.color = PlayerAvatar.Tag[p.Number.Value % 4]; var s = p.State.Value; mates[i].state.Put(s == Fate.Free ? "" : s == Fate.Rail ? "taken away" : s == Fate.Hook ? "on a hook in the fitting room" : s == Fate.Safe ? "outside" : "lost"); mates[i].state.EnableInClassList("red", s == Fate.Hook || s == Fate.Rail); }
+            var crew = Crew.Me.State.mates; bool many = crew.Count > 1; team.Show(many); if (!many) return; var voice = Voice.Me; for (int i = 0; i < 4; i++)
+            {
+                bool there = i < crew.Count; mates[i].row.Show(there); if (!there) continue; var m = crew[i]; PlayerAvatar p = null; foreach (var q in PlayerAvatar.Players) if (q.Number.Value == m.number) p = q; mates[i].name.Put(m.Called + (p == me ? " (you)" : "")); mates[i].name.style.color = Crew.Colors[Mathf.Clamp(m.color, 0, 7)]; var s = p != null ? p.State.Value : Fate.Free;
+                mates[i].state.Put(m.stay == Stay.Gone ? "dropped out" : m.stay == Stay.Coming || m.stay == Stay.Loading ? "is coming" : voice.Muted(m.number) ? "muted" : s == Fate.Free ? "" : s == Fate.Rail ? "taken away" : s == Fate.Hook ? "on a hook in the fitting room" : s == Fate.Safe ? "outside" : "lost"); mates[i].state.EnableInClassList("red", s == Fate.Hook || s == Fate.Rail); mates[i].row.style.opacity = m.stay == Stay.Gone ? 0.5f : 1f; mates[i].line.Set(m.stay == Stay.Gone ? 0 : m.line, m.line < 2 || m.stay == Stay.Gone); mates[i].voice.style.opacity = voice.Hears(m.number) ? 1f : 0f;
+            }
+            mine.Put(O.voice == 0 ? "" : voice.Trouble.Length > 0 ? voice.Trouble : voice.Talking ? "Friends hear you" : O.voice == 1 && voice.Open && g.Now - g.StartedAt.Value < 90 ? "Hold " + Keys.Show(Keys.Talk) + " to talk" : "");
+        }
+
+        /// <summary>The host has not been heard for a moment. Better said than guessed.</summary>
+        void Line()
+        {
+            float quiet = Crew.Me.Silence; bool on = quiet > 2f; weak.Show(on); if (on) weak.Put("Connection problems. Waiting for the host. " + Mathf.CeilToInt(Mathf.Max(0, 12 - quiet)));
         }
 
         void Air(bool on, bool night)
@@ -123,7 +135,7 @@ namespace MonsterSuit
         void Hang()
         {
             bool on = me.State.Value == Fate.Hook && !me.Scared && me.Black < 0.6f, watching = !me.InPlay; struggle.Show(on || watching); if (watching) { struggleText.Put(me.State.Value == Fate.Safe ? "You are outside. " + (me.Watched != null ? "Watching " + me.Watched.Called : "") : me.Watched != null ? "You are lost. Watching " + me.Watched.Called : ""); return; } if (!on) return;
-            int left = 2 - me.Stitches.Value; string end = left <= 0 ? "Your last stitch. If you tear loose now, you are lost." : "Costs one stitch. After that you can take " + left + " more."; struggleText.Put("Pull " + (Keys.Pad ? "the left stick from side to side" : Keys.Show(Keys.Move, 3) + " and " + Keys.Show(Keys.Move, 4) + " quickly") + " to tear loose\n" + end + (PlayerAvatar.Players.Count > 1 ? "\nOr hold on. A friend can cut you down." : "")); struggleText.style.unityTextAlign = TextAnchor.MiddleCenter; ring.Set(me.Struggle);
+            int left = me.Left - 1; string end = left <= 0 ? "Your last stitch. If you tear loose now, you are lost." : "Costs one stitch. After that you can take " + left + " more."; struggleText.Put("Pull " + (Keys.Pad ? "the left stick from side to side" : Keys.Show(Keys.Move, 3) + " and " + Keys.Show(Keys.Move, 4) + " quickly") + " to tear loose\n" + end + (PlayerAvatar.Players.Count > 1 ? "\nOr hold on. A friend can cut you down." : "")); struggleText.style.unityTextAlign = TextAnchor.MiddleCenter; ring.Set(me.Struggle);
         }
 
         /// <summary>Marks for the next places. You see them while you hold up the order, or after a minute without progress.</summary>
@@ -157,21 +169,21 @@ namespace MonsterSuit
                 case 2: still = moved < 0.004f ? still + dt : 0; Say("Now stand completely still", "He checks his stock. A suit that moves while he looks at it is not a suit."); ring.Set(Mathf.Clamp01(still / 2.5f)); if (still > 2.5f) lesson++; break;
                 case 3: Say("Hold " + suit + " to climb out again", "Inside you have about one minute of air. You can only work, run and use your flashlight without the suit."); if (!me.Suit.Value) lesson++; break;
                 case 4: Say("Hold " + Keys.Show(Keys.Order) + " to read your work order", "It says what to do. While you hold it, red marks show you where."); if (me.OrderUp) looked += dt; if (looked > 1f) lesson++; break;
-                default: Say("Clock in at the time clock", Session.Alone || PlayerAvatar.Players.Count > 3 ? "The shift starts when you do." : "Wait for your friends first. " + PlayerAvatar.Players.Count + " of 4 are here."); break;
+                default: Say("Clock in at the time clock", PlayerAvatar.Players.Count >= Crew.Me.State.mates.Count ? "The shift starts when you do." : "Wait for your friends first. " + PlayerAvatar.Players.Count + " of " + Crew.Me.State.mates.Count + " are here."); break;
             }
         }
 
         void Learn(bool on)
         {
-            if (!on) return; var h = g.hush; float d = Vector3.Distance(h.transform.position, me.transform.position); string suit = Keys.Show(Keys.Suit); float run = (float)(g.Now - g.StartedAt.Value);
+            if (!on) return; var h = Monster.Closest(me.transform.position); float d = h == null ? 99f : Vector3.Distance(h.transform.position, me.transform.position); var way = g.last as ExitOrder; string suit = Keys.Show(Keys.Suit); float run = (float)(g.Now - g.StartedAt.Value);
             if (!g.Power.Value && run > 7f && !me.Torch.Value) Tip("Press " + Keys.Show(Keys.Light) + " for your flashlight", "", "torch"); if (me.Has(ItemKind.Fuse) != null) Tip("You found a fuse", "Take all three to the fuse box in the boiler room.", "fuse");
-            if (!h.Away && !me.Suit.Value && me.State.Value == Fate.Free && d < 22f) Tip("He is in the building", "Hold " + suit + " to put on your suit and stand still when he looks at you. Or hide in a locker. He never opens one unless he saw you go in.", "here"); if (me.Inspected.Value) Tip("Do not move", "", "still"); if (h.Hunts(me) && me.HiddenIn == null) Tip("Run", "Get around a corner, shut a door behind you, then hide where he did not see you go.", "run");
+            if (h != null && !me.Suit.Value && me.State.Value == Fate.Free && d < 22f) Tip("He is in the building", "Hold " + suit + " to put on your suit and stand still when he looks at you. Or hide in a locker. He never opens one unless he saw you go in.", "here"); if (me.Inspected.Value) Tip("Do not move", "", "still"); if (Monster.Hunted(me) && me.HiddenIn == null) Tip("Run", "Get around a corner, shut a door behind you, then hide where he did not see you go.", "run");
             if (me.Suit.Value && me.Air.Value < 0.3f) Tip("Your air runs out", "Find a quiet corner and hold " + suit + " to climb out.", "air"); if (g.Trips.Value > 0) Tip("The box tripped", "Everybody in the building heard that. Add the numbers on the switches before you pull.", "trip"); foreach (var w in Worker.All) if (w.Doing.Value == 2 && w.Seen.Value == me.NetworkObjectId) { Tip("The empty suit sees your face", "Put on your suit or get out of its sight, or it will scream.", "worker"); break; }
-            if (g.Power.Value && run > 40f && g.Order is PinOrder) Tip("They only move when nobody looks", "Walk backwards. Watch them.", "pins"); if (g.State.Value == Phase.Escape) Tip("Everybody to the loading dock", "The big door is slow and very loud. Be ready to hide while it opens. Your car is right behind it.", "exit"); if (g.State.Value == Phase.Escape && me.Seat == Van.Driver && g.last.Cranked.Value < 0) Tip("Press " + Keys.Show(Keys.Move, 1) + " to start the engine", "It takes a moment. Who is not in the car stays here.", "crank"); else if (g.State.Value == Phase.Escape && me.Riding && me.Seat != Van.Driver && g.last.van.At(0) == null) Tip("Somebody has to drive", "Press " + Keys.Show(Keys.Use) + " to get out again.", "wheel"); foreach (var p in PlayerAvatar.Players) if (p != me && p.State.Value == Fate.Hook) Tip("Cut " + p.Called + " down", "The fitting room is north of the sewing hall. Hold " + Keys.Show(Keys.Use) + " on your friend.", "friend");
+            if (g.Power.Value && run > 40f && g.Order is PinOrder) Tip("They only move when nobody looks", "Walk backwards. Watch them.", "pins"); if (g.State.Value == Phase.Escape && way != null) Tip("Everybody to the loading dock", "The big door is slow and very loud. Be ready to hide while it opens. Your car is right behind it.", "exit"); if (g.State.Value == Phase.Escape && me.Seat == Van.Driver && way != null && !way.Started) Tip("Press " + Keys.Show(Keys.Move, 1) + " to start the engine", "It takes a moment. Who is not in the car stays here.", "crank"); else if (g.State.Value == Phase.Escape && me.Riding && me.Seat != Van.Driver && way != null && way.van.At(0) == null) Tip("Somebody has to drive", "Press " + Keys.Show(Keys.Use) + " to get out again.", "wheel"); foreach (var p in PlayerAvatar.Players) if (p != me && p.State.Value == Fate.Hook) Tip("Cut " + p.Called + " down", "The fitting room is north of the sewing hall. Hold " + Keys.Show(Keys.Use) + " on your friend.", "friend");
         }
         void Tips()
         {
-            if (tipUntil > 0) { bool done = me.Torch.Value && teachTitle.text.EndsWith("flashlight") || g.last.Cranked.Value >= 0 && teachTitle.text.EndsWith("engine"); if (Time.time < tipUntil && !done) return; tipUntil = 0; teach.Show(false); } if (tips.Count == 0 || me.Scared || callUntil > 0 && callUntil - Time.time > 0.5f) return; var (a, b) = tips.Dequeue(); Say(a, b); tipUntil = Time.time + 3.2f + (a.Length + b.Length) * 0.045f;
+            if (tipUntil > 0) { bool done = me.Torch.Value && teachTitle.text.EndsWith("flashlight") || g.last is ExitOrder { Started: true } && teachTitle.text.EndsWith("engine"); if (Time.time < tipUntil && !done) return; tipUntil = 0; teach.Show(false); } if (tips.Count == 0 || me.Scared || callUntil > 0 && callUntil - Time.time > 0.5f) return; var (a, b) = tips.Dequeue(); Say(a, b); tipUntil = Time.time + 3.2f + (a.Length + b.Length) * 0.045f;
         }
     }
 }

@@ -19,13 +19,14 @@ namespace MonsterSuit
     {
         public static readonly List<PlayerAvatar> Players = new List<PlayerAvatar>();
         public static PlayerAvatar Local { get; private set; }
-        public const float AirSeconds = 65f, DressSeconds = 1.5f, WalkSuit = 2.5f, WalkBare = 3.1f, RunBare = 5.3f, Creep = 1.6f;
-        const int StitchLimit = 3;
+        public const float DressSeconds = 1.5f, WalkSuit = 2.5f, WalkBare = 3.1f, RunBare = 5.3f, Creep = 1.6f;
+        static Rules Rules => GameDirector.Instance.Rules;
+        /// <summary>How often you can still be hung up before the night is over for you.</summary>
+        public int Left => Mathf.Max(0, Rules.Stitches - Stitches.Value);
 
         public GameObject person; public GameObject[] suits; public GameObject[] backHeads; public Light torch; public Transform torchPivot, torchModel; public GameObject armsPrefab; public Material[] tags;
 
         public readonly NetworkVariable<int> Number = new NetworkVariable<int>();
-        public readonly NetworkVariable<FixedString32Bytes> Name = new NetworkVariable<FixedString32Bytes>("", NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         public readonly NetworkVariable<bool> Suit = new NetworkVariable<bool>();
         public readonly NetworkVariable<float> Air = new NetworkVariable<float>(1f);
         public readonly NetworkVariable<int> Stitches = new NetworkVariable<int>();
@@ -68,9 +69,11 @@ namespace MonsterSuit
 
         /// <summary>Not a free, playing person any more.</summary>
         public bool Gone => State.Value != Fate.Free;
+        /// <summary>Ducked, and really as slow as that. The owner says it, the server believes only what it can see.</summary>
+        public bool Low => Crouched.Value && ServerSpeed < 2.6f;
         public bool InPlay => State.Value != Fate.Out && State.Value != Fate.Safe;
-        public string Called => Name.Value.Length > 0 ? Name.Value.ToString() : "Worker " + (Number.Value + 1);
-        public static readonly Color[] Tag = { new Color(0.95f, 0.72f, 0.25f), new Color(0.35f, 0.75f, 0.9f), new Color(0.6f, 0.85f, 0.4f), new Color(0.93f, 0.45f, 0.42f) };
+        public string Called => Crew.NameOf(Number.Value);
+        public Color Tint => Crew.ColorOf(Number.Value);
         public Hide HiddenIn { get { foreach (var h in Hide.All) if (h.Who.Value == NetworkObjectId) return h; return null; } }
         public Item Big { get { foreach (var i in Item.All) if (i.big && i.Holder.Value == NetworkObjectId) return i; return null; } }
         public int Pocket { get { int n = 0; foreach (var i in Item.All) if (!i.big && i.Holder.Value == NetworkObjectId) n++; return n; } }
@@ -87,7 +90,7 @@ namespace MonsterSuit
             {
                 if (Gone || HiddenIn != null || ServerSpeed < 0.35f) return 0f;
                 if (Suit.Value) return 3.5f;
-                return Crouched.Value ? 1.2f : ServerSpeed < 3.7f ? 5f : 14f;
+                return Low ? 1.2f : ServerSpeed < 3.7f ? 5f : 14f;
             }
         }
 
@@ -99,40 +102,57 @@ namespace MonsterSuit
 
         public override void OnNetworkSpawn()
         {
-            Players.Add(this); if (IsServer) Number.Value = FreeNumber();
+            Players.Add(this); if (IsServer) { if (prepared) Number.Value = number; if (kept != null) Restore(); } Crew.Changed += Repaint;
             Number.OnValueChanged += (_, __) => ShowBody(); Suit.OnValueChanged += (_, on) => { ShowBody(); Sfx.At(on ? "suit_on" : "suit_off", Chest); }; State.OnValueChanged += Changed; Stitches.OnValueChanged += (a, b) => { if (b > a) Sfx.At("stitch", Chest); };
-            ShowBody(); lastPos = lastServerPos = transform.position; body.enabled = IsOwner; breath = Sfx.Endless(gameObject, "breath_suit", 0f, IsOwner ? 0f : 9f); if (!IsOwner) return;
+            ShowBody(); lastPos = lastServerPos = stood = transform.position; graceUntil = Time.time + 4f; body.enabled = IsOwner && State.Value == Fate.Free; breath = Sfx.Endless(gameObject, "breath_suit", 0f, IsOwner ? 0f : 9f); if (!IsOwner) return;
             var beam = torch.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalLightData>(); beam.customShadowLayers = true; beam.shadowRenderingLayers = beam.renderingLayers & ~Map.Own;
             Local = this; Frozen = false; Cam = Camera.main; view = Options.Now.view; dread = Sfx.Endless(gameObject, "dread", 0f, 0f); heart = Sfx.Endless(gameObject, "winded", 0f, 0f);
-            Name.Value = Options.Now.name.Length > 0 ? new FixedString32Bytes(Options.Now.name.Substring(0, Mathf.Min(14, Options.Now.name.Length))) : "";
             if (armsPrefab != null && Cam != null) { hands = Instantiate(armsPrefab, Cam.transform).GetComponent<Hands>(); hands.owner = this; }
-            var spot = GameDirector.Instance.StartSpot(Number.Value); Teleport(spot.position, spot.eulerAngles.y);
+            Teleport(transform.position, transform.eulerAngles.y);
         }
 
         public override void OnNetworkDespawn()
         {
-            if (IsServer) { if (Van.Instance != null && Van.Instance.IsSpawned) Van.Instance.ServerEmpty(this); foreach (var i in Item.All) if (i.IsSpawned && i.Holder.Value == NetworkObjectId) i.ServerDrop(transform.position); var h = HiddenIn; if (h != null && h.IsSpawned) h.ServerClear(); }
+            Crew.Changed -= Repaint; if (IsServer) { Keep(); if (Van.Instance != null && Van.Instance.IsSpawned) Van.Instance.ServerEmpty(this); foreach (var i in Item.All) if (i.IsSpawned && i.Holder.Value == NetworkObjectId) i.ServerDrop(transform.position); var h = HiddenIn; if (h != null && h.IsSpawned) h.ServerClear(); }
             Players.Remove(this); if (Local != this) return; Local = null; if (hands != null) Destroy(hands.gameObject);
         }
 
-        int FreeNumber() { for (int n = 0; n < 4; n++) { bool taken = false; foreach (var p in Players) if (p != this && p.Number.Value == n) taken = true; if (!taken) return n; } return 0; }
+        // ---------- dropping out and coming back (server) ----------
+
+        bool prepared; int number; Keepsake kept;
+        /// <summary>Told before the player appears: which seat of the crew this is, and what they had when their line broke.</summary>
+        public void ServerPrepare(int seat, Keepsake was) { prepared = true; number = seat; kept = was; }
+        void Restore()
+        {
+            Stitches.Value = kept.stitches; Air.Value = kept.air; Suit.Value = kept.suit && kept.state == Fate.Free; SafeUntil = Time.time + 6f; var s = kept.state == Fate.Rail ? Fate.Hook : kept.state; if (s == Fate.Hook) { HungSince.Value = GameDirector.Instance.Now - 60; HungFrom.Value = GameDirector.FittingRail; Why.Value = kept.hunted ? Blame.Lost : Why.Value; } State.Value = s; kept = null;
+        }
+        /// <summary>The line broke. The night goes on without you, and the crew remembers what you had. Pulling the plug while he is after you does not save you.</summary>
+        void Keep()
+        {
+            var g = GameDirector.Instance; if (g == null || Crew.Me == null || OwnerClientId == NetworkManager.ServerClientId) return; g.ServerGone(OwnerClientId); var m = Crew.Me.Of(Number.Value); if (m == null || Crew.Me.State.phase != Together.Night || NetworkManager.ShutdownInProgress) return; bool hunted = State.Value == Fate.Free && !Riding && Monster.Hunted(this);
+            m.kept = new Keepsake { state = hunted ? Fate.Hook : State.Value, hunted = hunted, stitches = Stitches.Value, air = Air.Value, suit = Suit.Value, at = lastServerPos, yaw = transform.eulerAngles.y };
+        }
+        void Repaint() { if (IsSpawned && painted != Crew.TagOf(Number.Value)) ShowBody(); }
+        int painted = -1; [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] static readonly Material[] paints = new Material[8];
+        /// <summary>One material for each color of the crew, made from the one on the prefab.</summary>
+        Material Paint(int c) { if (paints[c] == null) { var k = Crew.Colors[c]; Color.RGBToHSV(k, out float h, out float s, out _); var q = Color.HSVToRGB(h, Mathf.Clamp01(s * 1.12f), 1f); paints[c] = new Material(tags[0]) { name = tags[0].name + " " + c }; paints[c].SetColor("_BaseColor", new Color(q.r * q.r, q.g * q.g, q.b * q.b) * 1.9f); } return paints[c]; }
 
         /// <summary>Look at the clothes again: somebody took a suit, or sat down.</summary>
         public void Refresh() { if (IsSpawned) ShowBody(); }
 
         void ShowBody()
         {
-            int kind = Number.Value % 3; for (int i = 0; i < 3; i++) { suits[i].SetActive(Suit.Value && i == kind && InPlay); backHeads[i].SetActive(!Suit.Value && i == kind && !Riding && (Arrival.Instance == null || Arrival.Instance.Has(this))); }
+            painted = Crew.TagOf(Number.Value); int kind = Number.Value % 3; for (int i = 0; i < 3; i++) { suits[i].SetActive(Suit.Value && i == kind && InPlay); backHeads[i].SetActive(!Suit.Value && i == kind && !Riding && (Arrival.Instance == null || Arrival.Instance.Has(this))); }
             person.SetActive(!Suit.Value && (InPlay || Riding)); puppet = Suit.Value ? puppets[kind] : puppets[3];
             // Cap and arm bands have a color for each player, so you know who runs past you.
-            foreach (var r in person.GetComponentsInChildren<Renderer>(true)) { var m = r.sharedMaterials; for (int i = 0; i < m.Length; i++) if (System.Array.IndexOf(tags, m[i]) >= 0) m[i] = tags[Number.Value % tags.Length]; r.sharedMaterials = m; }
+            foreach (var r in person.GetComponentsInChildren<Renderer>(true)) { var m = r.sharedMaterials; for (int i = 0; i < m.Length; i++) if (m[i] != null && (System.Array.IndexOf(tags, m[i]) >= 0 || System.Array.IndexOf(paints, m[i]) >= 0)) m[i] = Paint(painted); r.sharedMaterials = m; }
             foreach (var r in GetComponentsInChildren<Renderer>(true)) { r.shadowCastingMode = IsOwner ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : UnityEngine.Rendering.ShadowCastingMode.On; if (IsOwner) r.renderingLayerMask = 1u | Map.Own; }
             if (IsOwner && Riding) OwnBody();
         }
 
         void Changed(Fate was, Fate now)
         {
-            ShowBody(); if (IsOwner) { body.enabled = now == Fate.Free; if (now == Fate.Hook) Struggle = 0f; }
+            graceUntil = Time.time + 3f; ShowBody(); if (IsOwner) { body.enabled = now == Fate.Free; if (now == Fate.Hook) Struggle = 0f; }
         }
 
         // ---------- every frame ----------
@@ -147,13 +167,43 @@ namespace MonsterSuit
 
         void ServerUpdate(float dt)
         {
-            float d = Vector3.Distance(transform.position, lastServerPos); lastServerPos = transform.position; if (d < 2f) ServerSpeed = Mathf.Lerp(ServerSpeed, d / dt, 1f - Mathf.Exp(-7f * dt));
+            if (!Honest(dt)) return; float d = Vector3.Distance(transform.position, lastServerPos); lastServerPos = transform.position; if (Crew.Me.Silent(OwnerClientId) && !Monster.Hunted(this)) SafeUntil = Mathf.Max(SafeUntil, Time.time + 1f); if (d < 2f) ServerSpeed = Mathf.Lerp(ServerSpeed, d / dt, 1f - Mathf.Exp(-7f * dt));
             var g = GameDirector.Instance; if (State.Value == Fate.Rail && g.Now - HungSince.Value > RailSeconds) State.Value = Fate.Hook;
             airSent += dt; if (airSent < 0.2f) return; float step = airSent; airSent = 0; bool night = g.State.Value == Phase.Night || g.State.Value == Phase.Escape;
-            float air = Mathf.Clamp01(Air.Value + (Suit.Value ? (night && !Gone ? -step / AirSeconds : 0f) : step / 16f)); if (!Mathf.Approximately(air, Air.Value)) Air.Value = air;
+            float air = Mathf.Clamp01(Air.Value + (Suit.Value ? (night && !Gone ? -step / Rules.Air : 0f) : step / 16f)); if (!Mathf.Approximately(air, Air.Value)) Air.Value = air;
             if (air > 0 || !Suit.Value || Gone) { coughIn = 0.8f; return; }
-            coughIn -= step; if (coughIn > 0) return; coughIn = 2.7f; CoughRpc(); g.ServerNoise(Chest, 12f); g.hush.ServerDoubt(this, 0.45f);
+            coughIn -= step; if (coughIn > 0) return; coughIn = 2.7f; CoughRpc(); g.ServerNoise(Chest, 12f); foreach (var m in Monster.All) if (m.IsSpawned) m.ServerDoubt(this, 0.45f);
         }
+
+        /// <summary>
+        /// Your own computer moves you, so you never feel the distance to the host. The host checks that nobody gets anywhere faster than legs could carry them,
+        /// and somebody who comes out on the other side of a wall has to pay for the way around it.
+        /// The allowance grows while you stand still, so a line that stalls for a moment does not throw anybody back.
+        /// Whoever is put back can use nothing until their game has really gone there.
+        /// </summary>
+        bool Honest(float dt)
+        {
+            var at = transform.position; if (IsOwner || State.Value != Fate.Free || HiddenIn != null || Time.time < graceUntil) { good = at; credit = 14f; astray = false; return true; }
+            if (astray) { if ((at - good).sqrMagnitude < 4f) { astray = false; credit = 1f; return true; } if (Time.time > orderAgain) { orderAgain = Time.time + 1.5f; MoveRpc(good, transform.eulerAngles.y); } return false; }
+            credit = Mathf.Min(18f, credit + 6.6f * dt); if (Time.time < checkAt) return true; checkAt = Time.time + 0.15f; float way = Way(good, at, out bool stuck); if (stuck) return true; if (way <= credit) { credit -= way; good = at; return true; }
+            Debug.LogWarning("[MonsterSuit] " + Called + " was too fast and is put back"); astray = true; orderAgain = Time.time + 1.5f; MoveRpc(good, transform.eulerAngles.y); return false;
+        }
+        /// <summary>How far somebody had to walk from here to there. Stuck: they are inside something solid just now, for example a door that swings.</summary>
+        static float Way(Vector3 a, Vector3 b, out bool stuck)
+        {
+            stuck = false; if (b.y < -6f) return float.MaxValue; if (!Physics.Raycast(b + Vector3.up * 0.6f, Vector3.down, 5f, 1, QueryTriggerInteraction.Ignore)) { stuck = true; return 0; } /* nothing under them: never a place to come back to */ var flat = b - a; flat.y = 0; float d = flat.magnitude; if (d < 0.05f || !Physics.Linecast(a + Vector3.up * 1.2f, b + Vector3.up * 1.2f, 1, QueryTriggerInteraction.Ignore)) return d;
+            if (Physics.CheckSphere(b + Vector3.up * 1.2f, 0.12f, 1, QueryTriggerInteraction.Ignore)) { stuck = d < 3f; return d; }
+            if (!UnityEngine.AI.NavMesh.SamplePosition(a, out var from, 1.5f, UnityEngine.AI.NavMesh.AllAreas) || !UnityEngine.AI.NavMesh.SamplePosition(b, out var to, 1.5f, UnityEngine.AI.NavMesh.AllAreas)) return d;
+            path ??= new UnityEngine.AI.NavMeshPath(); if (!UnityEngine.AI.NavMesh.CalculatePath(from.position, to.position, UnityEngine.AI.NavMesh.AllAreas, path) || path.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) return d;
+            float sum = 0; var c = path.corners; for (int i = 1; i < c.Length; i++) sum += Vector3.Distance(c[i - 1], c[i]); return Mathf.Max(d, sum - 2f);
+        }
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] static UnityEngine.AI.NavMeshPath path;
+        Vector3 good, stood; float credit = 14f, graceUntil, checkAt, orderAgain; bool astray;
+        /// <summary>The server puts you somewhere else.</summary>
+        public void ServerMove(Vector3 to, float facing) { graceUntil = Time.time + 2.5f; MoveRpc(to, facing); }
+        /// <summary>So and so many times a second, with a small reserve. Keeps a broken or changed game from flooding the night.</summary>
+        struct Bucket { float left, at; bool begun; public bool Take(float perSecond, float most) { if (!begun) { begun = true; left = most; at = Time.time; } left = Mathf.Min(most, left + (Time.time - at) * perSecond); at = Time.time; if (left < 1f) return false; left--; return true; } }
+        Bucket uses, noises, suits_;
         [Rpc(SendTo.Everyone)] void CoughRpc() { Sfx.At("cough", Chest); if (IsOwner) jolt = 1f; }
 
         void Footsteps()
@@ -211,7 +261,7 @@ namespace MonsterSuit
             float speed = suit ? WalkSuit : crouch ? Creep : run ? RunBare : winded ? 2.8f : WalkBare; if (Dressing.Value) speed *= 0.4f; if (Busy.Value) speed = 0; if (Big != null) speed *= 0.85f;
             var move = transform.rotation * new Vector3(c.move.x, 0, c.move.y) * (c.move.y < -0.1f ? 0.8f : 1f);
             if (body.isGrounded) { if (fall < -7f) { jolt = 1.4f; Sfx.At("land", transform.position); NoiseRpc(10f); } fall = c.jump && !crouch && !suit ? 4.1f : -1.5f; } else fall -= 13f * dt;
-            if (body.enabled && hide == null) body.Move((move * speed + Vector3.up * fall) * dt); if (run && move.sqrMagnitude > 0.5f) Barge();
+            if (body.enabled && hide == null) body.Move((move * speed + Vector3.up * fall) * dt); if (body.isGrounded && transform.position.y > -3f) stood = transform.position; else if (transform.position.y < -6f) Teleport(stood, yaw); /* whoever slips out of the building stands where they last stood */ if (run && move.sqrMagnitude > 0.5f) Barge();
             if (hide != null) FindTarget(hide); else FindTarget(null); Interact(c, dt); if (c.drop && Big != null) DropRpc(); if (!scared) Look(dt, run, body.enabled && hide == null ? move.magnitude * speed : 0f); Dread(dt);
         }
 
@@ -222,12 +272,12 @@ namespace MonsterSuit
             if (can) { if (DressPart <= 0) Sfx.Here(Suit.Value ? "zip_off" : "zip_on", 0.8f); DressPart += dt / (Suit.Value ? DressSeconds * 0.65f : DressSeconds); } else DressPart = 0; if (!c.suit && !c.useHeld) holdDone = false;
             bool busy = DressPart > 0; if (Dressing.Value != busy) Dressing.Value = busy; if (DressPart < 1f) return; DressPart = 0; holdDone = true; Dressing.Value = false; if (!Suit.Value) { Torch.Value = false; if (Crouched.Value) Crouched.Value = false; } SuitRpc(!Suit.Value);
         }
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)] void SuitRpc(bool on) { if (Gone || Suit.Value == on || on && Big != null) return; Suit.Value = on; GameDirector.Instance.ServerDressed(this, on); }
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)] void SuitRpc(bool on) { if (Gone || Suit.Value == on || on && Big != null || !GameDirector.Instance.SuitAllowed || HiddenIn != null || !suits_.Take(1.1f, 3f)) return; Suit.Value = on; GameDirector.Instance.ServerDressed(this, on); }
 
         /// <summary>Running into a closed door bangs it open.</summary>
-        void Barge() { foreach (var d in Door.All) if (d.Shut && Vector3.Distance(d.Point, Chest) < 1.05f) { BargeRpc(d); return; } }
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)] void BargeRpc(NetworkBehaviourReference what) { if (what.TryGet(out Door d) && Vector3.Distance(d.Point, Chest) < 2f) d.ServerOpen(transform.position, 1); }
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)] void NoiseRpc(float range) => GameDirector.Instance.ServerNoise(transform.position, Mathf.Min(range, 16f));
+        void Barge() { foreach (var d in Door.All) if (d.Closed && Vector3.Distance(d.Point, Chest) < 1.05f) { if (!d.Locked.Value) d.Guess(this, true); BargeRpc(d); return; } }
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)] void BargeRpc(NetworkBehaviourReference what) { if (what.TryGet(out Door d) && !Gone && Vector3.Distance(d.Point, Chest) < 2.6f) d.ServerOpen(transform.position, 1); }
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)] void NoiseRpc(float range) { if (noises.Take(2f, 3f)) GameDirector.Instance.ServerNoise(transform.position, Mathf.Min(range, 16f)); }
 
         void FindTarget(Interactable only)
         {
@@ -249,14 +299,23 @@ namespace MonsterSuit
         {
             bool can = Target != null && Reason == null; if (held != null && (Target != held || !c.useHeld || !can)) { if (held.KeepHeld && held.IsSpawned) HoldRpc(held, false); held = null; holdFor = 0; } bool busy = held != null && (held.KeepHeld || held.HoldTime(this) > 0.4f); if (Busy.Value != busy) Busy.Value = busy;
             if (c.use && Target != null && !can) Sfx.Here("no", 0.6f); if (!can || !c.useHeld || holdDone) return;
-            if (held == null) { if (!c.use) return; held = Target; holdFor = 0; if (held.KeepHeld) HoldRpc(held, true); }
-            if (held.KeepHeld) return; float need = held.HoldTime(this); if (need <= 0) { UseRpc(held); held = null; holdDone = true; return; }
+            if (held == null) { if (!c.use) return; held = Target; holdFor = 0; if (held.KeepHeld) HoldRpc(held, true); else if (held.HoldTime(this) > 0) BeginRpc(held); }
+            if (held.KeepHeld) return; float need = held.HoldTime(this); if (need <= 0) { if (held is Door door) door.Guess(this); UseRpc(held); held = null; holdDone = true; return; }
             holdFor += dt; if (holdFor >= need) { holdDone = true; holdFor = 0; UseRpc(held); held = null; }
         }
         bool CanUse(Interactable it) => it.IsSpawned && !Gone && it != this && it.Prompt(this) != null && !(it.Bare && Suit.Value) && it.Blocked(this) == null && Vector3.Distance(it.Point, Chest) < it.Reach + 1.2f;
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)] void HoldRpc(NetworkBehaviourReference what, bool on) { if (what.TryGet(out Interactable it) && (!on || CanUse(it))) it.ServerHold(this, on); }
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)] void UseRpc(NetworkBehaviourReference what) { if (what.TryGet(out Interactable it) && CanUse(it)) it.ServerUse(this); }
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)] void DropRpc() { if (Big != null) Big.ServerDrop(transform.position + transform.forward * 0.55f); }
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)] void BeginRpc(NetworkBehaviourReference what) { begun = what.TryGet(out Interactable it) ? it : null; begunAt = Time.time; }
+        Interactable begun; float begunAt;
+        /// <summary>Lets the test ask for things a player could never reach.</summary>
+        public void SendUseForTest(Interactable it) => UseRpc(it);
+        /// <summary>The server has its own clock for things that take time. Too early is not refused, it only has to wait for the rest.</summary>
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)] void UseRpc(NetworkBehaviourReference what)
+        {
+            if (astray || !what.TryGet(out Interactable it) || !CanUse(it) || !uses.Take(7f, 8f)) return; float wait = it.HoldTime(this) * 0.88f - (begun == it ? Time.time - begunAt : 0f); begun = null; if (wait <= 0.02f) it.ServerUse(this); else StartCoroutine(Later(it, wait));
+        }
+        IEnumerator Later(Interactable it, float wait) { yield return new WaitForSeconds(wait); if (it != null && IsSpawned && !astray && CanUse(it)) it.ServerUse(this); }
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)] void DropRpc() { if (Big != null && !astray) Big.ServerDrop(transform.position + transform.forward * 0.55f); }
         /// <summary>A figure got hold of you: no running for a while.</summary>
         [Rpc(SendTo.Owner)] public void GrabbedRpc(Vector3 from) { Stamina = 0; winded = true; jolt = 2.5f; Keys.Rumble(0.8f, 0.8f, 0.5f); var to = from - transform.position; yaw = Quaternion.LookRotation(new Vector3(to.x, 0, to.z)).eulerAngles.y; }
         [Rpc(SendTo.Owner)] public void MoveRpc(Vector3 to, float facing) => Teleport(to, facing);
@@ -270,19 +329,19 @@ namespace MonsterSuit
 
         public float RailSeconds => Mathf.Repeat(GameDirector.FittingRail - HungFrom.Value, Map.RailLength) / Rail.Fast;
 
-        public void ServerCatch(Blame why = Blame.Seen)
+        public void ServerCatch(Blame why = Blame.Seen, Monster by = null)
         {
             if (Gone) return; Why.Value = why; foreach (var i in Item.All) if (i.Holder.Value == NetworkObjectId) i.ServerDrop(transform.position); var h = HiddenIn; if (h != null) h.ServerClear(); if (Van.Instance != null) Van.Instance.ServerEmpty(this);
-            Suit.Value = false; Inspected.Value = false; HungFrom.Value = Map.RailNear(transform.position); HungSince.Value = GameDirector.Instance.Now + 2.9; State.Value = Fate.Rail; CaughtRpc(); GameDirector.Instance.ServerCaught(this);
+            Suit.Value = false; Inspected.Value = false; HungFrom.Value = Map.RailNear(transform.position); HungSince.Value = GameDirector.Instance.Now + 2.9; State.Value = Fate.Rail; CaughtRpc(by != null ? by : GameDirector.Instance.hush); GameDirector.Instance.ServerCaught(this);
         }
         /// <summary>Told to you the moment you are hidden: did he watch you do it?</summary>
         [Rpc(SendTo.Owner)] public void HidRpc(bool watched) { HidAt = Time.time; HidWatched = watched; }
         public float HidAt { get; private set; } public bool HidWatched { get; private set; }
-        [Rpc(SendTo.Owner)] void CaughtRpc() => StartCoroutine(Scare());
+        [Rpc(SendTo.Owner)] void CaughtRpc(NetworkBehaviourReference by) => StartCoroutine(Scare(by.TryGet(out Monster m) ? m : GameDirector.Instance.hush));
 
-        IEnumerator Scare()
+        IEnumerator Scare(Monster hush)
         {
-            scared = true; OrderUp = false; Torch.Value = false; var hush = GameDirector.Instance.hush; bool soft = Options.Now.softScares; Sfx.Fade(dread, 0f);
+            if (hush == null) yield break; scared = true; OrderUp = false; Torch.Value = false; bool soft = Options.Now.softScares; Sfx.Fade(dread, 0f);
             var glow = new GameObject("Face light").AddComponent<Light>(); glow.type = LightType.Point; glow.range = 2.6f; glow.color = new Color(0.86f, 0.93f, 1f); glow.intensity = 0;
             // One silent beat face to face with him, close enough to see the stitches. Then they tear.
             const float still = 0.95f, total = 2.15f; bool loud = false; var start = Cam.transform.position; var startTurn = Cam.transform.rotation; var him = hush.Puppet; var side = Random.value < 0.5f ? -1f : 1f; var way = hush.transform.forward; way.y = 0; way = way.sqrMagnitude > 0.01f ? way.normalized : Vector3.forward; var seat = him.Face; seat.y = Mathf.Clamp(seat.y, transform.position.y + 1.3f, transform.position.y + 2.1f);
@@ -315,9 +374,9 @@ namespace MonsterSuit
         }
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)] void TornRpc()
         {
-            if (State.Value != Fate.Hook) return; Stitches.Value++; if (Stitches.Value >= StitchLimit) { State.Value = Fate.Out; GameDirector.Instance.ServerLost(this); return; } ServerFree();
+            if (State.Value != Fate.Hook || GameDirector.Instance.Now - HungSince.Value - RailSeconds < 1.3) return; Stitches.Value++; if (Left <= 0) { State.Value = Fate.Out; GameDirector.Instance.ServerLost(this); return; } ServerFree();
         }
-        void ServerFree() { bool rail = State.Value == Fate.Rail; var to = rail ? Map.Ground(transform.position) : GameDirector.Instance.HookSpot(Number.Value).position + Vector3.forward * -0.9f; to.y = 0.05f; State.Value = Fate.Free; SafeUntil = Time.time + 7f; MoveRpc(to, 180f); GameDirector.Instance.ServerNoise(to, 7f); }
+        void ServerFree() { bool rail = State.Value == Fate.Rail; var to = rail ? Map.Ground(transform.position) : GameDirector.Instance.HookSpot(Number.Value).position + Vector3.forward * -0.9f; to.y = 0.05f; State.Value = Fate.Free; SafeUntil = Time.time + 7f; ServerMove(to, 180f); GameDirector.Instance.ServerNoise(to, 7f); }
         public void ServerDropAll() { foreach (var i in Item.All) if (i.big && i.Holder.Value == NetworkObjectId) i.ServerDrop(transform.position); }
         public void ServerSafe() { if (State.Value == Fate.Free) State.Value = Fate.Safe; }
 
@@ -346,7 +405,7 @@ namespace MonsterSuit
         /// <summary>0 when he is far away or not hunting, 1 when he is on top of you.</summary>
         public float Closeness()
         {
-            var h = GameDirector.Instance != null ? GameDirector.Instance.hush : null; if (h == null || h.Away || Gone) return 0f;
+            var h = Monster.Closest(transform.position); if (h == null || Gone) return 0f;
             return Mathf.Clamp01(1f - Vector3.Distance(h.transform.position, transform.position) / (h.Angry ? 15f : 9f)) * (h.Angry ? 1f : 0.6f);
         }
 
@@ -356,7 +415,7 @@ namespace MonsterSuit
         /// <summary>Fear you hear and feel. Nothing on the screen warns you.</summary>
         void Dread(float dt)
         {
-            float close = Closeness(); var h = GameDirector.Instance.hush; bool chased = h.Hunts(this); shake = Mathf.Lerp(shake, chased ? 0.35f + close * 0.5f : Inspected.Value ? 0.12f : close * 0.15f, dt * 3f); Sfx.Fade(dread, chased ? 1f : Inspected.Value ? 0.8f : close * 0.6f, chased ? 1.25f : 1f);
+            float close = Closeness(); bool chased = Monster.Hunted(this); shake = Mathf.Lerp(shake, chased ? 0.35f + close * 0.5f : Inspected.Value ? 0.12f : close * 0.15f, dt * 3f); Sfx.Fade(dread, chased ? 1f : Inspected.Value ? 0.8f : close * 0.6f, chased ? 1.25f : 1f);
             beatIn -= dt; if (beatIn <= 0 && (close > 0.2f || chased || Inspected.Value)) { beatIn = Mathf.Lerp(1.05f, 0.46f, Mathf.Max(close, chased ? 0.7f : 0f)); Sfx.Here("heart", 0.25f + close * 0.6f); }
         }
 
@@ -365,7 +424,7 @@ namespace MonsterSuit
         {
             Sfx.Fade(dread, 0); Sfx.Fade(heart, 0); if (Picture.Instance != null) { Picture.Instance.fear = 0; Picture.Instance.choke = 0; } if (Black > 0 && !scared) Black = Mathf.Max(0, Black - dt); var living = new List<PlayerAvatar>(); foreach (var p in Players) if (p != this && p.InPlay) living.Add(p);
             var van = Van.Instance; if (living.Count == 0 && van != null && van.Mode.Value == Gear.Leave) { var from = new Vector3(-6.3f, 1.9f, -30.4f); var to = van.transform.position + Vector3.up * 1.2f - from; Cam.transform.SetPositionAndRotation(from, Quaternion.LookRotation(to)); Cam.fieldOfView = Mathf.Lerp(52f, 30f, to.magnitude / 70f); Watched = null; return; }
-            if (living.Count == 0) { yaw += dt * 4f; Cam.transform.SetPositionAndRotation(new Vector3(-9f, 3.2f, -30f), Quaternion.Euler(4f, Mathf.Sin(Time.time * 0.1f) * 12f, 0)); Watched = null; return; }
+            if (living.Count == 0) { yaw += dt * 4f; var way = Map.WatchTurn; way.y += Mathf.Sin(Time.time * 0.1f) * 12f; Cam.transform.SetPositionAndRotation(Map.WatchFrom, Quaternion.Euler(way)); Watched = null; return; }
             if (c.use || c.jump) watching++; var who = living[watching % living.Count]; Watched = who; yaw += c.look.x; pitch = Mathf.Clamp(pitch - c.look.y, -40f, 60f); var turn = Quaternion.Euler(pitch, yaw, 0); var at = who.Chest + Vector3.up * 0.4f; float far = 2.4f; if (Physics.SphereCast(at, 0.2f, turn * Vector3.back, out var hit, far, 1, QueryTriggerInteraction.Ignore)) far = hit.distance; Cam.transform.SetPositionAndRotation(at + turn * Vector3.back * far, turn);
         }
         public PlayerAvatar Watched { get; private set; }

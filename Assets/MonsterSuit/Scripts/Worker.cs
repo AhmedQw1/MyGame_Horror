@@ -43,7 +43,7 @@ namespace MonsterSuit
             quiet -= dt; PlayerAvatar see = null; float near = 99f;
             foreach (var p in PlayerAvatar.Players)
             {
-                if (p.Gone || p.Suit.Value || p.HiddenIn != null || Time.time < p.SafeUntil) continue; float d = Map.Far(p.transform.position, transform.position); float range = p.Crouched.Value ? 6f : p.Torch.Value ? 15f : 11f; if (d > range || d > near) continue;
+                if (p.Gone || p.Suit.Value || p.HiddenIn != null || Time.time < p.SafeUntil) continue; float d = Map.Far(p.transform.position, transform.position); float range = p.Low ? 6f : p.Torch.Value ? 15f : 11f; if (d > range || d > near) continue;
                 var eyes = transform.position + Vector3.up * 1.65f; var to = p.Chest - eyes; to.y = 0; if (d > 1.3f && Vector3.Angle(transform.forward, to) > 58f || !Map.Clear(eyes, p.Chest)) continue; near = d; see = p;
             }
             if (Doing.Value == 3) { agent.isStopped = true; if (who != null) Face(who.transform.position, 260f); stare -= dt; if (stare > 0) return; Doing.Value = 2; stare = 6f; return; }

@@ -13,6 +13,7 @@ namespace MonsterSuit
         public readonly NetworkVariable<ulong> Values = new NetworkVariable<ulong>();
         static readonly int[] pool = { 5, 10, 15, 20, 25, 30, 35, 40, 45 }; float swing;
 
+        public override Turn When => Turn.First; public override Vector3 Heart => box.position;
         public int Load(int i) => (int)(Values.Value >> (i * 8) & 255);
         public int Sum { get { int s = 0; for (int i = 0; i < levers.Length; i++) if ((On.Value >> i & 1) != 0) s += Load(i); return s; } }
 
