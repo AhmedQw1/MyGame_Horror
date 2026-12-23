@@ -106,8 +106,10 @@ namespace MonsterSuit.EditorTools
             tint.a = look != null ? look.alpha : 1f;
             if (key.StartsWith("Road_")) tint = new Color(0.42f, 0.42f, 0.42f); m.SetColor("_BaseColor", tint);
             Color? glow = look != null ? look.glow : key == "VanGauge" ? new Color(0.9f, 0.75f, 0.5f) * 0.5f : null;
-            Key(m, "_EMISSION", glow.HasValue); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; m.SetColor("_EmissionColor", glow ?? Color.black);
-            if (tint.a < 1f) SeeThrough(m);
+            Key(m, "_EMISSION", glow.HasValue);
+            // Without this flag Unity turns the glow off as soon as somebody selects the material in the editor and saves.
+            m.globalIlluminationFlags = glow.HasValue ? MaterialGlobalIlluminationFlags.RealtimeDirectEmission : MaterialGlobalIlluminationFlags.None; m.SetColor("_EmissionColor", glow ?? Color.black);
+            if (tint.a < 1f) SeeThrough(m, key == "VanGlass");
             bool cut = look == null && !set.StartsWith("Signs/") && File.Exists(ArtRoot + set + "_color.png");
             m.SetFloat("_AlphaClip", cut ? 1f : 0f); m.SetFloat("_Cutoff", 0.4f); Key(m, "_ALPHATEST_ON", cut);
             m.SetFloat("_Cull", thin || cut || look != null && look.both || key == "HushApron" || key == "HushTape" ? 0f : 2f);
@@ -132,10 +134,13 @@ namespace MonsterSuit.EditorTools
 
         static void Key(Material m, string k, bool on) { if (on) m.EnableKeyword(k); else m.DisableKeyword(k); }
 
-        static void SeeThrough(Material m)
+        /// <summary>Blending the way Unity's own material window sets it, so that nothing changes when somebody selects the material. A faint pane keeps its reflections weak too.</summary>
+        static void SeeThrough(Material m, bool faint)
         {
             m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f); m.SetOverrideTag("RenderType", "Transparent");
-            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_BlendModePreserveSpecular", faint ? 0f : 1f); Key(m, "_ALPHAPREMULTIPLY_ON", !faint);
+            m.SetFloat("_SrcBlend", (float)(faint ? BlendMode.SrcAlpha : BlendMode.One)); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            if (faint) { var c = m.GetColor("_BaseColor"); var thin = (c.linear * c.a).gamma; thin.a = c.a; m.SetColor("_BaseColor", thin); }
             m.SetFloat("_SrcBlendAlpha", 1f); m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0f);
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = (int)RenderQueue.Transparent;
         }

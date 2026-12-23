@@ -42,7 +42,7 @@ namespace MonsterSuit.EditorTools
         {
             string path = Root + "/Materials/Letters " + look + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path); if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, path); }
             m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Art/Signs/Letters_color.png")); m.SetColor("_BaseColor", look == "ink" ? new Color(0.06f, 0.05f, 0.045f) : look == "white" ? new Color(0.75f, 0.73f, 0.66f) : new Color(0.5f, 0.06f, 0.04f)); m.SetFloat("_AlphaClip", 1); m.SetFloat("_Cutoff", 0.45f); m.EnableKeyword("_ALPHATEST_ON"); m.renderQueue = 2450; m.SetFloat("_Smoothness", 0.1f);
-            if (look == "white") { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", new Color(0.16f, 0.15f, 0.12f)); } EditorUtility.SetDirty(m); return m;
+            if (look == "white") { m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeDirectEmission; m.SetColor("_EmissionColor", new Color(0.16f, 0.15f, 0.12f)); } EditorUtility.SetDirty(m); return m;
         }
 
         static Job Work(WorkOrder order, int id, Vector3 at, float reach = Interactable.Range, float bias = 0) { var t = Body("Job " + id, order.transform); t.position = at; var j = t.gameObject.AddComponent<Job>(); j.order = order; j.id = id; j.reach = reach; j.bias = bias; return j; }

@@ -12,7 +12,6 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
-  - _ALPHAPREMULTIPLY_ON
   - _SURFACE_TYPE_TRANSPARENT
   - _TRANSPARENT_RECEIVE_FOG
   m_InvalidKeywords: []
@@ -92,7 +91,7 @@ Material:
     - _AlphaClip: 0
     - _AlphaToMask: 0
     - _Blend: 0
-    - _BlendModePreserveSpecular: 1
+    - _BlendModePreserveSpecular: 0
     - _BumpScale: 1
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
@@ -124,8 +123,8 @@ Material:
     - _XRMotionVectorsPass: 1
     - _ZWrite: 0
     m_Colors:
-    - _BaseColor: {r: 0.5764706, g: 0.6509804, b: 0.6431373, a: 0.1}
-    - _Color: {r: 0.57647055, g: 0.6509804, b: 0.6431373, a: 0.1}
+    - _BaseColor: {r: 0.18692815, g: 0.21547428, b: 0.21246943, a: 0.1}
+    - _Color: {r: 0.18692812, g: 0.21547425, b: 0.2124694, a: 0.1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []

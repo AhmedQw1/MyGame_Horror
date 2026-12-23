@@ -25,4 +25,5 @@ The first version on GitHub, with the first complete map: **The Costume Works**.
 ### Fixed
 - Mr. Hush froze on the spot if he saw somebody while he was still on his rail.
 - Mr. Hush could open a locker by chance although it was meant to be safe.
+- Lamps, headlights and the dashboard lost their glow in the Unity editor after somebody selected them and saved.
 - Stairs that led straight into a wall, and many floating or overlapping objects.
