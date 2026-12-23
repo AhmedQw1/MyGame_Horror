@@ -1,0 +1,777 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 604b76b777f497249b04b16811760203, type: 3}
+  m_Name: SoundBook
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterSuit.SoundBook
+  entries:
+  - name: click
+    clips:
+    - {fileID: 8300000, guid: ef5e46aca89f92340a4112474f939968, type: 3}
+    - {fileID: 8300000, guid: 55bd1dfd3a1467347b8b1cac3c42dea2, type: 3}
+    - {fileID: 8300000, guid: 09b8cef26d0ce2a48a8b13f78c5a9f49, type: 3}
+    bus: 0
+    volume: 0.7
+    range: 8
+    wobble: 0.05
+    caption: 
+  - name: no
+    clips:
+    - {fileID: 8300000, guid: 55fb0d99fb412a9459813ae24b7e85af, type: 3}
+    bus: 0
+    volume: 0.6
+    range: 8
+    wobble: 0.05
+    caption: 
+  - name: pick_small
+    clips:
+    - {fileID: 8300000, guid: 9852194ca22133a46bbdf1f5a2148c27, type: 3}
+    - {fileID: 8300000, guid: 3256ddee5ec26e64a8242adef4b0a726, type: 3}
+    - {fileID: 8300000, guid: 06691068b9406cd4cbe88ef6d420418a, type: 3}
+    bus: 0
+    volume: 0.7
+    range: 10
+    wobble: 0.05
+    caption: 
+  - name: pick_big
+    clips:
+    - {fileID: 8300000, guid: 93b3cdf559319844495a98eea9c08321, type: 3}
+    - {fileID: 8300000, guid: 65b44f2f9e3d2b342b2c6b41a20d28d2, type: 3}
+    bus: 0
+    volume: 0.8
+    range: 14
+    wobble: 0.05
+    caption: 
+  - name: cloth
+    clips:
+    - {fileID: 8300000, guid: 30796653cc5357549ac057fa75c7fb35, type: 3}
+    - {fileID: 8300000, guid: 8389c8dfdda7d7f4fae26261fc042da1, type: 3}
+    - {fileID: 8300000, guid: 3782e9eca40ea184b8f489aa6d288dec, type: 3}
+    bus: 0
+    volume: 0.7
+    range: 10
+    wobble: 0.05
+    caption: 
+  - name: hook
+    clips:
+    - {fileID: 8300000, guid: 92a208c5d979cd747bb7bca542b63fe9, type: 3}
+    - {fileID: 8300000, guid: d3ab3af605e653446958c67b76bd6b7f, type: 3}
+    bus: 0
+    volume: 0.8
+    range: 16
+    wobble: 0.05
+    caption: Metal hook
+  - name: locker_open
+    clips:
+    - {fileID: 8300000, guid: 5a4f76bebb01f7c43ac6ec97bdfbbe29, type: 3}
+    - {fileID: 8300000, guid: 43c0f97d6e437b140b3cbf5e281b8471, type: 3}
+    bus: 0
+    volume: 0.7
+    range: 16
+    wobble: 0.05
+    caption: Locker opens
+  - name: locker_shut
+    clips:
+    - {fileID: 8300000, guid: 25afd1f29c8a19c47ba4ce6fcf466c99, type: 3}
+    - {fileID: 8300000, guid: f3e6c0eb52049b24890d72f0593ed7e5, type: 3}
+    bus: 0
+    volume: 0.75
+    range: 18
+    wobble: 0.05
+    caption: Locker shuts
+  - name: stitch
+    clips:
+    - {fileID: 8300000, guid: 7cf791ec91d2abc42b581951391e72bd, type: 3}
+    bus: 0
+    volume: 0.9
+    range: 10
+    wobble: 0.05
+    caption: Thread tears
+  - name: struggle
+    clips:
+    - {fileID: 8300000, guid: be85db1e5bcb7784da67eb31fb1a0d26, type: 3}
+    - {fileID: 8300000, guid: 460d951f9517f114197938b8374304f8, type: 3}
+    - {fileID: 8300000, guid: 7d78495182480d04bac3bd670da77540, type: 3}
+    bus: 0
+    volume: 0.8
+    range: 16
+    wobble: 0.05
+    caption: 
+  - name: door_open
+    clips:
+    - {fileID: 8300000, guid: c72da48f8c85afb43b40f6ae93049e97, type: 3}
+    - {fileID: 8300000, guid: efc9beecf3bc57a499b1cc0946e3f169, type: 3}
+    - {fileID: 8300000, guid: faadd10a53fc63144aaa26a771b79b06, type: 3}
+    bus: 0
+    volume: 0.6
+    range: 20
+    wobble: 0.05
+    caption: Door creaks
+  - name: door_shut
+    clips:
+    - {fileID: 8300000, guid: 8c16a89f08eaf3048b619793d2c4ed58, type: 3}
+    - {fileID: 8300000, guid: 22cd71f4f2dac174a85b7441be517fe7, type: 3}
+    - {fileID: 8300000, guid: 05a3449c5fd7d694f9472723a802a16c, type: 3}
+    bus: 0
+    volume: 0.7
+    range: 22
+    wobble: 0.05
+    caption: Door shuts
+  - name: door_bang
+    clips:
+    - {fileID: 8300000, guid: 0b8b6e1e05cfaa34aab7f3121af2dce6, type: 3}
+    - {fileID: 8300000, guid: 23fb0302ba4027f459690761293a126a, type: 3}
+    bus: 0
+    volume: 1
+    range: 34
+    wobble: 0.05
+    caption: Door bursts open
+  - name: door_pound
+    clips:
+    - {fileID: 8300000, guid: a7eb9c66c7c58ae40b30e3deaaf09188, type: 3}
+    - {fileID: 8300000, guid: e03f011c270b8df458292c6dd75d77c6, type: 3}
+    bus: 1
+    volume: 1
+    range: 34
+    wobble: 0.05
+    caption: Pounding on a door
+  - name: step
+    clips:
+    - {fileID: 8300000, guid: 23fdd73852c8f704a8d89b1eef46427e, type: 3}
+    - {fileID: 8300000, guid: 9e096378f010a8a4f855d86c868212e7, type: 3}
+    - {fileID: 8300000, guid: 29910e26ac1a7244d87993a9614bbe31, type: 3}
+    - {fileID: 8300000, guid: 54bc746e0f207d74c900abe90ada2a35, type: 3}
+    - {fileID: 8300000, guid: 45b7c5e48ce8d424abe6a475658d6287, type: 3}
+    bus: 0
+    volume: 0.42
+    range: 13
+    wobble: 0.05
+    caption: 
+  - name: step_suit
+    clips:
+    - {fileID: 8300000, guid: ec8e4beff55903343b58ee4a3c692b8d, type: 3}
+    - {fileID: 8300000, guid: 966586a8172697d4484805d42f4258c1, type: 3}
+    - {fileID: 8300000, guid: 56cc78150ee6f4d46a9fc844ea80a50d, type: 3}
+    - {fileID: 8300000, guid: 3ad883c7f4ce7a64d8b9884621e50557, type: 3}
+    bus: 0
+    volume: 0.5
+    range: 11
+    wobble: 0.05
+    caption: 
+  - name: step_metal
+    clips:
+    - {fileID: 8300000, guid: 02af754a05a12154db5b08a9317e4871, type: 3}
+    - {fileID: 8300000, guid: cef17626f0a3a2d4a9c0296e4aa0d197, type: 3}
+    - {fileID: 8300000, guid: 25fefdb2b42967c4a876407741f6f2f7, type: 3}
+    - {fileID: 8300000, guid: 59949439d02ce9f41a7e79fdaf066906, type: 3}
+    bus: 0
+    volume: 0.5
+    range: 18
+    wobble: 0.05
+    caption: 
+  - name: land
+    clips:
+    - {fileID: 8300000, guid: 3cf349c5ae9fec742b0c6eaaf9c17281, type: 3}
+    - {fileID: 8300000, guid: a0b1d84797f69c04aa4a1982cee2fe57, type: 3}
+    bus: 0
+    volume: 0.6
+    range: 14
+    wobble: 0.05
+    caption: 
+  - name: zip_on
+    clips:
+    - {fileID: 8300000, guid: 468f4b28acd3cdc4e92a4965cfda0351, type: 3}
+    - {fileID: 8300000, guid: bfb07f1bf72ea8744bdace5f1732cd13, type: 3}
+    bus: 0
+    volume: 0.8
+    range: 8
+    wobble: 0.05
+    caption: 
+  - name: zip_off
+    clips:
+    - {fileID: 8300000, guid: 3534e73aeb3c6104785c18ac4a9240a3, type: 3}
+    - {fileID: 8300000, guid: 94795fff52fa96e48a82d6afe54801ba, type: 3}
+    bus: 0
+    volume: 0.8
+    range: 8
+    wobble: 0.05
+    caption: 
+  - name: suit_on
+    clips:
+    - {fileID: 8300000, guid: 135312cc0563b3b4587692812c8387a3, type: 3}
+    - {fileID: 8300000, guid: c5ddcc1a552f6c4448ac6b317b6ad6f0, type: 3}
+    bus: 0
+    volume: 0.7
+    range: 9
+    wobble: 0.05
+    caption: 
+  - name: suit_off
+    clips:
+    - {fileID: 8300000, guid: ca47ac89e01efcd44be6976664626598, type: 3}
+    - {fileID: 8300000, guid: 02c9618b12203df409310c7d1bf89ee9, type: 3}
+    bus: 0
+    volume: 0.7
+    range: 9
+    wobble: 0.05
+    caption: 
+  - name: breath_suit
+    clips:
+    - {fileID: 8300000, guid: 359ba65118d7b73489e1ea442b163f3d, type: 3}
+    bus: 0
+    volume: 0.55
+    range: 9
+    wobble: 0.05
+    caption: 
+  - name: cough
+    clips:
+    - {fileID: 8300000, guid: 62aedffea714da143866e66952fd47d4, type: 3}
+    - {fileID: 8300000, guid: 4a35b05346293de428b90fc61ff99455, type: 3}
+    - {fileID: 8300000, guid: aeac044c2286d424f90633b2ae101b40, type: 3}
+    bus: 0
+    volume: 0.9
+    range: 20
+    wobble: 0.05
+    caption: Coughing
+  - name: winded
+    clips:
+    - {fileID: 8300000, guid: e0be643bc0f005e4d8098a7d0115da90, type: 3}
+    bus: 0
+    volume: 0.5
+    range: 9
+    wobble: 0.05
+    caption: 
+  - name: heart
+    clips:
+    - {fileID: 8300000, guid: 77bf55936e06218438d9fb06790cd40b, type: 3}
+    bus: 0
+    volume: 1
+    range: 5
+    wobble: 0.05
+    caption: Heartbeat
+  - name: scare
+    clips:
+    - {fileID: 8300000, guid: ceff9713f0feaf647bd794a52621b937, type: 3}
+    - {fileID: 8300000, guid: 99d6ccf3ba9149f4daa666c28668dbe3, type: 3}
+    bus: 1
+    volume: 1
+    range: 0
+    wobble: 0.05
+    caption: 
+  - name: dread
+    clips:
+    - {fileID: 8300000, guid: 68fde7aa518e6c343a962fd544e249ef, type: 3}
+    bus: 3
+    volume: 0.75
+    range: 0
+    wobble: 0.05
+    caption: 
+  - name: worker
+    clips:
+    - {fileID: 8300000, guid: 9dd453efdecbdff42b11719775e32f7b, type: 3}
+    bus: 1
+    volume: 0.75
+    range: 9
+    wobble: 0.05
+    caption: Whispering
+  - name: worker_scream
+    clips:
+    - {fileID: 8300000, guid: f73119fe7e969584c90eeb7d7d70763c, type: 3}
+    - {fileID: 8300000, guid: 1de5a5f1f407bd04d97f10950123567a, type: 3}
+    bus: 1
+    volume: 1
+    range: 42
+    wobble: 0.05
+    caption: A worker screams
+  - name: dummy
+    clips:
+    - {fileID: 8300000, guid: 60643b60510e6944aa0032f105eadfe0, type: 3}
+    - {fileID: 8300000, guid: cb738ef7be888364e954bf04f8ac6803, type: 3}
+    - {fileID: 8300000, guid: a9ef456d49ffe494ab90333bcdd65e5d, type: 3}
+    bus: 1
+    volume: 0.8
+    range: 16
+    wobble: 0.05
+    caption: Wood creaks behind you
+  - name: dummy_grab
+    clips:
+    - {fileID: 8300000, guid: 1a443d11f8116034e94f0abcb4948d7c, type: 3}
+    bus: 1
+    volume: 1
+    range: 20
+    wobble: 0.05
+    caption: 
+  - name: hooks
+    clips:
+    - {fileID: 8300000, guid: f90a11ec6e5bf9b41adc31e0bfda9fb3, type: 3}
+    bus: 1
+    volume: 0.95
+    range: 34
+    wobble: 0.05
+    caption: Hooks scrape along the rail
+  - name: hush_breath
+    clips:
+    - {fileID: 8300000, guid: 4c9cb171375fb154492c2a748a362786, type: 3}
+    bus: 1
+    volume: 0.8
+    range: 11
+    wobble: 0.05
+    caption: 
+  - name: hush_spot
+    clips:
+    - {fileID: 8300000, guid: 724d12736fe8e804ebb98c442703af22, type: 3}
+    - {fileID: 8300000, guid: 69fa8fef79928034da6a24b0f9bc0758, type: 3}
+    bus: 1
+    volume: 1
+    range: 46
+    wobble: 0.05
+    caption: Mr. Hush screams
+  - name: hush_lost
+    clips:
+    - {fileID: 8300000, guid: c3fca6dbaf9acfe4ea0de8264ab7651a, type: 3}
+    - {fileID: 8300000, guid: 7d447614ec044c642a1114ed07d82dfd, type: 3}
+    - {fileID: 8300000, guid: 35448e7b73df201429ebacccb80b90ed, type: 3}
+    bus: 1
+    volume: 0.8
+    range: 24
+    wobble: 0.05
+    caption: Mr. Hush growls
+  - name: hush_notice
+    clips:
+    - {fileID: 8300000, guid: 8c8358fd731c3ea458a0e4d4fc982d49, type: 3}
+    - {fileID: 8300000, guid: 4860e9d67cb642e4283af4ab67418638, type: 3}
+    bus: 1
+    volume: 0.9
+    range: 26
+    wobble: 0.05
+    caption: Mr. Hush stops
+  - name: hush_sniff
+    clips:
+    - {fileID: 8300000, guid: 41f5c5650e244684293cb815b276938c, type: 3}
+    - {fileID: 8300000, guid: 05cc8a256d3e0b342ae1845a309b28a3, type: 3}
+    bus: 1
+    volume: 1
+    range: 14
+    wobble: 0.05
+    caption: Sniffing
+  - name: hush_land
+    clips:
+    - {fileID: 8300000, guid: 9f1ff98aa8b5f1b42897540ae4c05f40, type: 3}
+    bus: 1
+    volume: 1
+    range: 34
+    wobble: 0.05
+    caption: Something heavy lands
+  - name: hush_step
+    clips:
+    - {fileID: 8300000, guid: b561ff2f9e8689c4eab3751246c418b7, type: 3}
+    - {fileID: 8300000, guid: 5816237b5d98a2541abf89781034f54d, type: 3}
+    - {fileID: 8300000, guid: 20103e75123a76a43b56e420404a4d78, type: 3}
+    - {fileID: 8300000, guid: 8ff8c953c7f039449b149f117c401d64, type: 3}
+    bus: 1
+    volume: 0.85
+    range: 24
+    wobble: 0.05
+    caption: Heavy steps
+  - name: rail
+    clips:
+    - {fileID: 8300000, guid: 61f498b291d3c47469509d21c43cede6, type: 3}
+    bus: 0
+    volume: 0.6
+    range: 26
+    wobble: 0.05
+    caption: 
+  - name: sewing
+    clips:
+    - {fileID: 8300000, guid: 94d1f7aa982e3e241b77c6aae704db6b, type: 3}
+    bus: 0
+    volume: 0.8
+    range: 28
+    wobble: 0.05
+    caption: 
+  - name: power_hum
+    clips:
+    - {fileID: 8300000, guid: 6d4099df15c219f48aa658521f24bcd3, type: 3}
+    bus: 2
+    volume: 0.35
+    range: 0
+    wobble: 0.05
+    caption: 
+  - name: fuse
+    clips:
+    - {fileID: 8300000, guid: 7e9ac9b291e9c574cb574d1a41ddef7f, type: 3}
+    - {fileID: 8300000, guid: 72264dd8f62bbd5448d1efd5332b4bb5, type: 3}
+    bus: 0
+    volume: 0.8
+    range: 16
+    wobble: 0.05
+    caption: 
+  - name: switch
+    clips:
+    - {fileID: 8300000, guid: 39df44ffffeecfc4b8a8ac0056de85e9, type: 3}
+    - {fileID: 8300000, guid: 652f4157a04ed2545ac66e5a3ea9cd98, type: 3}
+    bus: 0
+    volume: 0.8
+    range: 18
+    wobble: 0.05
+    caption: 
+  - name: power_on
+    clips:
+    - {fileID: 8300000, guid: 309bf11a8d1a7c046b071de70075be81, type: 3}
+    bus: 0
+    volume: 1
+    range: 60
+    wobble: 0.05
+    caption: The power comes back
+  - name: trip
+    clips:
+    - {fileID: 8300000, guid: d03d475eec506804abc9cd546e80204e, type: 3}
+    bus: 0
+    volume: 1
+    range: 40
+    wobble: 0.05
+    caption: Fuse blows
+  - name: valve
+    clips:
+    - {fileID: 8300000, guid: f9d22d8a2cb397b42ab3198269f42705, type: 3}
+    - {fileID: 8300000, guid: aee742f7d82811b45b4fdb92be27c5ed, type: 3}
+    bus: 0
+    volume: 0.7
+    range: 18
+    wobble: 0.05
+    caption: 
+  - name: steam
+    clips:
+    - {fileID: 8300000, guid: 73a962340cd52564ea809c34bb38e07d, type: 3}
+    - {fileID: 8300000, guid: b9036b048589254479370364d2247ac4, type: 3}
+    bus: 0
+    volume: 0.8
+    range: 22
+    wobble: 0.05
+    caption: Steam hisses
+  - name: drain
+    clips:
+    - {fileID: 8300000, guid: 3a4cdc77c35327b4287083d381b978f4, type: 3}
+    bus: 0
+    volume: 0.7
+    range: 18
+    wobble: 0.05
+    caption: 
+  - name: tape
+    clips:
+    - {fileID: 8300000, guid: 554ea0ea0bd692d4ead372ff3e566139, type: 3}
+    bus: 0
+    volume: 0.5
+    range: 9
+    wobble: 0.05
+    caption: 
+  - name: tape_in
+    clips:
+    - {fileID: 8300000, guid: 9d0babc6fd5228642b90eb396d60fbae, type: 3}
+    bus: 0
+    volume: 0.7
+    range: 12
+    wobble: 0.05
+    caption: 
+  - name: knock
+    clips:
+    - {fileID: 8300000, guid: 1a1e729ed198d87408e6c44d05e63db6, type: 3}
+    - {fileID: 8300000, guid: 0cead137916b9fc4fb124719e7e1265e, type: 3}
+    bus: 0
+    volume: 1
+    range: 16
+    wobble: 0
+    caption: Knock
+  - name: dial
+    clips:
+    - {fileID: 8300000, guid: ba593c3e2c34b5d4f870c1b7523b49d1, type: 3}
+    - {fileID: 8300000, guid: e2223408da24fcf4cae7a705c08d399f, type: 3}
+    bus: 0
+    volume: 0.6
+    range: 9
+    wobble: 0.05
+    caption: 
+  - name: safe_open
+    clips:
+    - {fileID: 8300000, guid: 14b63b8e58f72864fbc730e5f8447ba0, type: 3}
+    bus: 0
+    volume: 0.9
+    range: 20
+    wobble: 0.05
+    caption: Safe opens
+  - name: safe_no
+    clips:
+    - {fileID: 8300000, guid: f3cb877144d96c74f97c8a09cf59c889, type: 3}
+    bus: 0
+    volume: 0.9
+    range: 26
+    wobble: 0.05
+    caption: Safe stays shut
+  - name: fire
+    clips:
+    - {fileID: 8300000, guid: 749a2271245f75944b9e1609adfa0a14, type: 3}
+    bus: 0
+    volume: 0.6
+    range: 14
+    wobble: 0.05
+    caption: 
+  - name: bellows
+    clips:
+    - {fileID: 8300000, guid: d934e788233827a42b2678de0355d063, type: 3}
+    - {fileID: 8300000, guid: 419cbae6f57661944b510148d248c3a1, type: 3}
+    bus: 0
+    volume: 0.8
+    range: 18
+    wobble: 0.05
+    caption: 
+  - name: burn
+    clips:
+    - {fileID: 8300000, guid: f3823827111f2ce46bbb8a293fb953ee, type: 3}
+    bus: 0
+    volume: 0.9
+    range: 24
+    wobble: 0.05
+    caption: 
+  - name: gate
+    clips:
+    - {fileID: 8300000, guid: d74a4518392cdb7498a3d0380c08e122, type: 3}
+    bus: 0
+    volume: 0.9
+    range: 50
+    wobble: 0.05
+    caption: The gate rattles
+  - name: main_line
+    clips:
+    - {fileID: 8300000, guid: c7bd2c9f71a4d1140837f09436bfe2eb, type: 3}
+    bus: 0
+    volume: 1
+    range: 50
+    wobble: 0.05
+    caption: 
+  - name: lamp_fail
+    clips:
+    - {fileID: 8300000, guid: 403b8a6cceb74cd46b0f0273175103a7, type: 3}
+    bus: 0
+    volume: 0.7
+    range: 20
+    wobble: 0.05
+    caption: Lamp buzzes
+  - name: clock_in
+    clips:
+    - {fileID: 8300000, guid: 6e90f56861673f544ac64d6235aa46df, type: 3}
+    bus: 0
+    volume: 0.95
+    range: 0
+    wobble: 0
+    caption: Factory whistle
+  - name: order_done
+    clips:
+    - {fileID: 8300000, guid: 6df35752c022aac48b27b1cd7aade840, type: 3}
+    bus: 3
+    volume: 0.8
+    range: 0
+    wobble: 0
+    caption: 
+  - name: rage
+    clips:
+    - {fileID: 8300000, guid: 3b6ddb6700f2ee64ab5a5723942d9830, type: 3}
+    bus: 1
+    volume: 1
+    range: 0
+    wobble: 0.05
+    caption: Factory whistle, wrong and low
+  - name: factory
+    clips:
+    - {fileID: 8300000, guid: 08631cf4bbefd59438b844998f97975f, type: 3}
+    bus: 2
+    volume: 0.6
+    range: 0
+    wobble: 0.05
+    caption: 
+  - name: music_menu
+    clips:
+    - {fileID: 8300000, guid: b18ac664200224340b5d1ae837817d37, type: 3}
+    bus: 3
+    volume: 0.75
+    range: 0
+    wobble: 0.05
+    caption: 
+  - name: ui_move
+    clips:
+    - {fileID: 8300000, guid: c679061c7dd025f428bfa9f0f636eabe, type: 3}
+    - {fileID: 8300000, guid: 690f63d39f1020a4f99e051bd0cc8524, type: 3}
+    bus: 0
+    volume: 0.5
+    range: 0
+    wobble: 0
+    caption: 
+  - name: ui_press
+    clips:
+    - {fileID: 8300000, guid: 70f91f42ce319c9498c2d42f08aab1ce, type: 3}
+    bus: 0
+    volume: 0.7
+    range: 0
+    wobble: 0
+    caption: 
+  - name: ui_back
+    clips:
+    - {fileID: 8300000, guid: 11cdc1c3f59ebb54a870fc727b8aa5b8, type: 3}
+    bus: 0
+    volume: 0.6
+    range: 0
+    wobble: 0
+    caption: 
+  - name: end_won
+    clips:
+    - {fileID: 8300000, guid: f658e5ab73d123c41bf791db36d3f149, type: 3}
+    bus: 3
+    volume: 0.9
+    range: 0
+    wobble: 0
+    caption: 
+  - name: end_lost
+    clips:
+    - {fileID: 8300000, guid: d58098d97619f534193ac07dc7725eeb, type: 3}
+    bus: 3
+    volume: 0.95
+    range: 0
+    wobble: 0
+    caption: 
+  - name: engine
+    clips:
+    - {fileID: 8300000, guid: 21c6c7f99eb6d1e4f8f5963a1b6df25e, type: 3}
+    bus: 0
+    volume: 0.62
+    range: 60
+    wobble: 0.05
+    caption: 
+  - name: engine_idle
+    clips:
+    - {fileID: 8300000, guid: 6a40722d45fa5734e97c6f6c056cc90d, type: 3}
+    bus: 0
+    volume: 0.5
+    range: 40
+    wobble: 0.05
+    caption: 
+  - name: tires
+    clips:
+    - {fileID: 8300000, guid: 9ccc85de879db244e8f6517cb27f84e3, type: 3}
+    bus: 0
+    volume: 0.42
+    range: 34
+    wobble: 0.05
+    caption: 
+  - name: van_open
+    clips:
+    - {fileID: 8300000, guid: 9748ac8fcb01fe44a82e2444923e9f81, type: 3}
+    - {fileID: 8300000, guid: 2006a2cf54a1f90498eecd58d2d62754, type: 3}
+    bus: 0
+    volume: 0.8
+    range: 22
+    wobble: 0.05
+    caption: 
+  - name: van_shut
+    clips:
+    - {fileID: 8300000, guid: 9f0a4b32bf02507478f0725205f03f2b, type: 3}
+    - {fileID: 8300000, guid: ab07d1a9b68095545b1b86a803a22030, type: 3}
+    bus: 0
+    volume: 0.85
+    range: 26
+    wobble: 0.05
+    caption: 
+  - name: horn
+    clips:
+    - {fileID: 8300000, guid: fc7380278d7adfb4cba8cd39c26607ff, type: 3}
+    - {fileID: 8300000, guid: d963062e8a9b6794998bac9c215265aa, type: 3}
+    bus: 0
+    volume: 0.8
+    range: 70
+    wobble: 0.05
+    caption: Car horn
+  - name: van_crank
+    clips:
+    - {fileID: 8300000, guid: 81d0814cc9581a24ea04afa689e811c4, type: 3}
+    bus: 0
+    volume: 0.95
+    range: 60
+    wobble: 0.05
+    caption: The engine tries to start
+  - name: handbrake
+    clips:
+    - {fileID: 8300000, guid: a08443a575db16445b7e28decf2e535a, type: 3}
+    bus: 0
+    volume: 0.7
+    range: 16
+    wobble: 0.05
+    caption: 
+  - name: radio
+    clips:
+    - {fileID: 8300000, guid: 765faca2857d03e4cbf21c59f4c8b588, type: 3}
+    bus: 0
+    volume: 0.4
+    range: 6
+    wobble: 0.05
+    caption: 
+  - name: radio_static
+    clips:
+    - {fileID: 8300000, guid: 4110e2db72c0f744095dcd6f460cda57, type: 3}
+    - {fileID: 8300000, guid: 63c10d43b915a234bb2c091bed176159, type: 3}
+    bus: 0
+    volume: 0.7
+    range: 10
+    wobble: 0.05
+    caption: 
+  - name: radio_talk
+    clips:
+    - {fileID: 8300000, guid: 7d27718079c551e49b7e465cdfa65364, type: 3}
+    - {fileID: 8300000, guid: aefa93810849114428c694007a380f6e, type: 3}
+    - {fileID: 8300000, guid: 35ce92fb63c3ae842850567d45186658, type: 3}
+    - {fileID: 8300000, guid: 6e81f495a3cfd9a49b2d7edb7fe5150a, type: 3}
+    bus: 0
+    volume: 0.6
+    range: 10
+    wobble: 0.05
+    caption: 
+  - name: night_forest
+    clips:
+    - {fileID: 8300000, guid: aeedc077585c2274fb38c848683f1783, type: 3}
+    bus: 2
+    volume: 0.8
+    range: 0
+    wobble: 0.05
+    caption: 
+  - name: paper
+    clips:
+    - {fileID: 8300000, guid: 146717241fd60d9409b430813109b169, type: 3}
+    - {fileID: 8300000, guid: 0be74e4cf46fcf243bf3d2645a5eded6, type: 3}
+    bus: 0
+    volume: 0.7
+    range: 8
+    wobble: 0.05
+    caption: 
+  - name: van_bang
+    clips:
+    - {fileID: 8300000, guid: 0d0396d2bffd20346aefe72773753945, type: 3}
+    - {fileID: 8300000, guid: 81b543f0efca3fa44b063d8cb000f90c, type: 3}
+    - {fileID: 8300000, guid: 361991c7879c2ae409a85058e447fc40, type: 3}
+    bus: 1
+    volume: 1
+    range: 40
+    wobble: 0.05
+    caption: He hits the car
+  - name: crash
+    clips:
+    - {fileID: 8300000, guid: ea53d228d59c1924a9e197bc650dab61, type: 3}
+    - {fileID: 8300000, guid: 2533fcf6a94401143bdd4d2c799f60c5, type: 3}
+    bus: 0
+    volume: 0.9
+    range: 40
+    wobble: 0.05
+    caption: 

@@ -1,0 +1,2 @@
+import fs from 'fs';const H={headers:{'User-Agent':'asset-fetch/1.0'}};
+for(const n of ['fern_02','shrub_01','shrub_02','shrub_03','grass_medium_01','grass_medium_02']){const j=await(await fetch('https://api.polyhaven.com/files/'+n,H)).json();const k=Object.keys(j).find(k=>/alpha|opacity/i.test(k));if(!k){console.log(n,'no alpha',Object.keys(j).join(' '));continue}const q=j[k]['1k'];const f=q.png||q.jpg;const r=await fetch(f.url,H);fs.writeFileSync('road/ph/'+n+'/alpha.'+(q.png?'png':'jpg'),Buffer.from(await r.arrayBuffer()));console.log(n,k,r.status)}

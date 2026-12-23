@@ -1,0 +1,85 @@
+using System;
+using System.IO;
+using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
+
+namespace MonsterSuit
+{
+    /// <summary>Everything the player can change in the settings. Saved as one small text file next to the game's other data.</summary>
+    [Serializable]
+    public class OptionData
+    {
+        // graphics
+        public int preset = 2, window = 0, width, height, frames = 0, scaler = 1, smooth = 2, textures = 2, shadows = 2, fog = 2, mirrors = 1, contact = 1, bounce = 1;
+        public bool vsync = true;
+        public float scale = 1f, brightness = 0.5f, view = 75f, blur = 0f, grain = 0.5f;
+        // audio
+        public float master = 0.9f, effects = 1f, monsters = 1f, ambience = 0.8f, music = 0.8f;
+        public bool quietAway = true;
+        // controls
+        public float mouse = 0.5f, stick = 0.5f; public bool invert, holdCrouch = true, holdRun = true, rumble = true; public string keys = "";
+        // gameplay and comfort
+        public float bob = 0.7f, shake = 1f, textSize = 0.5f; public bool hints = true, captions = false, calmLights = false, softScares = false, dot = true, dyeNames = false;
+        public string name = "";
+        public bool taught;
+
+        public OptionData Copy() => (OptionData)MemberwiseClone();
+    }
+
+    [NoAutoStaticsCleanup]
+    public static class Options
+    {
+        static OptionData now;
+        /// <summary>Automatic tests never read or write the player's own settings.</summary>
+        public static bool Untouched;
+        public static event Action Changed;
+        static string File => Path.Combine(Application.persistentDataPath, "settings.json");
+
+        public static OptionData Now
+        {
+            get
+            {
+                if (now != null) return now;
+                now = new OptionData();
+                try { if (!Untouched && System.IO.File.Exists(File)) JsonUtility.FromJsonOverwrite(System.IO.File.ReadAllText(File), now); else Preset(now, Guess()); }
+                catch (Exception e) { Debug.LogWarning("Settings could not be read, starting fresh. " + e.Message); now = new OptionData(); }
+                return now;
+            }
+        }
+
+        public static void Save()
+        {
+            if (Untouched) return;
+            try { System.IO.File.WriteAllText(File, JsonUtility.ToJson(Now, true)); } catch (Exception e) { Debug.LogWarning("Settings could not be saved. " + e.Message); }
+        }
+
+        /// <summary>Call after changing something: applies it at once and writes it down.</summary>
+        public static void Touch() { Changed?.Invoke(); Save(); }
+
+        /// <summary>A first guess from the graphics card, so nobody starts with a slide show.</summary>
+        static int Guess()
+        {
+            int mb = SystemInfo.graphicsMemorySize;
+            return mb < 3000 ? 0 : mb < 5500 ? 1 : mb < 9000 ? 2 : 3;
+        }
+
+        /// <summary>Fills in the single graphics choices that belong to a preset.</summary>
+        public static void Preset(OptionData o, int p)
+        {
+            o.preset = p; if (p > 3) return;
+            o.scale = new[] { 0.67f, 0.77f, 1f, 1f }[p]; o.scaler = p < 2 ? 1 : 0; o.smooth = p == 0 ? 1 : p == 3 ? 3 : 2; o.textures = p == 0 ? 0 : p == 1 ? 1 : 2;
+            o.shadows = p; o.fog = p; o.mirrors = p < 2 ? 0 : p - 1; o.contact = p == 0 ? 0 : p == 3 ? 2 : 1; o.bounce = 1;
+        }
+
+        /// <summary>Which part of the settings goes back to how it was: 0 graphics, 1 audio, 2 controls, 3 gameplay.</summary>
+        public static void Reset(int page)
+        {
+            var o = Now; var d = new OptionData();
+            if (page == 0) { Preset(o, Guess()); o.window = d.window; o.width = o.height = 0; o.frames = d.frames; o.vsync = d.vsync; o.brightness = d.brightness; o.view = d.view; o.blur = d.blur; o.grain = d.grain; }
+            if (page == 1) { o.master = d.master; o.effects = d.effects; o.monsters = d.monsters; o.ambience = d.ambience; o.music = d.music; o.quietAway = d.quietAway; }
+            if (page == 2) { o.mouse = d.mouse; o.stick = d.stick; o.invert = d.invert; o.holdCrouch = d.holdCrouch; o.holdRun = d.holdRun; o.rumble = d.rumble; o.keys = ""; Keys.Load(); }
+            if (page == 3) { o.bob = d.bob; o.shake = d.shake; o.textSize = d.textSize; o.hints = d.hints; o.captions = d.captions; o.calmLights = d.calmLights; o.softScares = d.softScares; o.dot = d.dot; o.dyeNames = d.dyeNames; }
+            Touch();
+        }
+    }
+}

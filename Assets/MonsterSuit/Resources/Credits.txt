@@ -1,0 +1,25 @@
+MONSTER SUIT
+
+Models from Sketchfab, used under Creative Commons Attribution (CC BY 4.0), changed to fit the game
+creature (rigged) by AZlZ
+Rigged FPS Arms by Rafael23415, based on Fps arms by bumstrum
+Willoughsby Sewing Machine by KWojcik
+Mannequin by Metazeon
+Game Ready - Rusted Locker by AllanJayBranscombe
+Old iron safe by Kirill_Rostovtsev
+Old Industrial furnace by analplug3
+Mannequin (1900s): M size by alekseimoskvin1
+Worker talk animation by Bazsi1986
+UAZ 452 (Classic-Bukhanochka) by zhe_kan
+
+Free models, surfaces and movements (CC0)
+Poly Haven
+Mesh2Motion
+
+Recordings (CC0), from OpenGameArt
+rubberduck, OwlishMedia, Kenney, Ogrebane, bart, Vinrax, looneybits, GGBotNet, Wolfgang_, pauliuw, TinyWorlds
+
+Fonts under the SIL Open Font License
+Barlow and Barlow Condensed by The Barlow Project Authors
+Courier Prime by The Courier Prime Project Authors
+Big Shoulders Stencil by The Big Shoulders Project Authors
