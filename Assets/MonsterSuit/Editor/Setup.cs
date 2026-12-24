@@ -120,6 +120,8 @@ namespace MonsterSuit.EditorTools
             var lens = Add<ChromaticAberration>(); lens.intensity.Override(0f);
             var bend = Add<LensDistortion>(); bend.intensity.Override(0f);
             var blur = Add<MotionBlur>(); blur.intensity.Override(0f); blur.quality.Override(level > 2 ? MotionBlurQuality.High : MotionBlurQuality.Medium); blur.clamp.Override(0.03f);
+            // Reads the bounced light a little in front of a wall, never behind it: no bright patches from the room next door.
+            var bounce = Add<ProbeVolumesOptions>(); bounce.normalBias.Override(0.3f); bounce.viewBias.Override(0.3f);
             var ex = Add<ExposureVolume>(); ex.fixedExposure.Override(0f);
 #if VOLUMETRIC_FOG
             var fog = Add<FogVolumeComponent>(); fog.analyticFogEnabled.Override(level == 0); fog.analyticFogColor.Override(new Color(0.018f, 0.022f, 0.026f)); fog.analyticFogDensity.Override(0.03f);

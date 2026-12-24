@@ -10,7 +10,7 @@ namespace MonsterSuit
     [NoAutoStaticsCleanup]
     public static class Road
     {
-        public const float Before = -70f, Length = 900f, District = 690f, Half = 3.3f, Lane = 1.55f; public static readonly Vector3 Gate = new Vector3(-9f, 0, -36f);
+        public const float Before = -300f, Length = 900f, District = 690f, Half = 3.3f, Lane = 1.55f; public static readonly Vector3 Gate = new Vector3(-9f, 0, -36f);
         static Vector3[] at; static float[] yaw; const float Step = 1f;
 
         static float Smooth(float a, float b, float x) { x = Mathf.Clamp01((x - a) / (b - a)); return x * x * (3 - 2 * x); }

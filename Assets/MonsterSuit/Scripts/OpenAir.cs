@@ -22,6 +22,6 @@ namespace MonsterSuit
             var sun = RenderSettings.sun; if (sun != null) { moon = sun.intensity; turn = sun.transform.rotation; sun.intensity = moonlight; sun.transform.rotation = moonTurn; }
         }
         void OnDisable() { RenderSettings.ambientLight = Color.black; var cam = Camera.main; if (cam != null) Set(cam, false); RenderSettings.skybox = null; var sun = RenderSettings.sun; if (sun != null && moon > 0) { sun.intensity = moon; sun.transform.rotation = turn; } }
-        public static void Set(Camera cam, bool open) { cam.clearFlags = open ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor; cam.farClipPlane = open ? 190f : 80f; }
+        public static void Set(Camera cam, bool open) { cam.clearFlags = open ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor; cam.farClipPlane = open ? 260f : 80f; }
     }
 }

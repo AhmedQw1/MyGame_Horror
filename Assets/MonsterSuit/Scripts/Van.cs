@@ -16,7 +16,7 @@ namespace MonsterSuit
     {
         public static Van Instance { get; private set; }
         public Transform shell, column, wheel; public Transform[] wheels, doors, seats, exits; public Light head, cabin; public Renderer body; public int headSlot, tailSlot; public float wheelRadius = 0.396f;
-        public const float Top = 15.5f, Base = 2.37f; public const int Driver = 0;
+        public const float Top = 15.5f, Base = 2.37f, /* nobody drives back further than this: a fallen tree lies across the road */ Back = -47f; public const int Driver = 0;
 
         public readonly NetworkVariable<Gear> Mode = new NetworkVariable<Gear>();
         /// <summary>Who sits where: four bits each, the player's number plus one.</summary>
@@ -120,7 +120,7 @@ namespace MonsterSuit
             var f = Quaternion.Euler(0, yaw, 0) * Vector3.forward; float hard = 0; Vector3 push = default;
             void Out(Vector3 n, float deep) { float into = -Vector3.Dot(f * v, n); push += n * deep; if (into > 0.5f) { hard = Mathf.Max(hard, into); v *= Mathf.Lerp(1f, -0.22f, into / Mathf.Max(0.1f, Mathf.Abs(v))); } }
             if (OpenAir.Instance != null && pos.z < Road.Gate.z + 4f) foreach (var t in OpenAir.Instance.woods.trunks) { float dx = t.x - pos.x, dz = t.z - pos.z; if (dx * dx + dz * dz > 14f) continue; for (int i = -1; i <= 1; i++) { var c = pos + f * i * 1.32f; var n = new Vector3(c.x - t.x, 0, c.z - t.z); float gap = n.magnitude - 0.97f - t.y; if (gap < 0) Out(n.normalized, -gap); } }
-            if (pos.z < Road.Gate.z - 3f) { var c = Road.At(Along, out var turn); var r = turn * Vector3.right; float side = Vector3.Dot(pos - c, r), lim = Mathf.Lerp(15f, 9f, Mathf.InverseLerp(Road.District - 20, Road.District + 20, Along)); if (Mathf.Abs(side) > lim) Out(-r * Mathf.Sign(side), Mathf.Abs(side) - lim); if (Along < -44f) Out(turn * Vector3.forward, -44f - Along); }
+            if (pos.z < Road.Gate.z - 3f) { var c = Road.At(Along, out var turn); var r = turn * Vector3.right; float side = Vector3.Dot(pos - c, r), lim = Mathf.Lerp(15f, 9f, Mathf.InverseLerp(Road.District - 20, Road.District + 20, Along)); if (Mathf.Abs(side) > lim) Out(-r * Mathf.Sign(side), Mathf.Abs(side) - lim); if (Along < Back) Out(turn * Vector3.forward, Back - Along); }
             else if (pos.z < Road.Gate.z + 3f) { float off = pos.x - Road.Gate.x; if (Mathf.Abs(off) > 1.4f) Out(Vector3.left * Mathf.Sign(off), Mathf.Abs(off) - 1.4f); }
             else foreach (float z in new[] { 2.2f, -2.2f }) { var c = pos + f * z; if (c.x < -22.6f) Out(Vector3.right, -22.6f - c.x); if (c.x > 4.6f) Out(Vector3.left, c.x - 4.6f); if (c.z > -22.6f) Out(Vector3.back, c.z + 22.6f); }
             pos += Vector3.ClampMagnitude(push, 0.6f); if (hard > 1.2f && Time.time > hitAt) { hitAt = Time.time + 0.5f; CrashRpc(Mathf.Clamp01(hard / 9f)); }

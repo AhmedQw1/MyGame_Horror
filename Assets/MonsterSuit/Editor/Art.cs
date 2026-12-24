@@ -48,13 +48,13 @@ namespace MonsterSuit.EditorTools
             { "wall_clock_1", new Look { tint = Hex("c4d0d0"), smooth = 0.8f, alpha = 0.07f } }, { "hanging_picture_frame_03_2", new Look { tint = Hex("c4d0d0"), smooth = 0.8f, alpha = 0.07f } }, { "hanging_industrial_lamp_1", new Look { tint = Hex("c4d0d0"), smooth = 0.8f, alpha = 0.22f } }, 
             { "PersonTag", T("denim_fabric_03", 0.3f, "a8761e", 0.6f) }, { "PersonTag blue", T("denim_fabric_03", 0.3f, "2c6f8c", 0.6f) }, { "PersonTag green", T("denim_fabric_03", 0.3f, "4d7a2c", 0.6f) }, { "PersonTag red", T("denim_fabric_03", 0.3f, "8f2f28", 0.6f) },
             { "HushApron", T("fabric_leather_02", 0.6f, "2e1c12") }, { "HushTape", C("a08838", 0.2f) }, { "HushMouth", C("1a0305", 0.24f) }, { "HushThread", C("1a1210", 0.2f) }, { "torch body", C("1b1c1e", 0.42f) }, { "torch glass", G("fff4dc", "ffe0b0", 5f) },
-            { "black", C("0c0c0d", 0.35f) }, { "paper", C("b8a980", 0.05f) }, { "chrome", C("8a8c8e", 0.6f, 0.8f) }, { "brass", C("8a6428", 0.5f, 0.7f) }, { "bone", C("b9ab8c", 0.3f) }, { "claw red", C("7c1412", 0.35f) }, { "cable", C("101011", 0.3f) }, { "foam", C("a08a52", 0.03f) }, { "whitepaint", C("a8a695", 0.2f) },
+            { "black", C("0c0c0d", 0.35f) }, { "paper", C("b8a980", 0.05f) }, { "chrome", C("8a8c8e", 0.6f, 0.8f) }, { "brass", C("8a6428", 0.5f, 0.7f) }, { "mirror", C("c4cbc8", 0.94f, 1f) }, { "bone", C("b9ab8c", 0.3f) }, { "claw red", C("7c1412", 0.35f) }, { "cable", C("101011", 0.3f) }, { "foam", C("a08a52", 0.03f) }, { "whitepaint", C("a8a695", 0.2f) },
             { "dye red", C("3e0607", 0.93f) }, { "dye blue", C("071a42", 0.93f) }, { "dye yellow", C("4e3404", 0.93f) }, { "dye green", C("06240f", 0.93f) }, { "water", C("0a0d0c", 0.96f) },
             { "glass", new Look { tint = Hex("9fb4b4"), smooth = 0.92f, alpha = 0.12f, both = true } }, { "glass dirty", new Look { tex = "damaged_plaster", size = 3f, tint = Hex("5d6a66"), smooth = 0.7f, alpha = 0.42f, both = true } },
             { "hazard red", C("9a1d12", 0.32f) },
             // Outside and the car.
             { "pole", T("wood_peeling_paint_weathered", 1.4f, "3a3026", 0.4f) }, { "board", T("wood_floor_worn", 1.6f, "5a4a38", 0.5f) }, { "insulator", C("5a3a26", 0.5f) }, { "reflector", G("e8c89a", "ff9a40", 0.35f) }, { "rail", T("metal_plate", 1.3f, "6a6c6a", 0.6f) }, { "roof felt", T("rubber_tiles", 1.6f, "1c1d1e", 0.3f) }, { "night glass", new Look { tex = "damaged_plaster", size = 2.6f, tint = Hex("141a1c"), smooth = 1.1f, bump = 0.2f } }, { "sign back", C("171513", 0.2f) },
-            { "VanGlass", new Look { tint = Hex("93a6a4"), smooth = 0.6f, alpha = 0.10f, both = true } }, { "VanHead", G("d8d2c0", "fff0cc", 3f) }, { "VanTail", G("4a0806", "ff1c10", 0.8f) }, { "panel", T("metal_plate", 1.4f, "5c665e", 0.5f) }, { "rope", C("6f5534", 0.04f) }, { "coal", C("0b0b0c", 0.32f) }, { "soot", C("0d0a08", 0.05f) }, { "sky", G("05070c", "24405e", 0.5f) }, { "lamp on", G("fff2d8", "ffd9a0", 9f) }, { "lamp cold", G("eef6ff", "cfe6ff", 8f) }, { "lamp red", G("5a0c08", "ff2a14", 6f) }, { "ember", G("3a1206", "ff5a14", 7f) }, { "screen", G("081008", "3cff86", 1.6f) },
+            { "VanGlass", new Look { tint = Hex("93a6a4"), smooth = 0.6f, alpha = 0.10f, both = true } }, { "VanHead", G("d8d2c0", "fff0cc", 3f) }, { "VanTail", G("4a0806", "ff1c10", 0.8f) }, { "panel", T("metal_plate", 1.4f, "5c665e", 0.5f) }, { "rope", C("6f5534", 0.04f) }, { "coal", C("0b0b0c", 0.32f) }, { "soot", C("0d0a08", 0.05f) }, { "sky", G("05070c", "24405e", 0.5f) }, { "lamp on", G("fff2d8", "ffd9a0", 9f) }, { "lamp cold", G("eef6ff", "cfe6ff", 8f) }, { "lamp red", G("5a0c08", "ff2a14", 6f) }, { "ember", G("3a1206", "ff5a14", 1.6f) }, { "screen", G("081008", "3cff86", 1.6f) },
         };
 
         public static void Fresh() { mats.Clear(); batches.Clear(); }
@@ -218,7 +218,8 @@ namespace MonsterSuit.EditorTools
                 if (p.v.Count == 0) return; p.box = new Bounds(p.v[0], Vector3.zero); foreach (var q in p.v) p.box.Encapsulate(q); pieces.Add(p);
             }
         }
-        static System.IDisposable Track(string name) { if (pieces == null) return null; deep++; return new Tracker { name = name }; }
+        /// <summary>Everything drawn until this is closed counts as one thing.</summary>
+        public static System.IDisposable Track(string name) { if (pieces == null) return null; deep++; return new Tracker { name = name }; }
 
         /// <summary>Shadows: 0 none, 1 normal, 2 from both sides (walls and roofs, so no light leaks in).</summary>
         static Batch In(Material m, Vector3 at, int shadows)
@@ -260,9 +261,11 @@ namespace MonsterSuit.EditorTools
         /// <summary>The height at which a model rests on what is already there, close to the wanted height.</summary>
         public static float Rest(string name, Vector3 at, float yaw, float scale, float down = 0.5f)
         {
-            var asset = Asset(name); var m = Matrix4x4.TRS(at, Quaternion.Euler(0, yaw, 0), Vector3.one * scale) * Matrix4x4.Translate(Center(asset, At.Floor)); var feet = new List<Vector2>(); var seen = new HashSet<Vector2Int>();
-            foreach (var f in asset.GetComponentsInChildren<MeshFilter>()) { var w = m * f.transform.localToWorldMatrix; foreach (var v in f.sharedMesh.vertices) { var p = w.MultiplyPoint3x4(v); if (p.y < at.y + 0.03f && seen.Add(new Vector2Int(Mathf.RoundToInt(p.x * 40), Mathf.RoundToInt(p.z * 40)))) feet.Add(new Vector2(p.x, p.z)); } }
-            return feet.Count == 0 ? at.y : Under(feet, at.y + 0.11f, at.y - down) ?? at.y;
+            var asset = Asset(name); var m = Matrix4x4.TRS(at, Quaternion.Euler(0, yaw, 0), Vector3.one * scale) * Matrix4x4.Translate(Center(asset, At.Floor)); var feet = new Dictionary<Vector2Int, Vector3>();
+            foreach (var f in asset.GetComponentsInChildren<MeshFilter>()) { var w = m * f.transform.localToWorldMatrix; foreach (var v in f.sharedMesh.vertices) { var p = w.MultiplyPoint3x4(v); if (p.y > at.y + 0.2f) continue; var k = new Vector2Int(Mathf.RoundToInt(p.x * 40), Mathf.RoundToInt(p.z * 40)); if (!feet.TryGetValue(k, out var q) || p.y < q.y) feet[k] = p; } }
+            var low = feet.Values.Where(p => p.y < at.y + 0.03f).Select(p => new Vector2(p.x, p.z)).ToList(); if (low.Count == 0) return at.y; float best = Under(low, at.y + 0.11f, at.y - down) ?? at.y;
+            // A chin or a foot that hangs lower than what is under it would sink in, so the thing goes up by that much.
+            var rest = feet.Values.Where(p => p.y >= at.y + 0.03f).ToList(); if (rest.Count == 0) return best; float most = best; foreach (var g in rest.GroupBy(p => Mathf.FloorToInt((p.y - at.y) / 0.02f))) { float h = g.Key * 0.02f; var y = Under(g.Select(p => new Vector2(p.x, p.z)).ToList(), best + h + 0.03f, best + h - 0.01f); if (y != null) most = Mathf.Max(most, y.Value - h); } return Mathf.Min(most, best + 0.05f);
         }
 
         public static void Join(Mesh mesh, Matrix4x4 to, System.Func<int, Material> mat, Vector3 room, int shadows, ref Bounds? box)
@@ -428,10 +431,12 @@ namespace MonsterSuit.EditorTools
                 var g = Body(mesh.name, root).gameObject; g.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = p.Key.Item1;
                 bool solid = p.Key.Item1.renderQueue < 2900, wall = p.Key.Item3 == 2;
+                // The shade of a lamp hangs two fingers from its own light and is millions of times brighter than the room. In the bake a few rays that hit it made single points of light glow. The curtains closed off the corners behind them.
+                bool bounces = !new[] { "hanging_industrial_lamp", "desk_lamp", "industrial_wall_lamp", "cloth red" }.Any(n => p.Key.Item1.name.StartsWith(n));
                 r.shadowCastingMode = !solid || p.Key.Item3 == 0 ? ShadowCastingMode.Off : p.Key.Item3 == 3 ? ShadowCastingMode.ShadowsOnly : wall ? ShadowCastingMode.TwoSided : ShadowCastingMode.On;
                 r.lightProbeUsage = LightProbeUsage.BlendProbes; r.reflectionProbeUsage = ReflectionProbeUsage.BlendProbes;
                 r.renderingLayerMask = b.room >= 0 ? Map.Layer(b.room) : 1u; r.receiveGI = ReceiveGI.LightProbes;
-                GameObjectUtility.SetStaticEditorFlags(g, (light && solid ? StaticEditorFlags.ContributeGI : 0) | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ReflectionProbeStatic | (wall ? StaticEditorFlags.OccluderStatic : 0));
+                GameObjectUtility.SetStaticEditorFlags(g, (light && solid && bounces ? StaticEditorFlags.ContributeGI : 0) | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ReflectionProbeStatic | (wall ? StaticEditorFlags.OccluderStatic : 0));
                 tris += b.tri.Count / 3; count++;
             }
             Debug.Log("[MonsterSuit] " + name + ": " + count + " meshes, " + tris + " triangles"); batches.Clear();

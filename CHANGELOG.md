@@ -22,6 +22,13 @@
 - The night fits one, two, three or four players: length, empty suits, how often Mr. Hush comes and how long he stays.
 - Three levels: Calm, Normal and Hard.
 
+### Consistency pass on the Costume Works
+- Every room, the yard and the drive were checked by a new automatic check. The old map had 193 places to look at: things that floated, cut into each other, hung on the wrong wall, or could be walked through. They are fixed, or listed with the reason why they are right.
+- The road no longer ends behind the van. A fallen fir closes it, the van cannot reverse past it, and the ground goes on into hills and rows of far trees.
+- The gaps along the industrial street are closed with halls, yard walls, fences and stacked containers.
+- Light no longer leaks along the walls, and the bright patches on walls and ceilings are gone.
+- Small print on signs and posters is larger and darker.
+
 ### Small things
 - Menu pictures stay sharp on the Low preset. The big order title no longer shines through the pause page.
 
@@ -29,6 +36,7 @@
 - Separate computers in separate homes, and real microphones between them. All tests ran several copies of the game on one computer, the internet ones through the real relay.
 
 ### For making more maps
+- **Monster Suit > Check the Costume Works** lists what floats, overlaps, has the wrong size, blocks a way or hides an item. It also runs at the end of every rebuild.
 - **Monster Suit > Make a new map...** builds a small map that already works online. New maps and quests register themselves. See `Docs/NEW-MAP.md`.
 
 ## 0.1.0 - 2026-12-23

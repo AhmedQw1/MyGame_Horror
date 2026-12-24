@@ -193,7 +193,7 @@ MonoBehaviour:
     - Power off
     - Power on
     m_Values:
-    - sceneHash: 2096752578
+    - sceneHash: -886310381
       cellDataAsset:
         m_AssetGUID: 0cdb5c6d7d7944049999bac148746b02
         m_StreamableAssetPath: APVStreamingAssets\27484e38f4e16a54bae51763df5ab628\0cdb5c6d7d7944049999bac148746b02.bytes

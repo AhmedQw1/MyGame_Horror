@@ -38,6 +38,7 @@ namespace MonsterSuit.EditorTools
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene, ScenePath);
             if (!EditorBuildSettings.scenes.Any(s => s.path == ScenePath)) EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets(); Say("map saved"); Interface.Build(); Say("menu and game object");
+            Check.Run(); // looks for anything floating, sunken, clipping, hidden or out of scale
         }
 
         public static void Eye(Camera cam)
@@ -96,9 +97,14 @@ namespace MonsterSuit.EditorTools
             string ls = LightDir + "/Baking.lighting"; var s = AssetDatabase.LoadAssetAtPath<LightingSettings>(ls); if (s == null) { s = new LightingSettings(); AssetDatabase.CreateAsset(s, ls); }
             s.bakedGI = true; s.realtimeGI = false; s.mixedBakeMode = MixedLightingMode.IndirectOnly; s.lightmapper = LightingSettings.Lightmapper.ProgressiveCPU; s.directSampleCount = 16; s.indirectSampleCount = 256; s.environmentSampleCount = 64; s.maxBounces = 4; s.lightProbeSampleCountMultiplier = 2; s.albedoBoost = 1.3f; s.indirectScale = 1f; Lightmapping.lightingSettings = s;
             ProbeReferenceVolume.instance.SetActiveBakingSet(set);
-            foreach (var on in new[] { false, true })
+            // Twice: the first time shows which points of light are far too bright, the second time fills them from their neighbours.
+            for (int pass = 0; pass < 2; pass++)
             {
-                Power(on); ProbeReferenceVolume.instance.lightingScenario = on ? PowerOn : PowerOff; bool ok = Lightmapping.Bake(); Say("bounced light, power " + (on ? "on" : "off") + ": " + ok + ", has data " + set.HasBakedData(on ? PowerOn : PowerOff));
+                foreach (var on in new[] { false, true })
+                {
+                    Power(on); ProbeReferenceVolume.instance.lightingScenario = on ? PowerOn : PowerOff; bool ok = Lightmapping.Bake(); Say("bounced light, power " + (on ? "on" : "off") + ": " + ok + ", has data " + set.HasBakedData(on ? PowerOn : PowerOff));
+                }
+                int marked = Calm.Mark(set); Say(marked + " points of light too bright"); if (marked == 0) break; EditorSceneManager.MarkSceneDirty(scene);
             }
             foreach (var on in new[] { false, true })
             {

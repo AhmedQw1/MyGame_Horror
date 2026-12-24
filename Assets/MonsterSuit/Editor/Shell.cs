@@ -104,7 +104,7 @@ namespace MonsterSuit.EditorTools
                     if (y0 <= low + 0.01f && r.name != "Yard") Beam(s.foot, P(c, low + 0.07f, 0.014f), alongX ? new Vector3(w, 0.14f, 0.028f) : new Vector3(0.028f, 0.14f, w), null, 0, mid);
                     // Invisible blocks inside the wall and on top of it. They keep moonlight out, the thin faces alone let a line through.
                     bool Open(float u) => Map.At(P(u, (y0 + y1) / 2, -Half)) == null; float e0 = i == 0 ? (Open(a - 0.4f) ? 0.7f : Half) : 0, e1 = i + 2 == cuts.Count ? (Open(b + 0.4f) ? 0.7f : Half) : 0, long_ = w + e0 + e1, at = c + (e1 - e0) / 2, under = y0 <= low + 0.01f ? 0.4f : 0f;
-                    Beam("black", P(at, (y0 - under + y1) / 2, -Half * 0.55f), alongX ? new Vector3(long_, y1 - y0 + under, Half * 0.85f) : new Vector3(Half * 0.85f, y1 - y0 + under, long_), null, 3, mid);
+                    float deep = Open(c) && Map.At(P(c, (y0 + y1) / 2, -0.6f)) == null ? 0.4f : 0.19f, back = -0.08f - deep / 2; Beam("black", P(at, (y0 - under + y1) / 2, back), alongX ? new Vector3(long_, y1 - y0 + under, deep) : new Vector3(deep, y1 - y0 + under, long_), null, 3, mid);
                     if (y1 >= top - 0.01f && r.name != "Yard") Beam("black", P(at, top + 0.2f, 0.1f), alongX ? new Vector3(long_, 0.36f, 0.5f) : new Vector3(0.5f, 0.36f, long_), null, 3, mid);
                     var box = P(c, (y0 + y1) / 2, -Half / 2); Solid("Wall", box, alongX ? new Vector3(w, y1 - y0, Half) : new Vector3(Half, y1 - y0, w));
                 }

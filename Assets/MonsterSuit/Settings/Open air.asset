@@ -29,7 +29,7 @@ MonoBehaviour:
   active: 1
   analyticFogColor:
     m_OverrideState: 1
-    m_Value: {r: 0.012, g: 0.017, b: 0.024, a: 1}
+    m_Value: {r: 0.0135, g: 0.0195, b: 0.0285, a: 1}
   volumetricFogAlbedo:
     m_OverrideState: 0
     m_Value: {r: 0.5, g: 0.5, b: 0.5, a: 1}
@@ -80,7 +80,7 @@ MonoBehaviour:
     m_Value: 0
   analyticFogDensity:
     m_OverrideState: 1
-    m_Value: 0.012
+    m_Value: 0.0135
   volumetricFogEnabled:
     m_OverrideState: 0
     m_Value: 0
