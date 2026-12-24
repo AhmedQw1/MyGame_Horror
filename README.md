@@ -72,7 +72,7 @@ Open the folder in Unity Hub. The first start takes a while because Unity import
 
 To export the game, use **Monster Suit > Build the game for Windows**.
 
-> **Careful:** **Monster Suit > Rebuild the Costume Works** builds the map again from the scripts and overwrites everything that was moved by hand.
+> **Careful:** **Monster Suit > Rebuild the Costume Works** builds the map again from the scripts and overwrites everything that was moved by hand. **Monster Suit > Check the Costume Works** lists what floats, overlaps, blocks a way or has the wrong size.
 
 ## Where things are
 
@@ -95,7 +95,7 @@ Average frames per second at 1080p on a laptop with a GTX 1650 Max-Q:
 
 | | Low | Medium | High | Ultra |
 |---|---|---|---|---|
-| In the factory | 111 | 95 | 70 | 19 |
+| In the factory | 110 | 93 | 69 | 15 |
 | On the forest road | 105 | 90 | 65 | 15 |
 
 The game picks a level by itself. Ultra needs a stronger card than this one.
