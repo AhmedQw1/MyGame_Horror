@@ -83,7 +83,7 @@ namespace MonsterSuit
 
         void Sound()
         {
-            Slider("Everything", "The volume of the whole game.", () => O.master, v => O.master = v, 0, 1, 0.01f, Percent); Section("Mix"); Slider("Effects", "Steps, doors, machines.", () => O.effects, v => O.effects = v, 0, 1, 0.01f, Percent); Slider("Monsters", "Mr. Hush, the empty suits and the scares. You need to hear him coming, so do not turn this off.", () => O.monsters, v => O.monsters = v, 0, 1, 0.01f, Percent); Slider("Factory", "The building itself: wind, pipes, the rail.", () => O.ambience, v => O.ambience = v, 0, 1, 0.01f, Percent); Slider("Music", "The menu, and the low tone when something is near.", () => O.music, v => O.music = v, 0, 1, 0.01f, Percent);
+            Slider("Everything", "The volume of the whole game.", () => O.master, v => O.master = v, 0, 1, 0.01f, Percent); Section("Mix"); Slider("Effects", "Steps, doors, machines.", () => O.effects, v => O.effects = v, 0, 1, 0.01f, Percent); Slider("Monsters", "Mr. Hush, the empty suits and the scares. You need to hear him coming, so do not turn this off.", () => O.monsters, v => O.monsters = v, 0, 1, 0.01f, Percent); Slider("Factory", "The building itself: wind, pipes, the rail. Also what you hear in the menu.", () => O.ambience, v => O.ambience = v, 0, 1, 0.01f, Percent); Slider("Music", "The low tone when something is near, and the end of a night.", () => O.music, v => O.music = v, 0, 1, 0.01f, Percent);
             Section("More"); Switch("Quiet in the background", "No sound while you look at another window.", () => O.quietAway, b => O.quietAway = b); Switch("Captions for sounds", "Writes down what you hear and where it comes from.", () => O.captions, b => O.captions = b);
         }
 

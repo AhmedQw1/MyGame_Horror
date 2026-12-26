@@ -1,5 +1,13 @@
 # Changes
 
+## 0.3.3 - 2026-12-27
+
+The main menu without music.
+
+- The song is gone. You hear the empty factory instead: wind, rain on the roof, the humming lamp, the rail, dripping water, and far-off steps, doors, pipes, hooks and creaking steel. Nothing comes twice in a row.
+- When the lamp fails, the factory goes quiet for a moment. Sometimes you hear scissors where Mr. Hush stands, or heavy steps when you cannot see him.
+- The Factory volume in the settings now also belongs to the menu.
+
 ## 0.3.2 - 2026-12-27
 
 Mr. Hush, and hints by difficulty.

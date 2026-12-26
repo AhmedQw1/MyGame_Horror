@@ -680,11 +680,85 @@ MonoBehaviour:
     range: 0
     wobble: 0.05
     caption: 
-  - name: music_menu
+  - name: far_steps
     clips:
-    - {fileID: 8300000, guid: b18ac664200224340b5d1ae837817d37, type: 3}
-    bus: 3
-    volume: 0.75
+    - {fileID: 8300000, guid: 3daba1fdfbf847849b1624f32c1fc760, type: 3}
+    - {fileID: 8300000, guid: abf5264bb3789c44095d4f5f02c5a94c, type: 3}
+    bus: 2
+    volume: 0.44
+    range: 0
+    wobble: 0.05
+    caption: 
+  - name: far_door
+    clips:
+    - {fileID: 8300000, guid: 8afd517fef5dee1418c3a7c01e2df8e4, type: 3}
+    - {fileID: 8300000, guid: 46a97849159f1d94088a22694f3de35e, type: 3}
+    bus: 2
+    volume: 0.46
+    range: 0
+    wobble: 0.05
+    caption: 
+  - name: far_pipe
+    clips:
+    - {fileID: 8300000, guid: 7e40f54c0a79a6447a3104cfc9ca0ee0, type: 3}
+    - {fileID: 8300000, guid: faba3f9bba6ae064ab54726f7e4d97fd, type: 3}
+    - {fileID: 8300000, guid: 75520d25b8beaa34d92d0cd6548c11a1, type: 3}
+    bus: 2
+    volume: 0.42
+    range: 0
+    wobble: 0.05
+    caption: 
+  - name: far_groan
+    clips:
+    - {fileID: 8300000, guid: c75aba2b22af9a04fb2026d088a04087, type: 3}
+    - {fileID: 8300000, guid: b3b0f27eebe7aed40921602c179d402d, type: 3}
+    bus: 2
+    volume: 0.42
+    range: 0
+    wobble: 0.05
+    caption: 
+  - name: far_hook
+    clips:
+    - {fileID: 8300000, guid: a3224f9c8e936a24dac1128a19a049d5, type: 3}
+    - {fileID: 8300000, guid: 0e556b0329021c04489ba492a3773d22, type: 3}
+    - {fileID: 8300000, guid: d6b2df1f97f5bea408a2d82d6b79087b, type: 3}
+    bus: 2
+    volume: 0.46
+    range: 0
+    wobble: 0.05
+    caption: 
+  - name: far_steam
+    clips:
+    - {fileID: 8300000, guid: 546a5c9f75002e64e9225bb7f9af1421, type: 3}
+    bus: 2
+    volume: 0.42
+    range: 0
+    wobble: 0.05
+    caption: 
+  - name: far_sewing
+    clips:
+    - {fileID: 8300000, guid: 296db95660124284188b9fb4560e7d9d, type: 3}
+    bus: 2
+    volume: 0.34
+    range: 0
+    wobble: 0.05
+    caption: 
+  - name: far_heavy
+    clips:
+    - {fileID: 8300000, guid: cb7fbb5543cd2b3449fe247f2889a80a, type: 3}
+    bus: 2
+    volume: 0.8
+    range: 0
+    wobble: 0.05
+    caption: 
+  - name: far_drip
+    clips:
+    - {fileID: 8300000, guid: 5fbef30227f3c044e9d7324ac694ff0d, type: 3}
+    - {fileID: 8300000, guid: 283b0badc9bb8d745a691e88d345523b, type: 3}
+    - {fileID: 8300000, guid: 5c355cc2bad695448a3b90d75da91297, type: 3}
+    - {fileID: 8300000, guid: d4411ebf8f79d3b49b9a671e44a2abd8, type: 3}
+    bus: 2
+    volume: 0.5
     range: 0
     wobble: 0.05
     caption: 

@@ -21,7 +21,7 @@ You are a small crew that takes jobs in places nobody else wants to enter. The f
 5. **Getting caught.** He hangs you on a hook. A friend can cut you down, or you tear yourself loose. After three tears you are out of the night.
 6. **The way out.** Open the big door, get everybody into the car, start the engine and drive. The night is won if at least one player gets out.
 
-No two nights are the same. Suits dance behind your back, furniture gets ideas, and about one night in twenty something is very wrong from the start. Twelve golden buttons are hidden for collectors.
+No two nights are the same. Suits dance behind your back, furniture gets ideas, and about one night in five something is very wrong from the start. Twelve golden buttons are hidden for collectors.
 
 ## Controls
 

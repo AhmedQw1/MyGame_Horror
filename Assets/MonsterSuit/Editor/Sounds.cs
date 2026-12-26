@@ -85,7 +85,15 @@ clock_in|E|.95|0|Factory whistle
 order_done|U|.8|0|
 rage|M|1|0|Factory whistle, wrong and low
 factory|A|.6|0|
-music_menu|U|.75|0|
+far_steps|A|.44|0|
+far_door|A|.46|0|
+far_pipe|A|.42|0|
+far_groan|A|.42|0|
+far_hook|A|.46|0|
+far_steam|A|.42|0|
+far_sewing|A|.34|0|
+far_heavy|A|.8|0|
+far_drip|A|.5|0|
 ui_move|E|.5|0|
 ui_press|E|.7|0|
 ui_back|E|.6|0|

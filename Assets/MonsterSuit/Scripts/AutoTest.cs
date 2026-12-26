@@ -20,7 +20,7 @@ namespace MonsterSuit
         public static string Arg(string name) { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, name); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
         /// <summary>No screen and no graphics card, so there is no reason to look for places for things nobody sees.</summary>
         public static bool Silent => SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null;
-        public static bool Runs => Arg("-msauto") != null || Arg("-msmenu") != null || Arg("-msspeed") != null || Arg("-mspink") != null || Arg("-msdo") != null || Arg("-msviews") != null || Arg("-msfun") != null || Arg("-mssight") != null || Arg("-mswalk") != null || Arg("-msscout") != null;
+        public static bool Runs => Arg("-msauto") != null || Arg("-msmenu") != null || Arg("-msspeed") != null || Arg("-mspink") != null || Arg("-msdo") != null || Arg("-msviews") != null || Arg("-msfun") != null || Arg("-mssight") != null || Arg("-mswalk") != null || Arg("-msscout") != null || Arg("-msear") != null;
         public static ushort Port => ushort.TryParse(Arg("-msport"), out var p) ? p : (ushort)0;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -36,7 +36,7 @@ namespace MonsterSuit
 
         IEnumerator Start()
         {
-            start = Time.time; path = new NavMeshPath(); Application.wantsToQuit += () => { Log("the game is closing"); return true; }; dir = Arg("-msscout") ?? Arg("-msshots") ?? Arg("-mssight") ?? Arg("-mswalk") ?? Arg("-mspink") ?? Arg("-msmenu") ?? Arg("-msspeed"); if (dir != null) Directory.CreateDirectory(dir); Log("test on " + SystemInfo.graphicsDeviceName + ", " + Screen.width + "x" + Screen.height); StartCoroutine(Hitches()); yield return new WaitForSecondsRealtime(1.5f);
+            start = Time.time; path = new NavMeshPath(); Application.wantsToQuit += () => { Log("the game is closing"); return true; }; dir = Arg("-msscout") ?? Arg("-msshots") ?? Arg("-mssight") ?? Arg("-mswalk") ?? Arg("-mspink") ?? Arg("-msmenu") ?? Arg("-msspeed"); if (dir != null) Directory.CreateDirectory(dir); Log("test on " + SystemInfo.graphicsDeviceName + ", " + Screen.width + "x" + Screen.height); StartCoroutine(Hitches()); if (Arg("-msear") != null) { yield return Listen(); Application.Quit(0); yield break; } yield return new WaitForSecondsRealtime(1.5f);
             if (Arg("-msscout") != null) yield return Guard(Scouting()); else if (Arg("-mspink") != null) yield return Pink(); else if (Arg("-msviews") != null) yield return Views(); else if (Arg("-msfun") != null) yield return Funny(); else if (Arg("-mssight") != null) yield return SightTest(); else if (Arg("-mswalk") != null) yield return Tour(); else if (Arg("-msmenu") != null) yield return Menus(); else if (Arg("-msspeed") != null) yield return Speed(); else if (Arg("-msdo") != null) yield return Do(Arg("-msdo")); else yield return Play(); Log("end"); yield return new WaitForSecondsRealtime(1f); Application.Quit(0);
         }
 
