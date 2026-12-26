@@ -27,6 +27,8 @@ namespace MonsterSuit
         public int Orders => level == Level.Calm ? 3 : level == Level.Hard ? 5 : 4;
         /// <summary>How often you can tear yourself off a hook. The last one ends your night.</summary>
         public int Stitches => level == Level.Calm ? 4 : level == Level.Hard ? 2 : 3;
+        /// <summary>Seconds he needs to understand who opened the door in front of him.</summary>
+        public float Startle => Hard(2.4f, 1.8f, 1.1f);
         /// <summary>Seconds of air in the suit.</summary>
         public float Air => Hard(80f, 65f, 55f);
 
@@ -51,7 +53,11 @@ namespace MonsterSuit
         /// <summary>How fast it is, and how fast it notices, compared to normal.</summary>
         public float Pace => Hard(0.92f, 1f, 1.05f); public float Eyes => Hard(0.75f, 1f, 1.25f);
 
-        public static string Name(Level l) => l == Level.Calm ? "Calm" : l == Level.Hard ? "Hard" : "Normal";
-        public static string About(Level l) => l == Level.Calm ? "Three orders, a longer night, and you can tear loose three times. He is slower to notice." : l == Level.Hard ? "Five orders, less time, and you can tear loose only once. He notices faster and comes back sooner." : "Four orders. You can tear loose twice. The way it is meant to be.";
+        /// <summary>Easy always helps, Hard never does. On Normal everybody decides that in the settings.</summary>
+        public static bool Helps(Level l, bool wanted) => l == Level.Calm || l == Level.Normal && wanted;
+        /// <summary>Whether you get hints tonight: the next step on the screen, the marks that show the way, and the small print of the work order.</summary>
+        public static bool Help => Helps(Crew.Me != null ? Crew.Me.State.level : Level.Normal, Options.Now.help);
+        public static string Name(Level l) => l == Level.Calm ? "Easy" : l == Level.Hard ? "Hard" : "Normal";
+        public static string About(Level l) => l == Level.Calm ? "Three orders, a longer night, and you can tear loose three times. He is slower to notice, and hints show you the way." : l == Level.Hard ? "Five orders, less time, and you can tear loose only once. He notices faster and comes back sooner. No hints." : "Four orders. You can tear loose twice. The way it is meant to be. Hints are off until you switch them on in the settings.";
     }
 }

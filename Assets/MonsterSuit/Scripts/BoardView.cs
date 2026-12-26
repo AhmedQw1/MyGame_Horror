@@ -43,7 +43,7 @@ namespace MonsterSuit
         {
             var o = g.Order; var s = new Sheet { clock = Clock(g), pocket = Pocket(me) };
             if (o == null) { s.head = "NIGHT SHIFT"; s.title = "Tonight"; s.why = "Every order must be done. Nobody goes home before."; s.tip = "Push your card into the time clock to begin."; foreach (var l in new[] { g.first.title, "Finish " + (g.Orders.Value - 1) + " more orders", "Leave through the loading dock before 6 AM", "Wear your suit when he walks" }) s.lines.Add(new Line(l, false)); }
-            else { s.head = o is Arrival ? Crew.Me.Map.job : o == g.last ? "LAST ORDER" : "ORDER " + (g.Current.Value + 1) + " OF " + g.Orders.Value; s.title = o.title; s.why = o.reason; s.tip = o.tip; o.Lines(s.lines); if (o is DyeOrder d) s.swatch = d.Swatch; }
+            else { s.head = o is Arrival ? Crew.Me.Map.job : o == g.last ? "LAST ORDER" : "ORDER " + (g.Current.Value + 1) + " OF " + g.Orders.Value; s.title = o.title; s.why = o.reason; s.tip = o is Arrival || Rules.Help ? o.tip : ""; o.Lines(s.lines); if (o is DyeOrder d) s.swatch = d.Swatch; }
             if (g.Power.Value && g.State.Value == Phase.Night) { if (Show.Busy) { Show.Me.Lines(show); s.side.AddRange(show); show.Clear(); } foreach (var q in SideQuest.All) if (q.IsSpawned && q.Active.Value) q.Lines(s.side); } return s;
         }
 

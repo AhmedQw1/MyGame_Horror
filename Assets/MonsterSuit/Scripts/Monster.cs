@@ -46,6 +46,8 @@ namespace MonsterSuit
         // ---------- what happens around it (server) ----------
 
         public virtual void ServerHear(Vector3 at, float range) { }
+        /// <summary>Somebody opened a door. If it stands right behind it, both are surprised.</summary>
+        public virtual void ServerDoor(Vector3 at) { }
         /// <summary>Somebody in a suit did something odd.</summary>
         public virtual void ServerDoubt(PlayerAvatar p, float amount) { }
         /// <summary>Somebody climbed into or out of a suit.</summary>

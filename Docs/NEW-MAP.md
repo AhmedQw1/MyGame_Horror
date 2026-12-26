@@ -64,7 +64,7 @@ To catch somebody call `player.ServerCatch(reason, this)`.
 ## Numbers that depend on the crew
 
 They are all in `Scripts/Online/Rules.cs`: length of the night, number of orders, empty suits, how often he comes, how long he stays.
-One value each for one, two, three and four players, and one for Calm, Normal and Hard.
+One value each for one, two, three and four players, and one for Easy, Normal and Hard.
 
 ## Before you give it to friends
 

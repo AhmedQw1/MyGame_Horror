@@ -443,10 +443,28 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 20103e75123a76a43b56e420404a4d78, type: 3}
     - {fileID: 8300000, guid: 8ff8c953c7f039449b149f117c401d64, type: 3}
     bus: 1
-    volume: 0.85
-    range: 24
+    volume: 1
+    range: 36
     wobble: 0.05
     caption: Heavy steps
+  - name: hush_snip
+    clips:
+    - {fileID: 8300000, guid: 0349a172452cf864da7b48e3179ff832, type: 3}
+    - {fileID: 8300000, guid: e1dbf157ed81fec48b7f20425d568c67, type: 3}
+    - {fileID: 8300000, guid: 348868da38b944947a401dfe4515e225, type: 3}
+    bus: 1
+    volume: 0.8
+    range: 18
+    wobble: 0.05
+    caption: Scissors
+  - name: cue
+    clips:
+    - {fileID: 8300000, guid: 81ad0e3ab5e73a043a37977135811368, type: 3}
+    bus: 3
+    volume: 0.55
+    range: 0
+    wobble: 0.05
+    caption: 
   - name: rail
     clips:
     - {fileID: 8300000, guid: 61f498b291d3c47469509d21c43cede6, type: 3}

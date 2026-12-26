@@ -36,6 +36,8 @@ namespace MonsterSuit
         public readonly NetworkVariable<int> Caught = new NetworkVariable<int>(), Fooled = new NetworkVariable<int>(), Failed = new NetworkVariable<int>(), Trips = new NetworkVariable<int>(), Alarms = new NetworkVariable<int>();
 
         // server only
+        /// <summary>For tests: his visit never ends.</summary>
+        [System.NonSerialized] public bool KeepHim;
         float stress, visit, away, rageUntil, firstVisit, hint; Vector3 ragePoint; Monster now; readonly HashSet<ulong> spawned = new HashSet<ulong>();
         // everyone
         float blend; bool blended; static float fittingRail = -1; AudioSource air, hum;
@@ -143,7 +145,7 @@ namespace MonsterSuit
         /// <summary>The bounced light fades from the dark factory to the lit one, together with the lamps.</summary>
         void Light()
         {
-            Sfx.Fade(hum, Power.Value && !OpenAir.On ? 1f : 0f); Sfx.Fade(air, Arrival.Instance != null && !Arrival.Instance.Over ? 0f : OpenAir.On ? 0.4f : 1f); float want = Power.Value ? 1f : 0f; if (blended && Mathf.Approximately(blend, want)) return; blend = Mathf.MoveTowards(blend, want, Time.deltaTime * 0.7f); blended = true; var v = ProbeReferenceVolume.instance; if (v == null || !v.isInitialized || v.currentBakingSet == null) return; if (v.lightingScenario != "Power off") v.lightingScenario = "Power off"; v.BlendLightingScenario("Power on", blend);
+            float quiet = PlayerAvatar.Local != null ? 1f - 0.75f * PlayerAvatar.Local.Near : 1f; Sfx.Fade(hum, Power.Value && !OpenAir.On ? quiet : 0f); Sfx.Fade(air, Arrival.Instance != null && !Arrival.Instance.Over ? 0f : (OpenAir.On ? 0.4f : 1f) * quiet); float want = Power.Value ? 1f : 0f; if (blended && Mathf.Approximately(blend, want)) return; blend = Mathf.MoveTowards(blend, want, Time.deltaTime * 0.7f); blended = true; var v = ProbeReferenceVolume.instance; if (v == null || !v.isInitialized || v.currentBakingSet == null) return; if (v.lightingScenario != "Power off") v.lightingScenario = "Power off"; v.BlendLightingScenario("Power on", blend);
         }
 
         void Direct(float dt)
@@ -155,7 +157,7 @@ namespace MonsterSuit
                 stress = Mathf.Max(0, stress - dt * 0.03f); away -= dt; if (Rage && away > 1f) away = 1f; if (away > 0) return; var where = Rage ? ragePoint : Target(); now.ServerCome(where, Rage ? 4f : Mathf.Lerp(10f, 6.5f, Pressure)); visit = 0; hint = 16f; Debug.Log("[MonsterSuit] " + now.called + " comes, pressure " + Pressure.ToString("0.00")); return;
             }
             if (Show.Busy) return; visit += dt; stress = Mathf.Clamp(stress + dt * (chase ? 0.028f : near < 7f ? 0.02f : near < 14f ? 0.008f : -0.004f), 0f, 1.4f); hint -= dt; if (hint <= 0 && !chase) { hint = Mathf.Lerp(22f, 13f, Pressure); now.ServerArea(Target(), Mathf.Lerp(9f, 5.5f, Pressure)); }
-            if (!Rage && !chase && (stress > 1f || visit > rules.Visit(Pressure))) now.ServerSendAway();
+            if (!Rage && !chase && !KeepHim && (stress > 1f || visit > rules.Visit(Pressure))) now.ServerSendAway();
         }
         /// <summary>A monster has left the building. Another one may come next time, if the map has more than one.</summary>
         public void ServerLeft(Monster m) { if (m != now) return; away = Mathf.Max(away, Rage ? 3f : Rules.Rest(Pressure) * Random.Range(0.8f, 1.25f)); now = Choose(); }

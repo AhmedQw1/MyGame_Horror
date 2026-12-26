@@ -59,7 +59,7 @@ namespace MonsterSuit
                 if (see) { m.lastSeen = Time.time; m.at = p.transform.position; m.bare = guilty; }
                 if (guilty)
                 {
-                    float quick = (d < 3f ? 5f : Mathf.Lerp(1.5f, 0.4f, Mathf.InverseLerp(3f, 17f, d))) * (p.Low ? 0.6f : 1f) * Mathf.Lerp(0.8f, 1.35f, G.Pressure) * G.Rules.Eyes; m.notice = Mathf.Clamp01(m.notice + (see ? quick : -0.35f) * dt); m.doubt = 0;
+                    float quick = (d < 3f ? 5f : Mathf.Lerp(1.5f, 0.4f, Mathf.InverseLerp(3f, 17f, d))) * (p.Low ? 0.6f : 1f) * Mathf.Lerp(0.8f, 1.35f, G.Pressure) * G.Rules.Eyes * (Time.time < startled ? 0.12f : 1f); m.notice = Mathf.Clamp01(m.notice + (see ? quick : -0.35f) * dt); m.doubt = 0;
                     if (m.notice >= 1f && State.Value != Mood.Chase && State.Value != Mood.Grab) Spot(p); if (see && m.notice > most) { most = m.notice; odd = p; } if (!see && Time.time - m.lastSeen > 3f) m.dressedInSight = false;
                 }
                 else
@@ -83,6 +83,16 @@ namespace MonsterSuit
             var eyes = transform.position + Vector3.up * EyeHeight; var to = p.Chest - eyes; to.y = 0; if (d > 1.7f && Vector3.Angle(transform.forward, to) > (Angry ? 75f : 60f)) return false;
             return Map.Clear(eyes, p.Chest) || Map.Clear(eyes, p.transform.position + Vector3.up * (p.Low ? 0.95f : 1.6f));
         }
+
+        /// <summary>He hangs on the rail and goes where it goes.</summary>
+        public bool Rides => State.Value == Mood.Ride;
+        float startled; bool held; Vector3 opened; int snip = 2;
+        /// <summary>The door in front of him flies open. For a moment he only looks, and that moment belongs to whoever opened it.</summary>
+        public override void ServerDoor(Vector3 at) { if (Away || Angry || Rides || State.Value == Mood.Inspect || (at - transform.position).sqrMagnitude > 16f) return; startled = Time.time + G.Rules.Startle; opened = at; }
+        /// <summary>He never waits right behind a door. Whoever opens it should have a chance.</summary>
+        static bool Behind(Vector3 at) { foreach (var d in Door.All) { var to = d.transform.position - at; if (d.Shut && Mathf.Abs(to.y) < 1.6f && new Vector2(to.x, to.z).sqrMagnitude < 5.3f) return true; } return false; }
+        /// <summary>For tests: stand here and look around, and do not go home.</summary>
+        public void ServerStand(Vector3 at, float yaw) { G.KeepHim = true; transform.rotation = Quaternion.Euler(0, yaw, 0); transform.position = at; Land(); minds.Clear(); staring = null; area = goal = transform.position; areaSize = 0.1f; lookIn = 99f; points = 0; Set(Mood.Patrol); }
 
         /// <summary>A sound somewhere. Walls and floors are already counted in the distance.</summary>
         public override void ServerHear(Vector3 at, float range)
@@ -112,6 +122,7 @@ namespace MonsterSuit
             since += dt; var s = State.Value; if (G.State.Value != Phase.Night && G.State.Value != Phase.Escape) { if (s != Mood.Away) Vanish(); return; }
             if (s != Mood.Away && s != Mood.Grab) Sense(dt); s = State.Value; if (s != Mood.Inspect && s != Mood.Approach) ClearInspected();
             if (agent.enabled) agent.speed = s == Mood.Chase ? Mathf.Lerp(4.35f, 4.95f, G.Pressure) + (raged ? 0.3f : 0f) : s == Mood.Search ? 2.7f : s == Mood.Check ? (Time.time < boost ? 3.1f : 2.3f) : s == Mood.Approach ? 1.9f : s == Mood.Leave ? 2.4f : 1.7f; if (agent.enabled) agent.speed *= G.Rules.Pace;
+            bool wait_ = Time.time < startled && s != Mood.Chase && s != Mood.Grab && s != Mood.Ride; if (wait_ != held) { held = wait_; if (agent.enabled) agent.isStopped = held; } if (held) { Face(opened, 120f); return; }
             if (staring != null) return; if (agent.enabled && s != Mood.Inspect && s != Mood.Grab && Doors()) return; if (Watching(s)) return;
             switch (s)
             {
@@ -164,7 +175,7 @@ namespace MonsterSuit
         {
             if (!There()) return; wait += dt; if (wait < lookIn) return; wait = 0; lookIn = Random.Range(0.6f, 3f); points++;
             // Mostly around the area he was told about, now and then a look into the next room.
-            var to = points % 4 == 3 ? Map.Somewhere + Fuzz(3f) : area + Fuzz(areaSize); goal = Map.Ground(to); Go(goal);
+            var to = points % 4 == 3 ? Map.Somewhere + Fuzz(3f) : area + Fuzz(areaSize); goal = Map.Ground(to); for (int k = 0; k < 6 && Behind(goal); k++) goal = Map.Ground(area + Fuzz(areaSize)); Go(goal);
         }
 
         void Chase()
@@ -240,7 +251,10 @@ namespace MonsterSuit
             if (visible && !puppet.stare.HasValue) puppet.mouth = Mathf.MoveTowards(puppet.mouth, s == Mood.Chase ? 0.62f + 0.3f * Mathf.PerlinNoise(Time.time * 5f, 0) : s == Mood.Inspect ? 0.14f * Mathf.PerlinNoise(Time.time * 9f, 3f) : 0f, Time.deltaTime * 4f);
             Sfx.Fade(hooks, s == Mood.Ride ? 1f : 0f); Sfx.Fade(breath, visible ? (s == Mood.Inspect ? 1f : 0.55f) : 0f);
             var me = PlayerAvatar.Local; PlayerAvatar face = null; float best = 7f; foreach (var p in PlayerAvatar.Players) { if (p.Gone || p.HiddenIn != null) continue; float d = Vector3.Distance(p.transform.position, transform.position); if (d < best && (Angry || s == Mood.Inspect || s == Mood.Approach)) { best = d; face = p; } } if (Stare.Value != ulong.MaxValue) foreach (var p in PlayerAvatar.Players) if (p.NetworkObjectId == Stare.Value) face = p; puppet.watch = face != null ? face.Chest + Vector3.up * 0.35f : null; puppet.neck = s == Mood.Inspect ? 80f : 65f;
-            var step = transform.position - lastPos; step.y = 0; lastPos = transform.position; if (s == Mood.Ride || !visible || step.magnitude > 1f) return; stride += step.magnitude; bool runs = puppet.Speed > 3.4f; if (stride < (runs ? 1.7f : 1.05f)) return; stride = 0; Sfx.At("hush_step", transform.position + Vector3.up * 0.1f, runs ? 1f : 0.7f, runs ? 1.08f : 0.94f); if (me != null) me.FeelStep(transform.position, runs);
+            var step = transform.position - lastPos; step.y = 0; lastPos = transform.position; if (s == Mood.Ride || !visible || step.magnitude > 1f) return; stride += step.magnitude; bool runs = puppet.Speed > 3.4f; if (stride < (runs ? 1.7f : 1.05f)) return; stride = 0;
+            // Loud means near. A step right above you, with a long way around, sounds like what it is.
+            float way = me != null ? me.Path : 99f, straight = me != null ? Vector3.Distance(me.transform.position, transform.position) : 99f; float around = way > straight * 1.6f + 4f ? 0.5f : 1f; Sfx.At("hush_step", transform.position + Vector3.up * 0.1f, (runs ? 1f : 0.85f) * around, runs ? 1.08f : 0.94f);
+            if (!Angry && way < 14f && --snip <= 0) { snip = Random.Range(2, 5); Sfx.At("hush_snip", transform.position + Vector3.up * 1.2f + transform.right * 0.4f, Mathf.InverseLerp(16f, 5f, way)); } if (me != null) me.FeelStep(transform.position, runs);
         }
     }
 }

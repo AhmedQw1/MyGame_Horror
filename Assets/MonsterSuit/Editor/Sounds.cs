@@ -56,7 +56,9 @@ hush_lost|M|.8|24|Mr. Hush growls
 hush_notice|M|.9|26|Mr. Hush stops
 hush_sniff|M|1|14|Sniffing
 hush_land|M|1|34|Something heavy lands
-hush_step|M|.85|24|Heavy steps
+hush_step|M|1|36|Heavy steps
+hush_snip|M|.8|18|Scissors
+cue|U|.55|0|
 rail|E|.6|26|
 sewing|E|.8|28|
 power_hum|A|.35|0|

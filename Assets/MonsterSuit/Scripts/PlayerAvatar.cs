@@ -437,9 +437,10 @@ namespace MonsterSuit
         /// <summary>His weight comes through the floor.</summary>
         public void FeelStep(Vector3 from, bool running) { float d = Vector3.Distance(from, transform.position); if (d < 8f && !scared) { jolt = Mathf.Max(jolt, (1f - d / 8f) * (running ? 0.9f : 0.5f)); if (d < 5f) Keys.Rumble(0.35f * (1f - d / 5f), 0f, 0.12f); } }
 
-        /// <summary>Fear you hear and feel. Nothing on the screen warns you.</summary>
+        /// <summary>Fear you hear and feel. The one thing you see is in PlayerAvatar.Omen.</summary>
         void Dread(float dt)
         {
+            Omen(dt);
             float close = Closeness(); bool chased = Monster.Hunted(this); shake = Mathf.Lerp(shake, chased ? 0.35f + close * 0.5f : Inspected.Value ? 0.12f : close * 0.15f, dt * 3f); Sfx.Fade(dread, chased ? 1f : Inspected.Value ? 0.8f : close * 0.6f, chased ? 1.25f : 1f);
             beatIn -= dt; if (beatIn <= 0 && (close > 0.2f || chased || Inspected.Value)) { beatIn = Mathf.Lerp(1.05f, 0.46f, Mathf.Max(close, chased ? 0.7f : 0f)); Sfx.Here("heart", 0.25f + close * 0.6f); }
         }

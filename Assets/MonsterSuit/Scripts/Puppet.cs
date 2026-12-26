@@ -36,16 +36,19 @@ namespace MonsterSuit
         public Transform Head => head;
         public TorchArm Arm { get; private set; }
         public SeatPose Sit { get; private set; }
+        public Apron Leather { get; private set; }
         public float Speed => speed;
 
         void Awake()
         {
             body = GetComponent<Animator>(); body.applyRootMotion = false; body.cullingMode = AnimatorCullingMode.CullUpdateTransforms; head = body.isHuman ? body.GetBoneTransform(HumanBodyBones.Head) : null;
             if (head != null) faceRest = Quaternion.Inverse(transform.rotation) * head.rotation; foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true)) { int n = r.sharedMesh != null ? r.sharedMesh.GetBlendShapeIndex("Scream") : -1; if (n >= 0) { jaw = r; jawShape = n; } }
-            Arm = GetComponent<TorchArm>(); if (Arm != null) Arm.Learn(body); Sit = GetComponent<SeatPose>(); if (Sit != null) Sit.Learn(body);
+            Arm = GetComponent<TorchArm>(); if (Arm != null) Arm.Learn(body); Sit = GetComponent<SeatPose>(); if (Sit != null) Sit.Learn(body); if (!NoApron) Leather = Apron.Find(body);
             graph = PlayableGraph.Create(name); graph.SetTimeUpdateMode(DirectorUpdateMode.Manual); mix = AnimationMixerPlayable.Create(graph, 0); AnimationPlayableOutput.Create(graph, "Body", body).SetSourcePlayable(mix); graph.Play();
         }
-        void OnDestroy() { if (graph.IsValid()) graph.Destroy(); }
+        /// <summary>For the tests: how it looked before.</summary>
+        public static bool NoApron;
+        void OnDestroy() { if (graph.IsValid()) graph.Destroy(); if (Leather != null) Leather.Drop(); }
         void OnEnable() { last = transform.position; now = null; }
 
         Slot Get(string name)
@@ -90,6 +93,7 @@ namespace MonsterSuit
             if (Sit != null) Sit.Hold(); Watch(); if (Arm != null) Arm.Hold(Time.deltaTime);
             if (stare.HasValue && head != null) head.rotation = Quaternion.LookRotation(stare.Value - head.position - Vector3.up * 0.11f) * Quaternion.Euler(0, 0, roll) * faceRest;
             if (jaw != null && !Mathf.Approximately(mouthNow, mouth)) { mouthNow = mouth; jaw.SetBlendShapeWeight(jawShape, mouth * 100f); }
+            if (Leather != null) Leather.Follow(dt);
         }
         /// <summary>The middle of the face, between eyes and mouth.</summary>
         public Vector3 Face => head == null ? transform.position + Vector3.up * 1.6f : head.position + head.rotation * Quaternion.Inverse(faceRest) * new Vector3(0, 0.1f, 0.12f);

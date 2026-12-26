@@ -28,10 +28,13 @@ namespace MonsterSuit
 
         void Update()
         {
-            if (!IsSpawned) return; float want = Seen * 96f; if (Mathf.Approximately(angle, want)) { panel.enabled = Closed; return; }
+            if (!IsSpawned) return; float want = Seen * 96f; if (Mathf.Approximately(angle, want)) { panel.enabled = Closed; if (shiver > 0) { shiver = Closed ? Mathf.MoveTowards(shiver, 0, Time.deltaTime * 1.4f) : 0; hinge.localRotation = Quaternion.Euler(0, angle + Mathf.Sin(Time.time * 41f) * shiver * 0.8f, 0); } return; }
             angle = Mathf.MoveTowards(angle, want, pace * Time.deltaTime); hinge.localRotation = Quaternion.Euler(0, angle, 0); panel.enabled = false;
             if (Mathf.Approximately(angle, 0) && want == 0) Sfx.At("door_shut", Point);
         }
+
+        /// <summary>Something leans against the other side. The door trembles in its frame.</summary>
+        public void Listen() => shiver = 1f; float shiver; public bool Trembles => shiver > 0;
 
         sbyte Away(Vector3 from) => (sbyte)(Vector3.Dot(transform.forward, transform.position - from) > 0 ? -1 : 1);
         public override Vector3 Point => transform.position + Vector3.up * 1.15f;
@@ -44,7 +47,7 @@ namespace MonsterSuit
         /// <summary>How: 0 by hand, 1 running into it, 2 broken open by him.</summary>
         public void ServerOpen(Vector3 from, byte how)
         {
-            if (!Shut || Locked.Value) return; Side.Value = Away(from); MoveRpc(how); if (how == 1) GameDirector.Instance.ServerNoise(Point, 15f); else if (how == 0) GameDirector.Instance.ServerNoise(Point, 3f);
+            if (!Shut || Locked.Value) return; Side.Value = Away(from); MoveRpc(how); if (how < 2) foreach (var m in Monster.All) m.ServerDoor(Point); if (how == 1) GameDirector.Instance.ServerNoise(Point, 15f); else if (how == 0) GameDirector.Instance.ServerNoise(Point, 3f);
         }
         [Rpc(SendTo.Everyone)] void MoveRpc(byte how) { pace = how == 0 ? 170f : how == 1 ? 520f : 760f; Sfx.At(how == 0 ? "door_open" : "door_bang", Point, how == 2 ? 1f : 0.85f); }
         [Rpc(SendTo.Everyone)] public void PoundRpc() => Sfx.At("door_pound", Point);
