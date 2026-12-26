@@ -15,11 +15,11 @@ namespace MonsterSuit.EditorTools
         /// <summary>Where nothing may grow: from, to, side from, side to, and if the grass stays away as well.</summary>
         static readonly (float s0, float s1, float a, float b, bool all)[] clear =
         {
-            (96, 125, 5, 13, false), (229, 264, 3.5f, 24, true), (206, 231, 5, 14, false), (292, 321, -13, -5, false), (352, 380, -12.4f, -5, false), (450, 479, 5, 13, false), (565, 594, 5, 13, false), (650, 689, -60, 60, true)
+            (96, 125, 5, 13, false), (229, 264, 3.5f, 24, true), (206, 231, 5, 14, false), (292, 321, -13, -5, false), (352, 380, -14.2f, -5, false), (450, 479, 5, 13, false), (565, 594, 5, 13, false), (650, 689, -60, 60, true)
         };
         static bool Clear(float s, float side, bool plant) { foreach (var c in clear) if (s > c.s0 && s < c.s1 && side > c.a && side < c.b && (c.all || !plant)) return true; return false; }
 
-        const float gas = 246f, tunnel = 674f, treeFloat = 374f; static readonly Vector3 big = new Vector3(-8f, 19.1f, -16.4f), stop = new Vector3(-16.7f, 0, -46.2f);
+        const float gas = 246f, tunnel = Road.Tunnel, treeFloat = 374f; static readonly Vector3 big = new Vector3(-8f, 19.1f, -16.4f), stop = new Vector3(-16.7f, 0, -46.2f);
 
         /// <summary>A drawing that moves by itself, so it is its own object.</summary>
         static int loose;
@@ -119,13 +119,18 @@ namespace MonsterSuit.EditorTools
 
         // ---------- the float in the tree ----------
 
-        static Vector3 StuckAt(out Quaternion q) { var p = Road.At(treeFloat, -9.9f, out var t); q = t * Quaternion.Euler(14, 28, 21); return p + Vector3.up * 4.9f; }
+        static Vector3 StuckAt(out Quaternion q) { var p = Road.At(treeFloat, -10.5f, out var t); q = t * Quaternion.Euler(14, 28, 21); return p + Vector3.up * 4.7f; }
+        /// <summary>The two trees that hold it: one bit into its low edge, the other one caught its low end.</summary>
+        static Vector3 StuckTrunk(int n) { var c = StuckAt(out var q); var p = c + q * (n == 0 ? V(-1.04f, 0, 0.15f) : V(-0.25f, 0, 2.18f)); float s = Road.Near(p); return Road.At(s, Road.Side(p, s), out _); }
         static void Stuck()
         {
             var c = StuckAt(out var q); Vector3 P(float x, float y, float z) => c + q * V(x, y, z);
             Beam("board", c, V(1.9f, 0.16f, 3.8f), q); foreach (var s in new[] { -1, 1 }) { Beam("cloth red", P(s * 0.96f, -0.24f, 0), V(0.04f, 0.5f, 3.84f), q); Beam("cloth red", P(0, -0.24f, s * 1.92f), V(1.96f, 0.5f, 0.04f), q); } for (int i = 0; i < 8; i++) foreach (var s in new[] { -1, 1 }) Ball("sign gold", P(s * 0.98f, -0.06f, -1.68f + i * 0.48f), V(0.1f, 0.34f, 0.4f), 10, 7, null, q, false, 0);
             foreach (var (x, z) in new[] { (-0.8f, -1.2f), (0.8f, -1.2f), (-0.8f, 1.2f) }) Lathe("iron", P(x, -0.55f, z), q * Vector3.right, Line(-0.05f, 0, -0.05f, 0.3f, 0.05f, 0.3f, 0.05f, 0), 16); Beam("iron", P(0, -0.55f, 1.2f), V(1.7f, 0.06f, 0.06f), q, 0); Beam("iron", P(0, -0.55f, -1.2f), V(1.7f, 0.06f, 0.06f), q, 0);
             Rest(4, P(0, 0.08f, -0.9f), q * Quaternion.Euler(8, 200, 0), 1.7f, 20, q * Vector3.up); Lathe("sign gold", P(0, 0.08f, 0.9f), q * Vector3.up, Line(0, 0.72f, 0.24f, 0.72f, 0.26f, 0.55f, 0.52f, 0.55f, 0.54f, 0.36f, 0.8f, 0.36f, 0.82f, 0), 22); foreach (var x in new[] { -0.85f, 0.85f }) Tube("iron", new[] { P(x, 0.08f, 1.7f), P(x, 1.9f, 1.75f) }, 0.03f, 6, 0); for (int i = 0; i < StuckLamps; i++) Ball("bone", StuckLamp(i), V(0.09f, 0.09f, 0.09f), 8, 6, null, null, false, 0);
+            // It hangs on thick limbs, and where it hit the trunk the boards are broken.
+            foreach (var (n, x, y, z, up) in new[] { (0, 0.86f, -0.66f, -0.35f, -0.25f), (0, 0.62f, -0.64f, 0.62f, -0.4f), (1, 0.7f, -0.7f, 1.55f, -0.1f), (1, -1.25f, -0.55f, 1.3f, -0.2f) }) { var t = StuckTrunk(n); var end = P(x, y, z); var at = V(t.x, end.y + up, t.z); var way = end - at; Tube("FirBark", new[] { at, at + way * 0.5f + Vector3.down * 0.05f, end, end + way * 0.12f }, 0.085f, 8, 0.2f); Tube("FirBark", new[] { end + way * 0.1f, end + way * 0.24f + Vector3.up * 0.06f }, 0.045f, 6, 0); Tube("FirBark", new[] { at + way * 0.6f, at + way * 0.75f + Vector3.up * 0.3f }, 0.035f, 6, 0); }
+            foreach (var (z, yaw, tilt) in new[] { (-0.34f, 24f, 16f), (-0.16f, -8f, 28f), (0.5f, 12f, 22f), (0.68f, -22f, 12f) }) Beam("wood", P(-0.8f, 0.1f, z), V(0.42f, 0.035f, 0.13f), q * Quaternion.Euler(0, yaw, tilt)); foreach (var (x, len) in new[] { (0.85f, 2.6f), (-0.85f, 1.2f) }) Tube("rope", new[] { P(x, 1.88f, 1.75f), P(x, 1.0f, 1.95f) + V(0.1f, 0, 0), P(x, 1.0f, 1.95f) + V(0.16f, -len, 0.05f) }, 0.016f, 5, 0.3f, 0);
             // What is left of the branches it fell through.
             var r = new System.Random(5); for (int i = 0; i < 7; i++) { var from = P(-0.7f + (float)r.NextDouble() * 0.4f, -0.2f, -1.6f + i * 0.5f); Tube("wood", new[] { from, from + V(-0.9f + (float)r.NextDouble() * 0.6f, -0.5f - (float)r.NextDouble() * 0.5f, (float)r.NextDouble() - 0.5f) }, 0.035f, 5, 0); }
         }
@@ -133,7 +138,7 @@ namespace MonsterSuit.EditorTools
 
         // ---------- the tunnel ----------
 
-        const float inner = 4.9f, straight = 2.1f, round = 3.0f, wallHalf = 7.6f, wallTop = 8.9f, deep = 6f;
+        const float inner = 4.9f, straight = 2.1f, round = 3.0f, wallHalf = Road.TunnelWall, wallTop = 8.9f, deep = Road.TunnelDeep;
         static Vector3 T(float ds, float side, float y) { var p = Road.At(tunnel + ds, out var t) + t * Vector3.right * side; p.y += y; return p; }
         static List<Vector2> Arch(float grow) { var l = new List<Vector2> { new Vector2(-inner - grow, -0.8f), new Vector2(-inner - grow, 0.9f) }; for (int i = 0; i <= 14; i++) { float a = Mathf.PI - i * Mathf.PI / 14; l.Add(new Vector2(Mathf.Cos(a) * (inner + grow), straight + Mathf.Sin(a) * (round + grow))); } l.Add(new Vector2(inner + grow, 0.9f)); l.Add(new Vector2(inner + grow, -0.8f)); return l; }
         /// <summary>How high the old railway bank is. The rails run over the road and into the forest on both sides.</summary>

@@ -32,14 +32,14 @@ namespace MonsterSuit
         public float Along { get; private set; }
         /// <summary>How hard you are pressed forward and to the side right now.</summary>
         public Vector2 Pull { get; private set; }
-        public float SteerAngle => turnNow; public bool Lights => (Look.Value & 1) != 0; public bool Running => (Look.Value & 2) != 0; public bool Braking => brake.Value;
+        public float SteerAngle => turnNow; /* only for the tests: how far the front wheels stand to the side */ public static float? TestTurn; public void TestPlace(Vector3 at, float facing) { PlaceRpc(at, facing, 0); transform.SetPositionAndRotation(at, Quaternion.Euler(0, facing, 0)); } public bool Lights => (Look.Value & 1) != 0; public bool Running => (Look.Value & 2) != 0; public bool Braking => brake.Value;
         /// <summary>The headlights go out for a moment.</summary>
         public float DarkUntil { get; set; }
 
         // owner
         Vector3 pos; float yaw, v, angle, tiltX, tiltZ, high, stuck, hitAt; bool mine; int path; Vector2 pedals;
         // everyone
-        Vector3 last; float lastSpeed, lastYaw, turnNow, roll, sway, swayV, lean, leanV, bump, yardly = 1f, headPower, cabinPower, swing; readonly float[] open = new float[4]; AudioSource engine, tires, idle; Material headMat, tailMat; Color headGlow, tailGlow; Quaternion wheelRest;
+        Vector3 last; float lastSpeed, lastYaw, turnNow, roll, sway, swayV, lean, leanV, bump, yardly = 1f, headReach = 1f, headPower, cabinPower, swing; readonly float[] open = new float[4]; AudioSource engine, tires, idle; Material headMat, tailMat; Color headGlow, tailGlow; Quaternion wheelRest;
 
         void Awake()
         {
@@ -85,12 +85,12 @@ namespace MonsterSuit
         {
             if (!mine) { mine = true; pos = transform.position; yaw = transform.eulerAngles.y; v = Speed; Along = Road.Near(pos); Sit(1f); }
             var mode = Mode.Value; var me = PlayerAvatar.Local; bool wheelMan = me != null && me.Seat == Driver; float want = 0, gas = 0; bool stop = false;
-            if (mode == Gear.Drive && wheelMan) { pedals = Running ? me.Pedals : new Vector2(me.Pedals.x, 0); want = pedals.x * Mathf.Lerp(33f, 6.5f, Mathf.Pow(Mathf.Clamp01(Mathf.Abs(v) / Top), 0.7f)); gas = pedals.y; }
+            if (mode == Gear.Drive && wheelMan) { pedals = Running ? me.Pedals : new Vector2(me.Pedals.x, 0); want = Mathf.Sign(pedals.x) * Mathf.Pow(Mathf.Abs(pedals.x), 1.4f) * Mathf.Lerp(31f, 4.6f, Mathf.Pow(Mathf.Clamp01(Mathf.Abs(v) / Top), 0.6f)); gas = pedals.y; }
             else if (mode == Gear.Glide || mode == Gear.Drive) { want = Aim(Road.At(Along + 7f + v * 0.7f, Road.Lane, out _)); gas = v < 11f ? 1f : -0.1f; }
             else if (mode == Gear.Park) (want, gas) = Parking();
             else if (mode == Gear.Leave) { if (pos.z > Road.Gate.z - 6f) want = Aim(new Vector3(Road.Gate.x, 0, Road.Gate.z - 12f)); else want = Aim(Road.At(Along - 9f - v * 0.7f, -Road.Lane, out _)); gas = v < 12f ? 1f : 0f; }
             else { v = Mathf.MoveTowards(v, 0, dt * 9f); stop = Mathf.Abs(v) > 0.2f; }
-            if (mode == Gear.Park && v < 0) v = 0; angle = Mathf.MoveTowards(angle, want, dt * Mathf.Lerp(85f, 40f, Mathf.Abs(v) / Top)); float side = pos.z > Road.Gate.z ? 0 : Road.Side(pos, Along); bool rough = Mathf.Abs(side) > Road.Half + 0.45f && Along < Road.District;
+            if (mode == Gear.Park && v < 0) v = 0; { float gap = Mathf.Abs(want - angle), quick = Mathf.Lerp(62f, 20f, Mathf.Clamp01(Mathf.Abs(v) / Top)); angle = Mathf.MoveTowards(angle, want, dt * (mode == Gear.Drive && wheelMan ? quick * Mathf.Clamp(gap / 6f, 0.25f, 1f) : Mathf.Lerp(85f, 40f, Mathf.Abs(v) / Top))); } float side = pos.z > Road.Gate.z ? 0 : Road.Side(pos, Along); bool rough = Mathf.Abs(side) > Road.Half + 0.45f && Along < Road.District;
             if (gas > 0) v += (v < -0.3f ? 9f : 4.7f * Mathf.Clamp01(1.08f - v / (rough ? 8.5f : Top))) * gas * dt; else if (gas < 0) { if (v > 0.4f) { v = Mathf.Max(0, v + 10.5f * gas * dt); stop = true; } else if (mode == Gear.Park) { v = Mathf.MoveTowards(v, 0, 2f * dt); stop = true; } else v = Mathf.Max(-4.2f, v + 3.4f * gas * dt); }
             v -= v * (0.045f + (rough ? 0.2f : 0)) * dt + Mathf.Sign(v) * Mathf.Min(Mathf.Abs(v), (gas == 0 ? 0.75f : 0.1f) * dt);
             // The tires only hold so much. Turn too sharply and it slides wide.
@@ -114,18 +114,41 @@ namespace MonsterSuit
             high = Mathf.Lerp(high, (a + b + c + d) / 4, k); tiltX = Mathf.Lerp(tiltX, -Mathf.Atan2((a + b - c - d) / 2, Base) * Mathf.Rad2Deg, k); tiltZ = Mathf.Lerp(tiltZ, -Mathf.Atan2((a + c - b - d) / 2, 1.5f) * Mathf.Rad2Deg, k);
         }
 
+        /// <summary>
+        /// How strong the headlights may be, from 0 to 1. Light gets four times as strong at half the way, so a post right in front of the car was
+        /// a white hole in the picture. The eyes get used to it: the closest thing in the beam says how much is left.
+        /// </summary>
+        float HeadReach()
+        {
+            Vector3 at = head.transform.position, f = head.transform.forward; f.y = 0; f.Normalize(); var r = new Vector3(f.z, 0, -f.x); float best = 99f;
+            for (int i = -2; i <= 2; i++) { var way = Quaternion.AngleAxis(i * 15f, Vector3.up) * f; if (Physics.Raycast(at, way, out var hit, 12f, ~(1 << 2), QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(transform)) best = Mathf.Min(best, hit.distance * (1f + 0.22f * i * i)); }
+            if (OpenAir.Instance != null && at.z < Road.Gate.z + 4f) foreach (var t in OpenAir.Instance.woods.trunks) { float x = t.x - at.x, z = t.z - at.z; if (x * x + z * z > 150f) continue; float ahead = x * f.x + z * f.z, aside = Mathf.Abs(x * r.x + z * r.z) - t.y; if (ahead < 0.05f) continue; aside = Mathf.Max(0, aside) / ahead; if (aside < 1.1f) best = Mathf.Min(best, ahead * (1f + aside * aside * 2.2f)); }
+            float s = Along + 2.5f, d = Road.Tunnel - s; if (d > 0 && d < 24f && Mathf.Abs(Road.Side(transform.position, Along)) > Road.TunnelWall - 1f) best = Mathf.Min(best, Mathf.Max(0.3f, d - Road.BankFoot + 2f));
+            best = Mathf.Max(0.35f, best); return Mathf.Clamp(best * best / 120f, 0.008f, 1f);
+        }
+
+        /// <summary>For the test: lets the car roll on without a driver and says how deep it got into the railway bank and how far it came.</summary>
+        public float TryDrive(float from, float side, int way, float aim, out float far)
+        {
+            var (p0, yaw0, v0, a0, m0) = (pos, yaw, v, Along, transform.position); float deep = 0; var start = Road.At(from, side, out var t); pos = start; yaw = t.eulerAngles.y + (way > 0 ? 0 : 180) + aim; v = 9f;
+            for (int i = 0; i < 260; i++) { pos += Quaternion.Euler(0, yaw, 0) * Vector3.forward * 0.2f; v = 9f; Along = Road.Near(pos); Hit(1f); foreach (float k in new[] { -2.2f, 0f, 2.2f }) { var c = pos + Quaternion.Euler(0, yaw, 0) * Vector3.forward * k; float s = Road.Near(c), d = Mathf.Abs(s - Road.Tunnel), a = Mathf.Abs(Road.Side(c, s)); if (d < Road.BankFoot && a > Road.TunnelWall) deep = Mathf.Max(deep, Mathf.Min(Road.BankFoot - d, a - Road.TunnelWall)); } }
+            far = Mathf.Abs(Road.Near(pos) - from); (pos, yaw, v, Along) = (p0, yaw0, v0, a0); return deep;
+        }
+
         /// <summary>Trees, posts and walls. The car is three circles in a row.</summary>
         void Hit(float gas)
         {
             var f = Quaternion.Euler(0, yaw, 0) * Vector3.forward; float hard = 0; Vector3 push = default;
             void Out(Vector3 n, float deep) { float into = -Vector3.Dot(f * v, n); push += n * deep; if (into > 0.5f) { hard = Mathf.Max(hard, into); v *= Mathf.Lerp(1f, -0.22f, into / Mathf.Max(0.1f, Mathf.Abs(v))); } }
             if (OpenAir.Instance != null && pos.z < Road.Gate.z + 4f) foreach (var t in OpenAir.Instance.woods.trunks) { float dx = t.x - pos.x, dz = t.z - pos.z; if (dx * dx + dz * dz > 14f) continue; for (int i = -1; i <= 1; i++) { var c = pos + f * i * 1.32f; var n = new Vector3(c.x - t.x, 0, c.z - t.z); float gap = n.magnitude - 0.97f - t.y; if (gap < 0) Out(n.normalized, -gap); } }
+            // The railway bank: one way leads through it, and that is the tunnel. Beside it the car stops at the foot of the hill.
+            if (Mathf.Abs(Along - Road.Tunnel) < 22f) { Road.At(Along, out var way); Vector3 on = way * Vector3.forward, right = way * Vector3.right; float here = Road.Side(pos, Along); for (int i = -1; i <= 1; i++) { float ds = Along - Road.Tunnel + Vector3.Dot(f, on) * i * 1.32f, side = here + Vector3.Dot(f, right) * i * 1.32f, along = Road.BankFoot + 1f - Mathf.Abs(ds), across = Mathf.Abs(side) - (Road.TunnelWall - 1.1f); if (along <= 0 || across <= 0) continue; if (along < across + 1.5f) Out(on * Mathf.Sign(ds), along); else Out(-right * Mathf.Sign(side), across); } }
             if (pos.z < Road.Gate.z - 3f) { var c = Road.At(Along, out var turn); var r = turn * Vector3.right; float side = Vector3.Dot(pos - c, r), lim = Mathf.Lerp(15f, 9f, Mathf.InverseLerp(Road.District - 20, Road.District + 20, Along)); if (Mathf.Abs(side) > lim) Out(-r * Mathf.Sign(side), Mathf.Abs(side) - lim); if (Along < Back) Out(turn * Vector3.forward, Back - Along); }
             else if (pos.z < Road.Gate.z + 3f) { float off = pos.x - Road.Gate.x; if (Mathf.Abs(off) > 1.4f) Out(Vector3.left * Mathf.Sign(off), Mathf.Abs(off) - 1.4f); }
             else foreach (float z in new[] { 2.2f, -2.2f }) { var c = pos + f * z; if (c.x < -22.6f) Out(Vector3.right, -22.6f - c.x); if (c.x > 4.6f) Out(Vector3.left, c.x - 4.6f); if (c.z > -22.6f) Out(Vector3.back, c.z + 22.6f); }
             pos += Vector3.ClampMagnitude(push, 0.6f); if (hard > 1.2f && Time.time > hitAt) { hitAt = Time.time + 0.5f; CrashRpc(Mathf.Clamp01(hard / 9f)); }
         }
-        [Rpc(SendTo.Everyone)] void CrashRpc(float hard) { Sfx.At("crash", transform.position + transform.forward * 1.8f + Vector3.up, 0.35f + hard * 0.65f); swayV += hard * 26f; leanV += (Random.value - 0.5f) * hard * 40f; bump = Mathf.Max(bump, hard); if (PlayerAvatar.Local != null && PlayerAvatar.Local.Riding) PlayerAvatar.Local.Jolt(hard * 1.6f); }
+        [Rpc(SendTo.Everyone)] void CrashRpc(float hard) { Sfx.At("crash", transform.position + transform.forward * 1.8f + Vector3.up, 0.35f + hard * 0.65f); swayV += hard * 20f; leanV += (Random.value - 0.5f) * hard * 28f; bump = Mathf.Max(bump, hard); if (PlayerAvatar.Local != null && PlayerAvatar.Local.Riding) PlayerAvatar.Local.Jolt(hard * 1.6f); }
 
         /// <summary>He is outside and wants in.</summary>
         [Rpc(SendTo.Everyone)] public void BangRpc(Vector3 from) { Sfx.At("van_bang", from + Vector3.up * 1.2f); leanV += (transform.InverseTransformPoint(from).x > 0 ? 1 : -1) * 34f; if (PlayerAvatar.Local != null && PlayerAvatar.Local.Riding) PlayerAvatar.Local.Jolt(1.4f); }
@@ -151,11 +174,11 @@ namespace MonsterSuit
             float push = Mathf.Clamp((Speed - lastSpeed) / dt, -12, 12); lastSpeed = Speed; Pull = Vector2.Lerp(Pull, new Vector2(-spin * Mathf.Deg2Rad * Speed, -push), 1f - Mathf.Exp(-6f * dt));
             float side = transform.position.z > Road.Gate.z ? 0 : Road.Side(transform.position, Along); bool rough = Mathf.Abs(side) > Road.Half + 0.45f; float shakeBy = Mathf.Clamp01(Mathf.Abs(Speed) / 11f) * (rough ? 1f : 0.24f); bump = Mathf.MoveTowards(bump, 0, dt * 1.6f);
             // The body hangs on soft springs above the wheels.
-            swayV += ((-Pull.y * -0.55f - sway) * 46f - swayV * 6.5f) * dt; sway += swayV * dt; leanV += ((Pull.x * -0.62f - lean) * 42f - leanV * 5.5f) * dt; lean += leanV * dt; float t = Time.time; float n1 = Mathf.PerlinNoise(t * 7.3f, 3) - 0.5f, n2 = Mathf.PerlinNoise(t * 5.9f, 31) - 0.5f, n3 = Mathf.PerlinNoise(t * 9.1f, 77) - 0.5f; float hum = Running ? Mathf.Sin(t * 88f) * 0.0009f : 0;
-            shell.localRotation = Quaternion.Euler(Mathf.Clamp(sway, -7, 7) + n1 * shakeBy * 3.4f, 0, Mathf.Clamp(lean, -9, 9) + n2 * shakeBy * 4f); shell.localPosition = new Vector3(0, n3 * shakeBy * 0.075f + hum, 0);
-            turnNow = Mathf.Lerp(turnNow, steer.Value / 3f, 1f - Mathf.Exp(-14f * dt)); roll += Speed / wheelRadius * Mathf.Rad2Deg * dt; for (int i = 0; i < 4; i++) wheels[i].localRotation = Quaternion.Euler(0, i < 2 ? turnNow : 0, 0) * Quaternion.Euler(roll, 0, 0); wheel.localRotation = wheelRest * Quaternion.Euler(0, turnNow * 6.2f, 0);
+            swayV += ((-Pull.y * -0.36f - sway) * 46f - swayV * 8f) * dt; sway += swayV * dt; leanV += ((Pull.x * -0.38f - lean) * 42f - leanV * 7.5f) * dt; lean += leanV * dt; float t = Time.time; float n1 = Mathf.PerlinNoise(t * 7.3f, 3) - 0.5f, n2 = Mathf.PerlinNoise(t * 5.9f, 31) - 0.5f, n3 = Mathf.PerlinNoise(t * 9.1f, 77) - 0.5f; float hum = Running ? Mathf.Sin(t * 88f) * 0.0009f : 0;
+            shell.localRotation = Quaternion.Euler(Mathf.Clamp(sway, -4.5f, 4.5f) + n1 * shakeBy * 2f, 0, Mathf.Clamp(lean, -5.5f, 5.5f) + n2 * shakeBy * 2.3f); shell.localPosition = new Vector3(0, n3 * shakeBy * 0.05f + hum, 0);
+            turnNow = TestTurn ?? Mathf.Lerp(turnNow, steer.Value / 3f, 1f - Mathf.Exp(-14f * dt)); roll += Speed / wheelRadius * Mathf.Rad2Deg * dt; for (int i = 0; i < 4; i++) wheels[i].localRotation = Quaternion.Euler(0, i < 2 ? turnNow : 0, 0) * Quaternion.Euler(roll, 0, 0); wheel.localRotation = wheelRest * Quaternion.Euler(0, turnNow * SeatPose.Wheel, 0);
             for (int i = 0; i < 4; i++) { float want = (Look.Value >> (4 + i) & 1) != 0 ? 1f : 0f; float before = open[i]; open[i] = Mathf.MoveTowards(open[i], want, dt * (want > 0 ? 1.9f : 2.8f)); if (before == 0 && open[i] > 0) Sfx.At("van_open", doors[i].position); if (before > 0 && open[i] == 0) Sfx.At("van_shut", doors[i].position); float e = open[i] * open[i] * (3 - 2 * open[i]); doors[i].localRotation = Quaternion.Euler(0, e * (i == 0 ? 66f : i == 1 ? -66f : i == 2 ? 104f : -104f), 0); }
-            bool lit = Lights && t > DarkUntil; float power = t < DarkUntil + 0.5f && Lights ? (Mathf.PerlinNoise(t * 26f, 9) > 0.45f ? 0.7f : 0.05f) : 1f; head.enabled = lit; yardly = Mathf.MoveTowards(yardly, transform.position.z > Road.Gate.z - 4f ? 0.11f : 1f, dt * 0.5f); head.intensity = headPower * power * yardly * (Running ? 1f : 0.72f); headMat.SetColor("_EmissionColor", lit ? headGlow * power : Color.black); tailMat.SetColor("_EmissionColor", brake.Value ? tailGlow * 7f : Lights ? tailGlow : Color.black); bool lamp = (Look.Value & 4) != 0; cabin.enabled = lamp || Running; cabin.intensity = cabinPower * (lamp ? Running ? 1f + n1 * 0.12f : 0.8f : 0.3f) * power;
+            bool lit = Lights && t > DarkUntil; float power = t < DarkUntil + 0.5f && Lights ? (Mathf.PerlinNoise(t * 26f, 9) > 0.45f ? 0.7f : 0.05f) : 1f; head.enabled = lit; yardly = Mathf.MoveTowards(yardly, transform.position.z > Road.Gate.z - 4f ? 0.11f : 1f, dt * 0.5f); if (lit) { float see = HeadReach(); headReach = Mathf.Lerp(headReach, see, 1f - Mathf.Exp(-(see < headReach ? 16f : 4f) * dt)); } head.intensity = headPower * power * yardly * headReach * (Running ? 1f : 0.72f); headMat.SetColor("_EmissionColor", lit ? headGlow * power : Color.black); tailMat.SetColor("_EmissionColor", brake.Value ? tailGlow * 7f : Lights ? tailGlow : Color.black); bool lamp = (Look.Value & 4) != 0; cabin.enabled = lamp || Running; cabin.intensity = cabinPower * (lamp ? Running ? 1f + n1 * 0.12f : 0.8f : 0.3f) * power;
             float load = Mathf.Clamp01(Mathf.Abs(Speed) / Top), gear = Mathf.Repeat(load * 2.6f, 1f) * 0.35f + load * 0.5f; Sfx.Fade(engine, Running ? 0.15f + 0.85f * Mathf.Clamp01(load * 2.2f) : 0f, 0.72f + gear); Sfx.Fade(idle, Running ? 1f - Mathf.Clamp01(load * 3f) * 0.8f : 0f, 1f + load * 0.4f); Sfx.Fade(tires, Mathf.Clamp01(Mathf.Abs(Speed) / 9f) * (rough ? 1f : 0.6f), 0.8f + load * 0.4f);
         }
     }

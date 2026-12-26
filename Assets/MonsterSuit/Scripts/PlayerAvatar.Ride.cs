@@ -10,6 +10,8 @@ namespace MonsterSuit
         readonly NetworkVariable<sbyte> rideYaw = new NetworkVariable<sbyte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner), leanX = new NetworkVariable<sbyte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner), leanY = new NetworkVariable<sbyte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         /// <summary>The seat you are in, or -1.</summary>
         public int Seat => Van.Instance != null ? Van.Instance.SeatOf(this) : -1;
+        /// <summary>How far the worse hand is from its place on the steering wheel. For the tests.</summary>
+        public float HandGap => pose != null ? pose.Gap : 0;
         public bool Riding => sat >= 0;
         /// <summary>What the driver does with wheel and pedals.</summary>
         public Vector2 Pedals { get; private set; }

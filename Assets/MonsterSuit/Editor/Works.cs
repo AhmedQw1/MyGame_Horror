@@ -174,7 +174,7 @@ namespace MonsterSuit.EditorTools
             var wheel = Part("Valve wheel", t, () => { Ring("hazard red", Vector3.zero, 0.15f, 0.016f, Quaternion.identity); for (int i = 0; i < 3; i++) Beam("hazard red", Vector3.zero, new Vector3(0.29f, 0.022f, 0.014f), Quaternion.Euler(0, 0, i * 60), 0); Tube("iron", new[] { Vector3.zero, Vector3.back * 0.14f }, 0.02f, 8, 0); });
             Part("Dye pipes", t, () =>
             {
-                Tube("vat", new[] { c, c + Vector3.up * 0.82f }, 0.78f, 26, 0); Lathe("rust", c, Vector3.up, Furnish.Ring2(0.8f, 0.86f, 0.77f, 0.82f), 26, 0); Beam("iron", c + new Vector3(0, 0.45f, 0.82f), new Vector3(0.12f, 0.5f, 0.1f));
+                Tube("vat", new[] { c, c + Vector3.up * 0.82f }, 0.78f, 26, 0); Lathe("rust", c, Vector3.up, Furnish.Ring2(0.8f, 0.86f, 0.77f, 0.82f), 26, 0); /* its inside: a wall, and old dark water on the bottom */ Lathe("vat", c, Vector3.up, Line2(0.835f, 0.774f, 0.2f, 0.752f), 26, 0); Disc("vat", c + Vector3.up * 0.2f, 0.754f, 26, 0); Disc("water", c + Vector3.up * 0.34f, 0.758f, 26, 0); Beam("iron", c + new Vector3(0, 0.45f, 0.82f), new Vector3(0.12f, 0.5f, 0.1f));
                 for (int i = 0; i < 4; i++)
                 {
                     var v = Furnish.vats[i]; bool west = v.Item1 < 19; float wall = west ? 12.32f : 25.68f, s = west ? 1 : -1, z = v.Item2 + (v.Item2 < 5 ? 1.75f : -1.75f); var a = new Vector3(wall, 1.25f, z); float y = 2.5f + i * 0.13f;

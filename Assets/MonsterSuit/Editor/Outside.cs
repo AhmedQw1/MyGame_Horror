@@ -186,7 +186,7 @@ namespace MonsterSuit.EditorTools
                 }
             }
             float top = h; if (roof == 0) { Face(Mat("roof felt"), V(x - q * deep / 2, h - 0.25f, mid), V(deep, 0, 0), V(0, 0, L), room, 0); return; }
-            if (roof == 1) { foreach (var s in new[] { -1, 1 }) { var a = V(x - q * deep / 2, top + deep * 0.16f, mid); var b = V(x - q * deep / 2 + s * (deep / 2 + 0.5f), top - 0.05f, mid); Face(Mat("wall sheet"), (a + b) / 2, V(0, 0, s * (L + 0.8f)), a - b, room); } foreach (var s in new[] { -1, 1 }) Gable(wall, V(x - q * deep / 2, top, s < 0 ? z0 : z1), deep, deep * 0.16f, s, room); }
+            if (roof == 1) { foreach (var s in new[] { -1, 1 }) { var a = V(x - q * deep / 2, top + deep * 0.16f, mid); var b = V(x - q * deep / 2 + s * (deep / 2 + 0.5f), top - 0.05f, mid); Face(Mat("wall sheet"), (a + b) / 2, V(0, 0, s * (L + 0.8f)), a - b, room); /* its underside, and boards along the edges: from the street you look up under the eaves, and there was nothing */ Face(Mat("wall sheet"), (a + b) / 2 + Vector3.down * 0.1f, V(0, 0, -s * (L + 0.8f)), a - b, room, 0); Beam("iron", b + V(0, -0.05f, 0), new Vector3(0.05f, 0.18f, L + 0.84f), null, 0, room); foreach (var e in new[] { -1, 1 }) Girder("iron", a + V(0, -0.05f, e * (L / 2 + 0.4f)), b + V(0, -0.05f, e * (L / 2 + 0.4f)), 0.18f, 0.05f); } foreach (var s in new[] { -1, 1 }) Gable(wall, V(x - q * deep / 2, top, s < 0 ? z0 : z1), deep, deep * 0.16f, s, room); }
             else { int teeth = Mathf.Max(2, Mathf.RoundToInt(L / 6f)); float t = L / teeth; for (int i = 0; i < teeth; i++) Tooth(x, q, z0 + i * t, t, deep, top - 0.1f, 2.1f, wall, room); }
         }
         static void Gable(string wall, Vector3 at, float wide, float high, int s, Vector3 room) => Three(Mat(wall), at + V(-wide / 2, 0, 0), at + V(wide / 2, 0, 0), at + V(0, high, 0), V(0, 0, s), room);
@@ -289,7 +289,7 @@ namespace MonsterSuit.EditorTools
             // The walls beside the yard have a back too, one sees it from the forest and from the meadow.
             void Behind(float x0, float x1, float h) { var at = V((x0 + x1) / 2, 2, -34); const float deep = 0.5f; /* the forest floor is lower than the street, and the sky shone through below the wall */ float mid = (h - deep) / 2; var tall = Vector3.up * (h + deep); Face(Mat("wall old brick"), V((x0 + x1) / 2, mid, -35.85f), V(x0 - x1, 0, 0), tall, at, 1); Face(Mat("wall old brick"), V(x0, mid, -36), V(0, 0, -0.3f), tall, at, 1); Face(Mat("wall old brick"), V(x1, mid, -36), V(0, 0, 0.3f), tall, at, 1); } Behind(6.4f, 68, 3.4f); Behind(-86, -31.2f, 3.4f); Behind(-28.2f, -24.4f, 3.4f);
             Wall(-24.4f, -11.9f, 4.2f, "wall brick"); Wall(-6.1f, 6.4f, 4.2f, "wall brick"); Wall(6.4f, 68, 3.4f, "wall old brick"); Wall(-86, -31.2f, 3.4f, "wall old brick"); Wall(-28.2f, -24.4f, 3.4f, "wall old brick");
-            foreach (var s in new[] { -1, 1 }) { float x = -9 + s * 2.95f; Beam("wall brick", V(x, 2.4f, -36), new Vector3(0.8f, 4.8f, 0.8f), null, 1, room); Beam("wall slab", V(x, 4.88f, -36), new Vector3(1.0f, 0.18f, 1.0f), null, 1, room); Lathe("wall slab", V(x, 4.96f, -36), Vector3.up, Line(0, 0.3f, 0.12f, 0.36f, 0.3f, 0.3f, 0.45f, 0.12f, 0.48f, 0), 14); }
+            foreach (var s in new[] { -1, 1 }) { float x = -9 + s * 2.95f; Beam("wall brick", V(x, 2.4f, -36), new Vector3(0.86f, 4.8f, 0.8f), null, 1, room); Beam("wall slab", V(x, 4.88f, -36), new Vector3(1.0f, 0.18f, 1.0f), null, 1, room); Lathe("wall slab", V(x, 4.96f, -36), Vector3.up, Line(0, 0.3f, 0.12f, 0.36f, 0.3f, 0.3f, 0.45f, 0.12f, 0.48f, 0), 14); }
             // The name of the company in iron over the gate.
             Girder("iron", V(-11.6f, 5.05f, -36), V(-6.4f, 5.05f, -36), 0.16f, 0.12f); Girder("iron", V(-11.6f, 5.85f, -36), V(-6.4f, 5.85f, -36), 0.12f, 0.1f); foreach (var x in new[] { -11.6f, -10.3f, -7.7f, -6.4f }) Beam("iron", V(x, 5.45f, -36), new Vector3(0.07f, 0.8f, 0.07f), null, 1, room); Beam("sign back", V(-9, 5.45f, -36), new Vector3(4.6f, 0.66f, 0.05f), null, 1, room); Face(Mat("Gate_Name"), V(-9, 5.45f, -36.03f), V(4.6f, 0, 0), V(0, 0.66f, 0), room, 0, true);
             Beam("floor plate", V(-9, -0.004f, -36.02f), V(5.1f, 0.03f, 0.46f), null, 0, room);
@@ -346,7 +346,23 @@ namespace MonsterSuit.EditorTools
                 int kind = a < 11 && D(0, 1) < 0.5f || D(0, 1) < 0.16f ? 3 : dice.Next(3); float size = D(0.82f, 1.22f); if (Add(firs[kind], ss, side, size, 0.12f) && Mathf.Abs(side) < 16) trunks.Add(new Vector3(p.x, kind == 3 ? 0.12f : 0.26f * size, p.z));
             }
             // The two that caught the float.
-            foreach (var (ds, a, k, size) in new[] { (-0.6f, -13.1f, 0, 1.15f), (2.6f, -12.7f, 2, 1.05f), (-3.4f, -14.2f, 1, 1.1f) }) { var p = Road.At(treeFloat + ds, a, out _); list.Add((treeFloat + ds, new Vector4(p.x, p.y - 0.12f, p.z, a * 77), size, (byte)firs[k])); trunks.Add(new Vector3(p.x, 0.26f * size, p.z)); }
+            foreach (var (n, k, size) in new[] { (0, 0, 1.15f), (1, 2, 1.1f) }) { var p = StuckTrunk(n); list.Add((Road.Near(p), new Vector4(p.x, p.y - 0.12f, p.z, n * 77 + 20), size, (byte)firs[k])); trunks.Add(new Vector3(p.x, 0.26f * size, p.z)); }
+            // The railway bank cuts through the forest. Its slopes were bare, and beside them you saw past the last trees to the painted ones far behind.
+            {
+                var own = new System.Random(674); float O(float a, float b) => Mathf.Lerp(a, b, (float)own.NextDouble()); int more = list.Count; bool Close(Vector3 p, float d) { foreach (var q in list) if (q.kind < 4) { float x = q.p.x - p.x, z = q.p.z - p.z; if (x * x + z * z < d * d) return true; } return false; }
+                void Plant(int kind, float s, float side, float size, float sink) { var p = Road.At(s, side, out _); float up = Mathf.Abs(s - tunnel) < 13 ? BankHigh(s - tunnel, side) : 0; list.Add((s, new Vector4(p.x, p.y + up - sink, p.z, O(0, 360)), size, (byte)kind)); if (kind < 4 && Mathf.Abs(side) < 16 && up < 0.3f) trunks.Add(new Vector3(p.x, 0.26f * size, p.z)); }
+                foreach (var q in new[] { -1f, 1f })
+                {
+                    // Close rows of trees before and behind the bank.
+                    for (float s = 636; s < 714; s += 3.7f) for (float a = 13.5f; a < 56; a += 4.2f) { float ss = s + O(-1.5f, 1.5f), side = q * (a + O(-1.6f, 1.6f)), ds = ss - tunnel; if (Mathf.Abs(ds) < 13.4f || ds > 0 && Mathf.Abs(side) < 17 || ss > 704 && Mathf.Abs(side) < 30 || O(0, 1) < 0.1f) continue; var p = Road.At(ss, side, out _); if (Close(p, 2.7f)) continue; Plant(firs[own.Next(3)], ss, side, O(0.9f, 1.28f), 0.12f); }
+                    // On the slopes: young firs, shrubs and ferns. Nothing between the rails.
+                    for (float ds = -12.4f; ds <= 12.4f; ds += 1.3f) for (float a = 10.4f; a < 56; a += 1.5f)
+                    {
+                        float d = ds + O(-0.6f, 0.6f), side = q * (a + O(-0.7f, 0.7f)), s = tunnel + d; if (Mathf.Abs(d) < 2.2f) continue; float roll = O(0, 1); bool front = d < 0 && a < 14f; if (roll < 0.07f && !front && Mathf.Abs(d) > 4) { var p = Road.At(s, side, out _); if (!Close(p, 2.6f)) Plant(firs[own.Next(4)], s, side, O(0.5f, 0.95f), 0.25f); } else if (roll < 0.17f) Plant(bush[own.Next(3)], s, side, O(0.6f, 1.15f), 0.12f); else if (roll < 0.33f) Plant(ferns[own.Next(2)], s, side, O(0.9f, 1.6f), 0.08f); else if (roll < 0.62f) Plant(grass[own.Next(3)], s, side, O(1f, 1.9f), 0.05f);
+                    }
+                }
+                Debug.Log("[MonsterSuit] at the tunnel: " + (list.Count - more) + " more plants, " + list.Skip(more).Count(q => q.kind < 4) + " of them trees");
+            }
             // What grows between them, thick beside the road where there is light.
             for (float s = Road.Before + 1; s < 720; s += 1.25f) foreach (var q in new[] { -1f, 1f })
             {

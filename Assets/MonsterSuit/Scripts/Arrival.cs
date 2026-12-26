@@ -32,6 +32,10 @@ namespace MonsterSuit
         /// <summary>How black the screen has to be.</summary>
         public float Dark { get; private set; } = 1f;
         public float PaperUntil { get; set; }
+        /// <summary>True while you hold the job in your hands, and for a moment after you put it back. Otherwise the same press of the key would take it down again.</summary>
+        public bool Reading => PaperUntil > Time.time || Time.time < PaperShut + 0.25f; public float PaperShut { get; set; } = -9f;
+        /// <summary>What the paper says, in plain words.</summary>
+        [TextArea] public string words;
         /// <summary>How long the host has held the key to skip the drive, from 0 to 1.</summary>
         public float SkipPart { get; private set; }
         public bool Riding => Stage.Value < Trip.Out;
@@ -155,6 +159,6 @@ namespace MonsterSuit
         public override string JobPrompt(int id, PlayerAvatar who) => Stage.Value != Trip.Out ? null : id == 0 ? Has(who) ? null : "Take your suit and tools" : Read.Value ? "Read the job again" : "Read the job";
         public override float JobTime(int id) => id == 0 ? 0.7f : 0f;
         public override void JobUse(int id, PlayerAvatar who) { if (id == 0) { Geared.Value |= (byte)(1 << who.Number.Value); SoundRpc("pick_big", who.Chest, 1f); } else { Read.Value = true; PaperRpc(who.NetworkObjectId); } }
-        [Rpc(SendTo.Everyone)] void PaperRpc(ulong who) { var me = PlayerAvatar.Local; if (me != null && me.NetworkObjectId == who) { PaperUntil = Time.time + 25f; Sfx.Here("paper"); return; } foreach (var p in PlayerAvatar.Players) if (p.NetworkObjectId == who) { Sfx.At("paper", p.Chest); Talk?.Invoke(p.Called, "Finish the orders, be out before six. Signed by... there is no name.", 6f); } }
+        [Rpc(SendTo.Everyone)] void PaperRpc(ulong who) { var me = PlayerAvatar.Local; if (me != null && me.NetworkObjectId == who) { if (!Reading) { PaperUntil = Time.time + 90f; Sfx.Here("paper"); } return; } foreach (var p in PlayerAvatar.Players) if (p.NetworkObjectId == who) { Sfx.At("paper", p.Chest); Talk?.Invoke(p.Called, "Finish the orders, be out before six. Signed by... there is no name.", 6f); } }
     }
 }

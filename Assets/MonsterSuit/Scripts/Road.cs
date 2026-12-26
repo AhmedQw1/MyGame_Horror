@@ -10,6 +10,8 @@ namespace MonsterSuit
     [NoAutoStaticsCleanup]
     public static class Road
     {
+        /// <summary>The clown tunnel through the old railway bank: where it is, half its length, half the width of its wall, and how far the foot of the bank reaches.</summary>
+        public const float Tunnel = 674f, TunnelDeep = 6f, TunnelWall = 7.6f, BankFoot = 11.8f;
         public const float Before = -300f, Length = 900f, District = 690f, Half = 3.3f, Lane = 1.55f; public static readonly Vector3 Gate = new Vector3(-9f, 0, -36f);
         static Vector3[] at; static float[] yaw; const float Step = 1f;
 

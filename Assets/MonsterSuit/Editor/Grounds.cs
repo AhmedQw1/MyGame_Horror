@@ -39,10 +39,12 @@ namespace MonsterSuit.EditorTools
         /// <summary>The hidden path: from the hole in the wall to the hole in the fence.</summary>
         static float Trail(float z) => -30.2f - 1.4f * Mathf.Sin((z + 36) * 0.17f);
 
+        /// <summary>Where the road's own ground ends. The ground of the factory goes on a little below it, so no line stays open between the two.</summary>
+        const float South = -36f;
         /// <summary>The ground behind the factory in one fine piece.</summary>
         static void Earth()
         {
-            string path = Root + "/Prefabs/Grounds.asset"; AssetDatabase.DeleteAsset(path); AssetDatabase.CreateAsset(new Mesh { name = "Grounds" }, path); var xs = Enumerable.Range(0, 90).Select(i => -88f + i * 2).ToList(); var zs = Enumerable.Range(0, 61).Select(i => -36f + i * 2).Concat(new[] { -21f, Bank, 27f, 29f, 49f, Lane }).OrderBy(z => z).ToList(); var m = Skin();
+            string path = Root + "/Prefabs/Grounds.asset"; AssetDatabase.DeleteAsset(path); AssetDatabase.CreateAsset(new Mesh { name = "Grounds" }, path); var xs = Enumerable.Range(0, 90).Select(i => -88f + i * 2).ToList(); var zs = Enumerable.Range(0, 61).Select(i => -36f + i * 2).Concat(new[] { South - 0.9f, -21f, Bank, 27f, 29f, 49f, Lane }).OrderBy(z => z).ToList(); var m = Skin();
             var under = new[] { new Rect(-24, -36, 30, 15), new Rect(-22, -21, 48, 48), new Rect(-12, 27, 38, 2), new Rect(-12, 29, 34, 20) }; bool Under(float a, float b, float c, float e) => under.Any(r => a >= r.xMin - 0.01f && b <= r.xMax + 0.01f && c >= r.yMin - 0.01f && e <= r.yMax + 0.01f);
             for (int part = 0; part < 5; part++)
             {
@@ -52,7 +54,7 @@ namespace MonsterSuit.EditorTools
                     if (Under(xs[i], xs[i + 1], zs[k], zs[k + 1])) continue; float mid = (zs[k] + zs[k + 1]) / 2; bool south = mid < Bank; float way = mid < Lane ? -1 : 1; int q = v.Count;
                     foreach (var (x, z) in new[] { (xs[i], zs[k]), (xs[i], zs[k + 1]), (xs[i + 1], zs[k]), (xs[i + 1], zs[k + 1]) })
                     {
-                        v.Add(V(x, Level(x, z, south), z)); var dx = V(0.6f, Level(x + 0.3f, z, south) - Level(x - 0.3f, z, south), 0); var dz = V(0, Level(x, z + 0.3f, south) - Level(x, z - 0.3f, south), 0.6f); n.Add(Vector3.Cross(dz, dx).normalized); var r = dx.normalized; t.Add(new Vector4(r.x, r.y, r.z, -1));
+                        v.Add(V(x, Level(x, z, south) - (z < South - 0.1f ? 0.16f : 0), z)); var dx = V(0.6f, Level(x + 0.3f, z, south) - Level(x - 0.3f, z, south), 0); var dz = V(0, Level(x, z + 0.3f, south) - Level(x, z - 0.3f, south), 0.6f); n.Add(Vector3.Cross(dz, dx).normalized); var r = dx.normalized; t.Add(new Vector4(r.x, r.y, r.z, -1));
                         // How far from the old lane, and whether trucks or trees own the ground: the road's own surface reads both.
                         float off = 24 * Mathf.Clamp01(Ravine(x, z) + River(x, z)) + 24 * S(6, 12, Mathf.Abs(z - Lane)); uv.Add(new Vector2(way * (Mathf.Abs(z - Lane) + off), Mathf.Lerp(900 + x * 0.5f, 640, Wild(x, z, south))));
                     }
@@ -75,17 +77,41 @@ namespace MonsterSuit.EditorTools
         // ---------- the back of the factory ----------
 
         /// <summary>One outer wall with its doors. Line is where the room ends, way is the side it looks to.</summary>
-        static int outers;
+        static int outers; static readonly List<(string look, bool alongX, float face, int way, float a, float b, float y0, float y1)> walls = new List<(string, bool, float, int, float, float, float, float)>();
+        /// <summary>
+        /// The outer walls are single sheets, a quarter of a meter in front of the rooms. Where one ended before it met the next there was a slit at the
+        /// corner, and through it you saw past the whole house. Here every end is led up to its neighbor, and an end without a neighbor gets a thickness.
+        /// </summary>
+        static void Corners()
+        { using var track_ = Track("house back");
+            int led = 0, thick = 0, inside = 0; foreach (var w in walls) foreach (float end in new[] { w.a, w.b })
+            {
+                float away = end == w.a ? -1 : 1; Vector3 P(float u, float y, float off) => w.alongX ? V(u, y, w.face + off) : V(w.face + off, y, u); var open = new List<(float lo, float hi)> { (w.y0, w.y1) };
+                foreach (var n in walls)
+                {
+                    // The neighbor stands across this wall, and this wall's plane goes through it or close past its end.
+                    if (n.alongX == w.alongX) continue; float gap = (n.face - end) * away, past = Mathf.Max(n.a - w.face, w.face - n.b); if (gap < -0.35f || gap > 0.75f || past > 0.75f) continue; float lo = Mathf.Max(w.y0, n.y0), hi = Mathf.Min(w.y1, n.y1); if (hi - lo < 0.05f) continue;
+                    if (gap > 0.004f) { float c = end + away * gap / 2; Face(Mat(w.look), P(c, (lo + hi) / 2, 0), (w.alongX ? Vector3.right * -w.way : Vector3.forward * w.way) * gap, Vector3.up * (hi - lo), P(c, (lo + hi) / 2, w.way * 2f), 2); led++; Debug.Log("[MonsterSuit] corner: " + w.look + " led on by " + gap.ToString("0.00") + " at " + P(end, lo, 0).ToString("0.0") + " from " + lo + " to " + hi); }
+                    for (int i = open.Count - 1; i >= 0; i--) { var o = open[i]; if (hi <= o.lo || lo >= o.hi) continue; open.RemoveAt(i); if (lo > o.lo) open.Add((o.lo, lo)); if (hi < o.hi) open.Add((hi, o.hi)); }
+                }
+                foreach (var (lo, hi) in open) if (hi - lo > 0.2f)
+                {
+                    // Where a room begins behind this wall the piece ends inside the wall. Otherwise a strip of bricks stood in the corner of the room.
+                    bool room = Map.rooms.Any(r => !r.open && lo < r.y + r.h - 0.02f && hi > r.y + 0.02f && new[] { -0.15f, 0.15f }.Any(k => new[] { 0.35f, 0.6f }.Any(q => { var p = P(end + k, lo, -w.way * q); return p.x > r.x0 && p.x < r.x1 && p.z > r.z0 && p.z < r.z1; }))); float deep = room ? 0.3f : 0.6f; if (room) inside++;
+                    Face(Mat(w.look), P(end - away * 0.004f, (lo + hi) / 2, -w.way * deep / 2), Vector3.Cross((w.alongX ? Vector3.right : Vector3.forward) * away, Vector3.up) * deep, Vector3.up * (hi - lo), P(end + away * 2, (lo + hi) / 2, 0), 2); thick++; }
+            }
+            Debug.Log("[MonsterSuit] corners of the house: " + led + " led on, " + thick + " open ends closed, " + inside + " of them short because of a room");
+        }
         static void Outer(string look, bool alongX, float line, int way, float a, float b, float y0, float y1, bool dressed, params (float at, float w, float y, float h)[] holes)
         { using var track_ = Track("house back");
-            float own = 0.045f + 0.011f * (outers++ % 5); float face = line + way * 0.25f; Vector3 P(float u, float y, float off = 0) => alongX ? V(u, y, face + way * off) : V(face + way * off, y, u); Vector3 Size(float along, float up, float deep) => alongX ? V(along, up, deep) : V(deep, up, along); var right = alongX ? Vector3.right * -way : Vector3.forward * way; var room = P((a + b) / 2, (y0 + y1) / 2, 2);
+            float own = 0.045f + 0.011f * (outers++ % 5); float face = line + way * 0.25f; Vector3 P(float u, float y, float off = 0) => alongX ? V(u, y, face + way * off) : V(face + way * off, y, u); Vector3 Size(float along, float up, float deep) => alongX ? V(along, up, deep) : V(deep, up, along); var right = alongX ? Vector3.right * -way : Vector3.forward * way; var room = P((a + b) / 2, (y0 + y1) / 2, 2); walls.Add((look, alongX, face, way, a, b, y0, y1));
             var cuts = new List<float> { a, b }; foreach (var g in holes) { cuts.Add(g.at - g.w / 2); cuts.Add(g.at + g.w / 2); } cuts.Sort();
             for (int i = 0; i + 1 < cuts.Count; i++)
             {
                 float c = (cuts[i] + cuts[i + 1]) / 2, w = cuts[i + 1] - cuts[i], y = y0; if (w < 0.01f) continue; /* The rooms are only solid up to the middle of their walls. Whoever pressed against such a wall from outside had their eyes in it and saw through. */ void Bit(float v0, float v1) { if (v1 - v0 > 0.3f && w > 0.05f) Block("Wall", P(c, (v0 + v1) / 2, -0.005f), Size(w, v1 - v0, 0.25f)); if (v1 - v0 > 0.01f) Face(Mat(look), P(c, (v0 + v1) / 2), right * w, Vector3.up * (v1 - v0), room, 2); }
                 foreach (var g in holes.Where(g => Mathf.Abs(g.at - c) < g.w / 2)) { Bit(y, g.y); y = g.y + g.h; } Bit(y, y1);
-                // Rooms nobody can see are not drawn, and then the moon shone below the wall: a bright line along its foot. This piece only throws a shadow.
-                if (y0 < 0.2f && !holes.Any(g => Mathf.Abs(g.at - c) < g.w / 2)) Beam(look, P(c, y0 + 0.35f, -0.2f), Size(w, 1.5f, 0.05f), null, 3, room);
+                // Rooms nobody can see are not drawn, and then the moon shone below the wall: a bright line along its foot and up its corners. This piece only throws a shadow.
+                if (!holes.Any(g => Mathf.Abs(g.at - c) < g.w / 2)) { float foot = y0 < 1.2f ? y0 - 0.4f : y0, head = y1 - 0.06f; Beam(look, P(c, (foot + head) / 2, -0.2f), Size(w, head - foot, 0.05f), null, 3, room); }
             }
             foreach (var g in holes) { foreach (var s in new[] { -1, 1 }) Beam("wall slab", P(g.at + s * (g.w / 2 + 0.08f), g.y + g.h / 2, -0.02f), Size(0.24f, g.h + 0.02f, 0.2f), null, 1, room); Beam("wall slab", P(g.at, g.y + g.h + 0.11f, -0.01f), Size(g.w + 0.5f, 0.24f, 0.24f), null, 1, room); }
             Beam("wall slab", P((a + b) / 2, y1 - 0.04f, 0.04f), Size(b - a + 0.2f, 0.2f, 0.3f), null, 1, room); if (!dressed) return; var rnd = new System.Random((int)(line * 7 + a * 3 + 1000)); int n = Mathf.Max(1, Mathf.RoundToInt((b - a) / 4.4f)); float bay = (b - a) / n;
@@ -101,7 +127,7 @@ namespace MonsterSuit.EditorTools
             Outer(red, false, -24.4f, -1, -21.42f, -11.4f, 1, 10.4f, true); Outer(red, true, -11.4f, 1, -24.65f, -22.2f, 0, 10.4f, false); Outer(red, true, -11.4f, 1, -22.2f, 13.5f, 7.6f, 10.4f, false);
             Outer(old, false, -22, -1, -11.4f, 9.2f, 0, up, true); Outer(old, true, 9, 1, -22.2f, -15.2f, 4.2f, up, false); Outer(old, true, 9, 1, -15.2f, -11.9f, 7.3f, up, false); Outer(old, true, 9, 1, -11.9f, 12, 5f, up, false);
             Outer(old, false, -22, -1, 9.2f, 27.2f, 0, 4.2f, true, (16.5f, 1.3f, 0, 2.25f)); Outer(old, true, 27, 1, -22.25f, -12.1f, 0, 3.9f, false);
-            Outer("wall corrugated", false, -15, -1, 9.2f, 32.2f, 3.9f, 7.3f, false); Outer("wall corrugated", false, -12, 1, 9.2f, 23, 4.7f, 7.3f, false); Outer("wall corrugated", true, 32, 1, -15.25f, -12.1f, 3.9f, 7.3f, false); Face(Mat("board"), V(-13.7f, 3.86f, 29.7f), V(3.2f, 0, 0), V(0, 0, -5.2f), V(-13.7f, 2, 29.7f)); foreach (var x in new[] { -15f, -12.6f }) foreach (var z in new[] { 29.4f, 32f }) { Girder("girder", V(x, -0.1f, z), V(x, 3.86f, z), 0.2f, 0.18f); Block("Post", V(x, 1.9f, z), V(0.24f, 4, 0.24f)); } foreach (var z in new[] { 29.4f, 32f }) Girder("girder", V(-15.2f, 3.74f, z), V(-12.2f, 3.74f, z), 0.24f, 0.16f);
+            Outer("wall corrugated", false, -15, -1, 9.2f, 32.2f, 3.8f, 7.3f, false); Outer("wall corrugated", false, -12, 1, 9.2f, 23, 4.7f, 7.3f, false); Outer("wall corrugated", true, 32, 1, -15.25f, -12.1f, 3.8f, 7.3f, false); Face(Mat("board"), V(-13.7f, 3.86f, 29.7f), V(3.2f, 0, 0), V(0, 0, -5.2f), V(-13.7f, 2, 29.7f)); foreach (var x in new[] { -15f, -12.6f }) foreach (var z in new[] { 29.4f, 32f }) { Girder("girder", V(x, -0.1f, z), V(x, 3.86f, z), 0.2f, 0.18f); Block("Post", V(x, 1.9f, z), V(0.24f, 4, 0.24f)); } foreach (var z in new[] { 29.4f, 32f }) Girder("girder", V(-15.2f, 3.74f, z), V(-12.2f, 3.74f, z), 0.24f, 0.16f);
             Outer(red, false, -12, -1, 32.2f, 49.25f, 0, tall, true, (35, 1.3f, 0, 2.25f)); Outer(red, false, -12, -1, 27.2f, 32.2f, 0, 3.86f, false); Outer(red, false, -12, -1, 27.2f, 32.2f, 7.3f, tall, false); Outer(red, true, 29, -1, -12, 12, 7.4f, tall, false);
             // North and east.
             Outer(red, true, 49, 1, -12.25f, 12.2f, 0, tall, true); Outer(red, false, 12, 1, 29, 49.2f, 6.5f, tall, false); Outer("wall corrugated", true, 49, 1, 12.2f, 22.25f, 0, 6.6f, true); Outer("wall corrugated", false, 22, 1, 29.24f, 49.25f, 0, 6.6f, true, (45.5f, 1.3f, 0, 2.25f));
@@ -251,7 +277,7 @@ namespace MonsterSuit.EditorTools
             Set("wooden_military_crate", 27.6f, 24.2f, 86); Set("Barrel_01", 27.4f, 12.8f, 0); Set("old_tyre", 28.2f, 31.2f, 80); Set("propane_tank", 24.2f, 41.4f, 0); Set("wooden_crate_02", 24f, 38.6f, 12); Set("portable_generator", 41.6f, 37.4f, 40); Set("trashbag", 27.2f, 6.2f, 0); Set("concrete_road_barrier", 30.2f, 51f, 8); Container(V(51.4f, On(51.4f, 24), 24), 2, "band red"); Block("Container", V(51.4f, 1.3f, 24), V(2.6f, 2.6f, 6.1f));
         }
 
-        static void Grounds() { Back(); Bounds_(); Scrapyard(); Floats(); }
+        static void Grounds() { walls.Clear(); Back(); Corners(); Bounds_(); Scrapyard(); Floats(); }
 
         /// <summary>The few lamps that still burn out there.</summary>
         static void GroundLamps()

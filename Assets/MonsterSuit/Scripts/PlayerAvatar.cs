@@ -237,7 +237,7 @@ namespace MonsterSuit
             // The beam gutters when he is near. Friends see the warning too. No flicker for players who asked for calm lights.
             float near = Closeness(); if (Time.time > torchFail) torchFail = near > 0.35f && Random.value < near * 0.5f ? Time.time + Random.Range(0.05f, 0.28f) : Time.time + 0.2f; bool dip = near > 0.35f && torchFail - Time.time < 0.12f && !Options.Now.calmLights;
             // Eyes get used to a bright wall. So the beam is weaker on things right in front of you, and reaches far in an open hall.
-            float far = Physics.Raycast(torchPivot.position, torchPivot.forward, out var wall, 9f, ~(1 << 2), QueryTriggerInteraction.Ignore) ? wall.distance : 9f; if (Riding) far = CabinReach(far); torchReach = Mathf.Lerp(torchReach, Mathf.Lerp(0.07f, 1f, Mathf.Clamp01(far / 8f)), 1f - Mathf.Exp(-6f * dt)); torch.intensity = Mathf.MoveTowards(torch.intensity, torchPower * torchReach * (dip ? 0.25f : 1f - near * 0.2f), dt * torchPower * 9f);
+            float far = Physics.Raycast(torchPivot.position, torchPivot.forward, out var wall, 9f, ~(1 << 2), QueryTriggerInteraction.Ignore) ? wall.distance : 9f; for (int i = 0; i < 4; i++) if (Physics.Raycast(torchPivot.position, torchPivot.rotation * Quaternion.Euler(i < 2 ? i * 18 - 9 : 0, i < 2 ? 0 : i * 18 - 45, 0) * Vector3.forward, out var beside, 4f, ~(1 << 2), QueryTriggerInteraction.Ignore)) far = Mathf.Min(far, beside.distance * 1.25f); if (Riding) far = CabinReach(far); float see = Mathf.Min(Mathf.Lerp(0.07f, 1f, Mathf.Clamp01(far / 8f)), Mathf.Max(0.0015f, 0.048f * far * far)); torchReach = Mathf.Lerp(torchReach, see, 1f - Mathf.Exp(-(see < torchReach ? 16f : 6f) * dt)); torch.intensity = Mathf.MoveTowards(torch.intensity, torchPower * torchReach * (dip ? 0.25f : 1f - near * 0.2f), dt * torchPower * 9f);
         }
 
         // ---------- the owner ----------
@@ -248,7 +248,7 @@ namespace MonsterSuit
             c.move = Vector2.ClampMagnitude(Keys.Move.ReadValue<Vector2>(), 1f); c.look = Keys.Turn(Time.deltaTime); bool pad = Keys.Pad;
             if (o.holdRun && !pad) c.run = Keys.Run.IsPressed(); else { if (Keys.Run.WasPressedThisFrame()) runLatch = !runLatch; if (c.move.magnitude < 0.3f) runLatch = false; c.run = runLatch; }
             if (o.holdCrouch && !pad) c.crouch = Keys.Crouch.IsPressed(); else { if (Keys.Crouch.WasPressedThisFrame()) crouchLatch = !crouchLatch; c.crouch = crouchLatch; }
-            c.jump = Keys.Jump.WasPressedThisFrame(); c.use = Keys.Use.WasPressedThisFrame(); c.useHeld = Keys.Use.IsPressed(); c.light = Keys.Light.WasPressedThisFrame(); c.suit = Keys.Suit.IsPressed(); c.drop = Keys.Drop.WasPressedThisFrame(); c.order = Keys.Order.IsPressed(); c.struggle = Keys.Struggle.IsPressed(); return c;
+            c.jump = Keys.Jump.WasPressedThisFrame(); c.use = Keys.Use.WasPressedThisFrame(); c.useHeld = Keys.Use.IsPressed(); c.light = Keys.Light.WasPressedThisFrame(); c.suit = Keys.Suit.IsPressed(); c.drop = Keys.Drop.WasPressedThisFrame(); c.order = Keys.Order.IsPressed(); if (Arrival.Instance != null && Arrival.Instance.Reading) c.use = c.useHeld = c.order = c.light = c.drop = false; /* the keys belong to the paper now */ c.struggle = Keys.Struggle.IsPressed(); return c;
         }
 
         void OwnerUpdate(float dt)
