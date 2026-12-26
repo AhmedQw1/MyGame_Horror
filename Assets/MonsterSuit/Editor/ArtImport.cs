@@ -10,7 +10,7 @@ namespace MonsterSuit.EditorTools
         bool Mine => assetPath.StartsWith(Root);
         string Name => System.IO.Path.GetFileNameWithoutExtension(assetPath);
 
-        public override uint GetVersion() => 12;
+        public override uint GetVersion() => 13;
 
         void OnPreprocessModel()
         {
@@ -69,19 +69,25 @@ namespace MonsterSuit.EditorTools
         {
             if (!Mine) return;
             var t = (TextureImporter)assetImporter;
-            bool data = Name.EndsWith("_mask") || Name.EndsWith("_arm") || Name.EndsWith("_height") || Name.EndsWith("_fur");
+            bool data = Name.EndsWith("_mask") || Name.EndsWith("_detail") || Name.EndsWith("_arm") || Name.EndsWith("_height") || Name.EndsWith("_fur");
             if (Name.EndsWith("_normal")) t.textureType = TextureImporterType.NormalMap;
             else if (data) t.sRGBTexture = false;
             else if (assetPath.EndsWith(".png")) t.alphaIsTransparency = true;
             // A roughness picture has no see-through part, but Unity keeps smoothness there, so ask for one.
             if (Name.EndsWith("_arm")) t.alphaSource = TextureImporterAlphaSource.FromGrayScale;
             bool big = assetPath.Contains("/Surfaces/") || assetPath.Contains("/Characters/") || assetPath.Contains("/Signs/");
-            t.maxTextureSize = data ? 1024 : big ? 2048 : 1024;
+            bool sheet = Name.StartsWith("Mascots_"), half = Name.StartsWith("Merry_") || Name.StartsWith("Containers_"); // eight heads share the first one
+            t.maxTextureSize = sheet ? data ? 2048 : 4096 : data ? 1024 : big || half ? 2048 : 1024;
             if (Name.EndsWith("_height")) t.maxTextureSize = 512;
             t.anisoLevel = assetPath.Contains("/Surfaces/") ? 8 : 4;
             t.mipmapEnabled = true; t.streamingMipmaps = true;
+            // A bough seen from its tip is a very flat picture. With less than this it falls apart into a lace of holes.
+            if (Name.StartsWith("Fir_") || Name.StartsWith("FirFar_") || Name.StartsWith("Bush_")) { t.anisoLevel = 16; t.streamingMipmaps = false; }
             if (assetPath.Contains("/Decals/") || assetPath.Contains("/Signs/")) t.wrapMode = TextureWrapMode.Clamp;
         }
+
+        /// <summary>Pictures that were made for this game. They are right as they are.</summary>
+        static bool Own(string name) => name.StartsWith("Mascots_") || name.StartsWith("Merry_") || name.StartsWith("Containers_") || name.StartsWith("Float_") || name.StartsWith("Foam_");
 
         /// <summary>Unity wants metal in red, shade in green and smoothness in alpha. A worn factory is not a car showroom, so shine is held back.</summary>
         void OnPostprocessTexture(Texture2D t)
@@ -93,7 +99,7 @@ namespace MonsterSuit.EditorTools
                 for (int i = 0; i < c.Length; i++) c[i] = new Color32((byte)(c[i].b * 0.75f), c[i].r, 0, (byte)((255 - c[i].g) * 0.85f));
                 t.SetPixels32(c); t.Apply(true);
             }
-            else if (Name.EndsWith("_mask") && !assetPath.Contains("/Decals/"))
+            else if (Name.EndsWith("_mask") && !assetPath.Contains("/Decals/") && !Own(Name))
             {
                 var c = t.GetPixels32();
                 // Some packs only have the roughness in here. Read as metal and shade it turns wood into steel and cloth into soot.

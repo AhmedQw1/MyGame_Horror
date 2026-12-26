@@ -52,7 +52,7 @@ Label { margin: 0; padding: 0; white-space: normal; }
 .barfill { position: absolute; left: 0; height: 4px; background-color: var(--thread); }
 .barknob { position: absolute; width: 14px; height: 26px; background-color: var(--bone); border-radius: 2px; margin-left: -7px; }
 .barval { width: 90px; -unity-text-align: middle-right; font-size: 26px; color: var(--dim); }
-.section { font-size: 22px; color: #f0705c; margin: 20px 0 4px 18px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); letter-spacing: 2px; }
+.section { font-size: 22px; color: #f3b676; margin: 20px 0 4px 18px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); letter-spacing: 2px; }
 .keybtn { -unity-text-align: middle-left; width: 210px; height: 44px; margin: 0 8px 0 0; padding: 0 10px; background-color: rgba(233, 226, 210, 0.1); border-width: 1px; border-color: rgba(233, 226, 210, 0.28); border-radius: 5px; color: var(--bone); font-size: 24px; }
 .keybtn:hover, .keybtn:focus { background-color: rgba(233, 226, 210, 0.22); }
 .keybtn.wait { border-color: var(--thread); color: #f0705c; }
@@ -80,12 +80,12 @@ Label { margin: 0; padding: 0; white-space: normal; }
 .seattext { flex-grow: 1; flex-shrink: 1; }
 .seatname { font-size: 34px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); }
 .seatstate { font-size: 23px; color: var(--dim); }
-.seatstate.good { color: #a5cf86; }
+.seatstate.good { color: #ffc483; }
 .seatstate.red { color: #f0705c; }
 .seatping { width: 92px; -unity-text-align: middle-right; font-size: 23px; color: var(--dim); }
 .seatbtn { height: 44px; font-size: 23px; padding: 0 16px; margin: 0 8px 0 0; }
 .tiny { width: 48px; padding: 0; font-size: 30px; }
-.speaks { width: 12px; height: 12px; border-radius: 6px; margin: 4px 12px 0 12px; background-color: #a5cf86; opacity: 0; }
+.speaks { width: 12px; height: 12px; border-radius: 6px; margin: 4px 12px 0 12px; background-color: #ffc483; opacity: 0; }
 .crewside { position: absolute; right: 110px; top: 150px; width: 860px; }
 .pick { flex-direction: row; align-items: center; height: 54px; border-bottom-width: 1px; border-color: rgba(233, 226, 210, 0.09); }
 .pickname { flex-grow: 1; font-size: 26px; color: var(--dim); }
@@ -119,7 +119,7 @@ Label { margin: 0; padding: 0; white-space: normal; }
 .prtext { font-size: 31px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9); }
 .why { font-size: 27px; color: #ff9a86; text-shadow: 0 2px 6px black; margin-top: -6px; padding: 14px 80px; background-image: resource("Pictures/Band"); -unity-background-scale-mode: stretch-to-fill; }
 .job { position: absolute; left: 56px; top: 46px; width: 620px; }
-.jobtitle { font-size: 25px; color: #f0705c; letter-spacing: 2px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9); }
+.jobtitle { font-size: 25px; color: #f3b676; letter-spacing: 2px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9); }
 .jobstep { font-size: 31px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95); }
 .jobkey { flex-direction: row; align-items: center; margin-top: 8px; }
 .jobkey .cap { height: 32px; min-width: 32px; font-size: 19px; border-width: 1px; margin-right: 10px; }
@@ -132,7 +132,7 @@ Label { margin: 0; padding: 0; white-space: normal; }
 .captions { position: absolute; left: 56px; bottom: 120px; align-items: flex-start; }
 .caption { background-color: rgba(0, 0, 0, 0.72); padding: 5px 18px; margin-top: 6px; font-size: 27px; }
 .call { position: absolute; left: 6%; right: 6%; top: 17%; padding: 70px 0; align-items: center; background-image: resource("Pictures/Band"); -unity-background-scale-mode: stretch-to-fill; }
-.callsmall { font-size: 28px; color: #f0705c; letter-spacing: 4px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); text-shadow: 0 2px 8px black; }
+.callsmall { font-size: 28px; color: #f3b676; letter-spacing: 4px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); text-shadow: 0 2px 8px black; }
 .callbig { font-size: 82px; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); text-shadow: 0 3px 14px black; }
 .callwhy { font-size: 29px; color: var(--dim); max-width: 900px; -unity-text-align: upper-center; text-shadow: 0 2px 8px black; }
 .teach { position: absolute; left: 0; right: 0; bottom: 124px; align-items: center; }

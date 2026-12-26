@@ -13,31 +13,45 @@ namespace MonsterSuit
         {
             /// <summary>From 1 on. Lamps with this number only light this room.</summary>
             public int index; public string name, title; public float x0, z0, x1, z1, y, h;
+            /// <summary>Under the sky: no roof, and the lamps out there light everything that is outside.</summary>
+            public bool open;
+            /// <summary>Nobody walks in here by chance.</summary>
+            public bool secret;
             public Vector3 Center => new Vector3((x0 + x1) / 2, y, (z0 + z1) / 2);
-            public bool Has(Vector3 p) => p.x >= x0 && p.x <= x1 && p.z >= z0 && p.z <= z1 && p.y > y - 0.6f && p.y < y + h + 0.5f;
+            public bool Has(Vector3 p) => p.x >= x0 && p.x <= x1 && p.z >= z0 && p.z <= z1 && p.y > y - (deep > 0 ? deep : 0.6f) && p.y < y + h + 0.5f;
+            /// <summary>How far under its floor a room still counts. The stage reaches down to the cellar, or somebody on the lift would be outside for a moment.</summary>
+            public float deep; public Room Deep(float d) { deep = d; return this; }
         }
 
-        static Room R(int i, string name, string title, float x0, float z0, float x1, float z1, float y, float h) => new Room { index = i, name = name, title = title, x0 = x0, z0 = z0, x1 = x1, z1 = z1, y = y, h = h };
+        static Room R(int i, string name, string title, float x0, float z0, float x1, float z1, float y, float h, bool open = false, bool secret = false) => new Room { index = i, name = name, title = title, x0 = x0, z0 = z0, x1 = x1, z1 = z1, y = y, h = h, open = open, secret = secret };
         static MapPlan plan;
         /// <summary>A map brings its own plan when it wakes up, and takes it away again when it goes.</summary>
         public static void Use(MapPlan p, MapPlan only = null) { if (only != null && plan != only) return; plan = p; path = null; }
+        /// <summary>Roof windows: room, from and to on z, from and to on x.</summary>
+        public static readonly (string, float, float, float, float)[] Skylights = { ("Hall", -6.6f, -4.6f, -9.6f, 9.6f), ("Hall", 0.4f, 2.4f, -9.6f, 9.6f), ("Dye", 4f, 6.4f, 14f, 24f), ("Store", 15f, 17f, -9.6f, -0.4f) };
         public static Room[] rooms => plan != null ? plan.rooms : works;
         public static Vector3 Fitting => plan != null ? plan.fitting : new Vector3(7f, 0, 13.4f);
         public static Vector3 WatchFrom => plan != null ? plan.watchFrom : new Vector3(-9f, 3.2f, -30f); public static Vector3 WatchTurn => plan != null ? plan.watchTurn : new Vector3(4f, 0, 0);
         /// <summary>A room with a floor on the level of the street, picked by chance. Good enough as a goal for someone who walks around.</summary>
-        public static Vector3 Somewhere { get { var a = rooms; if (a.Length == 0) return Vector3.zero; for (int i = 0; i < 12; i++) { var r = a[Random.Range(0, a.Length)]; if (r.y < 0.5f && r.name != "Yard" && r.name != "Entry") return r.Center; } return a[0].Center; } }
+        public static Vector3 Somewhere { get { var a = rooms; if (a.Length == 0) return Vector3.zero; for (int i = 0; i < 12; i++) { var r = a[Random.Range(0, a.Length)]; if (r.y < 1.5f && !r.open && !r.secret && r.name != "Yard" && r.name != "Entry") return r.Center; } return a[0].Center; } }
         static readonly Room[] works =
         {
             R(1, "Hall", "Sewing hall", -12, -9, 12, 9, 0, 7.5f), R(2, "Break", "Break room", -22, -9, -12, -1, 0, 3.4f), R(3, "Clock", "Clock corridor", -22, -1, -12, 3, 0, 3.4f), R(4, "Wash", "Washroom", -22, 3, -12, 9, 0, 3.4f),
             R(5, "Store", "Display figures", -12, 9, 2, 23, 0, 4.6f), R(6, "Fitting", "Fitting room", 2, 9, 12, 19, 0, 4.6f), R(7, "Dye", "Dye works", 12, -3, 26, 13, 0, 6f), R(8, "Boiler", "Boiler and power", 12, -17, 26, -3, 0, 5f),
             R(9, "Pattern", "Pattern room", 2, -21, 12, -9, 0, 4.2f), R(10, "Dock", "Loading dock", -20, -21, 2, -9, 0, 5.5f), R(11, "Office", "Foreman's office", -22, -9, -12, 0, 4, 3.2f), R(12, "Records", "Records", -22, 0, -12, 9, 4, 3.2f),
-            R(13, "Yard", "Outside", -24, -36, 6, -21, 0, 14f), R(14, "Entry", "Staff entrance", -22, -21, -20, -9, 0, 3f),
+            R(13, "Yard", "Outside", -24, -36, 6, -21, 0, 14f, true), R(14, "Entry", "Staff entrance", -22, -21, -20, -9, 0, 3f, false, true),
+            R(15, "Theater", "Theater", -12, 29, 12, 41, 0, 8f), R(16, "Stage", "Stage", -12, 41, 12, 49, 1, 8f).Deep(0.85f), R(17, "Backstage", "Backstage", 12, 29, 22, 49, 0, 6f), R(18, "Foyer", "Foyer", -12, 23, 12, 29, 0, 3.6f), R(19, "Heads", "Heads department", 12, 13, 26, 29, 0, 5.5f),
+            R(20, "Laundry", "Laundry", -22, 9, -12, 27, 0, 3.6f), R(21, "Film", "Film corridor", -15, 9, -12, 32, 4, 2.9f), R(22, "Booth", "Projection booth", -5, 23, 5, 29, 4, 3f), R(23, "Machines", "Under the stage", -8, 38, 12, 49, -3, 2.7f), R(24, "Hidden", "The room of the two sons", 12, 40, 20, 47, -3, 2.7f, false, true),
+            R(25, "Cellar", "Cellar stairs", 12, 32, 14, 40, -3, 2.7f, false, true), R(26, "Throat", "Merry's throat", -3, 3.4f, 3, 38, -4f, 3.4f, false, true), R(27, "Cloak", "Cloakroom", 2, 19, 12, 23, 0, 4.6f),
+            // The two places under the sky come last: where a building stands in them, the building counts.
+            R(28, "Scrap", "Head scrapyard", -52, 1, 5, 62, 0, 14f, true), R(29, "Floats", "Float graveyard", 5, 1, 56, 62, 0, 14f, true),
         };
 
         public static Room At(Vector3 p)
         {
-            Room best = null;
-            foreach (var r in rooms) if (r.Has(p) && (best == null || r.y > best.y)) best = r;
+            // A room with walls counts more than the open sky around it, and between floor and ceiling more than a little above or below them.
+            Room best = null; int most = -1;
+            foreach (var r in rooms) { if (!r.Has(p)) continue; int k = (r.open ? 0 : 2) + (p.y > r.y - 0.02f && p.y < r.y + r.h + 0.02f ? 1 : 0); if (k > most || k == most && r.y > best.y) { best = r; most = k; } }
             return best;
         }
         public static Room Get(string name) { foreach (var r in rooms) if (r.name == name) return r; return null; }
@@ -46,14 +60,16 @@ namespace MonsterSuit
         /// <summary>Your own body. Your own flashlight does not see it, or your hand would block the light.</summary>
         public const uint Own = 1u << 15;
         /// <summary>Things that belong to no room: everything that moves and everything outside. Flashlights light these too.</summary>
-        public const uint Outdoors = 1u | 1u << 14;
+        public const uint Outdoors = 1u | Moonlit;
+        /// <summary>What stands under the open sky. The moon lights only this, so it never reaches into a room. One bit, because the engine rounds the mask of its main light.</summary>
+        public const uint Moonlit = 1u << 14;
         /// <summary>Lamps only light their own room, so nothing shines through a wall.</summary>
-        public static uint Layer(int room) => room == 14 ? 1u << 4 : room > 0 ? 1u << room : 1u; // the entrance shares its lamps with the washroom, which is far away
+        public static uint Layer(int room) => room == 14 ? 1u << 4 : room > 14 ? 1u << (room + 1) : room > 0 ? 1u << room : 1u; // the entrance shares its lamps with the washroom, which is far away. Bits 14 and 15 are taken, so the rooms after it move up by one
 
         // ---------- the overhead rail ----------
 
         public const float RailHeight = 3f;
-        static Vector2[] corners => plan != null ? plan.rail : track; static readonly Vector2[] track = { new Vector2(-7, 9), new Vector2(-7, -1), new Vector2(19, -1), new Vector2(19, 11), new Vector2(7, 11), new Vector2(7, 14), new Vector2(-7, 14) };
+        static Vector2[] corners => plan != null ? plan.rail : track; static readonly Vector2[] track = { new Vector2(-7, 9), new Vector2(-7, -1), new Vector2(19, -1), new Vector2(19, 11), new Vector2(7, 11), new Vector2(7, 39.5f), new Vector2(-7, 39.5f) };
         static List<Vector3> path; static float[] along; static float length;
 
         /// <summary>The rail as a closed row of points with rounded corners.</summary>

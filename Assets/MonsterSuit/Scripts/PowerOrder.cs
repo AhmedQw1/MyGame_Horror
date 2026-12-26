@@ -5,51 +5,73 @@ using UnityEngine;
 
 namespace MonsterSuit
 {
-    /// <summary>Order 1. Three fuses into the box, then switches that add up to exactly the needed load.</summary>
+    /// <summary>Order 1. Merry gets his eyes and his nose back. Then his teeth are pushed in until they add up to exactly what he wants. He laughs, and the light comes on.</summary>
     public class PowerOrder : WorkOrder
     {
-        public Item[] fuses; public Transform[] places; public GameObject[] inBox; public Transform[] levers; public Lettering[] loads; public Lettering need, now; public Transform mainLever, needle; public Transform box;
-        public readonly NetworkVariable<int> In = new NetworkVariable<int>(), On = new NetworkVariable<int>(), Need = new NetworkVariable<int>();
+        /// <summary>His left eye, his right eye and his nose: the ones you carry, and the ones in his face.</summary>
+        public Item[] fuses; public GameObject[] inFace; public Transform[] places;
+        public Transform[] levers; public Lettering[] loads; public Lettering need, now; public Transform box, lid, voice; public ParticleSystem sneeze;
+        public readonly NetworkVariable<int> Face = new NetworkVariable<int>(), On = new NetworkVariable<int>(), Need = new NetworkVariable<int>();
         public readonly NetworkVariable<ulong> Values = new NetworkVariable<ulong>();
-        static readonly int[] pool = { 5, 10, 15, 20, 25, 30, 35, 40, 45 }; float swing;
+        static readonly int[] pool = { 5, 10, 15, 20, 25, 30, 35, 40, 45 }; static readonly string[] names = { "his left eye", "his right eye", "his nose" }; Vector3[] rest; float jaw; Vector3 shut;
 
         public override Turn When => Turn.First; public override Vector3 Heart => box.position;
+        /// <summary>How many of the three parts he has back.</summary>
+        public int In { get { int n = 0; for (int i = 0; i < 3; i++) if ((Face.Value >> i & 1) != 0) n++; return n; } }
         public int Load(int i) => (int)(Values.Value >> (i * 8) & 255);
         public int Sum { get { int s = 0; for (int i = 0; i < levers.Length; i++) if ((On.Value >> i & 1) != 0) s += Load(i); return s; } }
 
+        void Awake() { rest = levers.Select(l => l.localPosition).ToArray(); shut = lid.localPosition; }
+        public override void OnNetworkSpawn() { jaw = Done.Value ? 1 : 0; }
         protected override void Begin()
         {
             Spread(fuses.ToList(), places.ToList()); var bag = pool.OrderBy(_ => Random.value).Take(levers.Length).ToArray(); ulong v = 0; for (int i = 0; i < bag.Length; i++) v |= (ulong)bag[i] << (i * 8); Values.Value = v;
-            // Three switches are the answer. Other sums that fit are just as good.
-            var pick = Enumerable.Range(0, bag.Length).OrderBy(_ => Random.value).Take(3); Need.Value = pick.Sum(i => bag[i]);
+            // Three teeth are the answer. Other sums that fit are just as good.
+            Need.Value = Enumerable.Range(0, bag.Length).OrderBy(_ => Random.value).Take(3).Sum(i => bag[i]);
         }
         void Update()
         {
-            if (!IsSpawned) return; for (int i = 0; i < inBox.Length; i++) if (inBox[i].activeSelf != (i < In.Value)) inBox[i].SetActive(i < In.Value);
-            for (int i = 0; i < levers.Length; i++) { bool on = (On.Value >> i & 1) != 0; levers[i].localRotation = Quaternion.RotateTowards(levers[i].localRotation, Quaternion.Euler(on ? -38 : 38, 0, 0), Time.deltaTime * 500f); loads[i].Text = Active.Value ? Load(i).ToString() : ""; }
-            need.Text = Active.Value ? "LOAD " + Need.Value : ""; now.Text = Active.Value ? "NOW " + Sum : ""; swing = Mathf.Lerp(swing, Need.Value > 0 ? Mathf.Clamp(Sum / (float)Need.Value, 0f, 1.6f) : 0f, Time.deltaTime * 5f); needle.localRotation = Quaternion.Euler(0, 0, 70f - swing * 70f + Mathf.Sin(Time.time * 31f) * (swing > 0.1f ? 0.8f : 0f)); mainLever.localRotation = Quaternion.RotateTowards(mainLever.localRotation, Quaternion.Euler(Done.Value ? -55 : 55, 0, 0), Time.deltaTime * 260f);
+            if (!IsSpawned) return; for (int i = 0; i < 3; i++) { bool on = Done.Value || (Face.Value >> i & 1) != 0; if (inFace[i].activeSelf != on) inFace[i].SetActive(on); }
+            for (int i = 0; i < levers.Length; i++) { bool on = (On.Value >> i & 1) != 0; levers[i].localPosition = Vector3.MoveTowards(levers[i].localPosition, rest[i] + (on ? new Vector3(0, 0.02f, 0.1f) : Vector3.zero), Time.deltaTime * 0.9f); loads[i].Text = Active.Value ? Load(i).ToString() : ""; }
+            need.Text = Done.Value ? "THANK YOU" : Active.Value && In >= 3 ? "HE WANTS " + Need.Value : Active.Value ? "HE WANTS HIS FACE" : ""; now.Text = Done.Value ? "NOW SMILE" : Active.Value && In >= 3 ? "HE HAS " + Sum : "";
+            jaw = Mathf.MoveTowards(jaw, Done.Value ? 1f : 0f, Time.deltaTime * 0.45f); bool closed = jaw < 1f; if (lid.gameObject.activeSelf != closed) lid.gameObject.SetActive(closed); lid.localPosition = shut + new Vector3(0, -1.55f * Mathf.SmoothStep(0, 1, jaw) + (Done.Value && closed ? Mathf.Sin(Time.time * 21f) * 0.03f : 0), 0);
         }
 
         public override void Lines(List<Line> l)
         {
-            l.Add(new Line("Find the fuses  " + In.Value + " of 3", In.Value >= 3)); l.Add(new Line("Put them into the fuse box in the boiler room", In.Value >= 3)); l.Add(new Line(In.Value >= 3 ? "Switch on breakers that add up to exactly " + Need.Value : "Set the breakers", Done.Value)); l.Add(new Line("Pull the main switch", Done.Value));
+            for (int i = 0; i < 3; i++) l.Add(new Line("Give Merry " + names[i] + " back", (Face.Value >> i & 1) != 0)); l.Add(new Line(In >= 3 ? "Push in the teeth that add up to exactly " + Need.Value : "Set his teeth", Done.Value)); l.Add(new Line("Honk his nose", Done.Value));
         }
         public override void Places(List<Vector3> into)
         {
-            var me = PlayerAvatar.Local; if (In.Value >= 3 || me != null && me.Has(ItemKind.Fuse) != null) { into.Add(box.position); return; } foreach (var f in fuses) if (!f.Gone.Value && f.Holder.Value == ulong.MaxValue) into.Add(f.transform.position);
+            var me = PlayerAvatar.Local; if (In >= 3 || me != null && me.Has(ItemKind.Fuse) != null) { into.Add(box.position); return; } foreach (var f in fuses) if (!f.Gone.Value && f.Holder.Value == ulong.MaxValue) into.Add(f.transform.position);
         }
 
-        // 0 the box, 10… the switches, 20 the main switch
-        public override string JobPrompt(int id, PlayerAvatar who) => id == 0 ? (In.Value < 3 ? "Put in a fuse" : null) : id == 20 ? "Pull the main switch" : (On.Value >> (id - 10) & 1) != 0 ? "Switch " + Load(id - 10) + " off" : "Switch " + Load(id - 10) + " on";
-        public override string JobBlocked(int id, PlayerAvatar who) => id == 0 ? (who.Has(ItemKind.Fuse) != null ? null : "You need a fuse") : In.Value < 3 ? "The box still needs " + (3 - In.Value) + (In.Value == 2 ? " fuse" : " fuses") : null;
-        public override float JobTime(int id) => id == 0 ? 0.8f : id == 20 ? 1f : 0f;
+        // 0 his face, 10… the teeth, 20 the nose
+        public override string JobPrompt(int id, PlayerAvatar who)
+        {
+            if (id == 0) { if (In >= 3) return null; var f = who.Has(ItemKind.Fuse); return f != null ? "Give him " + names[f.variant] : "Look at Merry"; }
+            if (In < 3) return null; return id == 20 ? "Honk his nose" : (On.Value >> (id - 10) & 1) != 0 ? "Pull tooth " + Load(id - 10) + " out" : "Push tooth " + Load(id - 10) + " in";
+        }
+        public override string JobBlocked(int id, PlayerAvatar who) => id == 0 && who.Has(ItemKind.Fuse) == null ? "He wants his eyes and his nose" : null;
+        public override float JobTime(int id) => id == 0 ? 0.8f : id == 20 ? 0.5f : 0f;
         public override void JobUse(int id, PlayerAvatar who)
         {
-            if (id == 0) { var f = who.Has(ItemKind.Fuse); if (f == null) return; f.ServerRemove(); In.Value++; SoundRpc("fuse", box.position, 1f); G.ServerNoise(box.position, 5f); return; }
-            if (id < 20) { On.Value ^= 1 << (id - 10); SoundRpc("switch", levers[id - 10].position, 1f); return; }
-            if (Sum == Need.Value) { SoundRpc("power_on", box.position, 1f); Finish(); return; }
-            // Too much or too little: the box trips, and everyone in the building hears it.
-            On.Value = 0; SoundRpc("trip", box.position, 1f); G.ServerNoise(box.position, 45f); G.ServerFlash(box.position, 9f); G.ServerCount("trips");
+            if (id == 0) { var f = who.Has(ItemKind.Fuse); if (f == null) return; int part = f.variant; f.ServerRemove(); Face.Value |= 1 << part; SoundRpc("pop", box.position + Vector3.up * 2f, 1f); G.ServerNoise(box.position, 5f); PartRpc(part, In); return; }
+            if (id < 20) { On.Value ^= 1 << (id - 10); ToothRpc(id - 10); return; }
+            SoundRpc("honk", box.position + Vector3.up, 1f); if (Sum == Need.Value) { SoundRpc("power_on", box.position, 1f); LaughRpc(); Finish(); return; }
+            // Too much or too little tickles. He sneezes, everybody in front of him flies, and everyone in the building hears it.
+            On.Value = 0; SneezeRpc(); G.ServerNoise(box.position, 45f); G.ServerFlash(box.position, 9f); G.ServerCount("trips");
+            foreach (var p in PlayerAvatar.Players) { var to = p.transform.position - box.position; to.y = 0; if (p.Gone || p.HiddenIn != null || to.magnitude > 6f || p.transform.position.z > box.position.z + 0.6f || p.transform.position.y > 2f) continue; p.ShoveRpc(new Vector3(to.x * 0.5f, 0, Mathf.Min(to.z, -1f)).normalized * Mathf.Lerp(9f, 4f, to.magnitude / 6f), to.magnitude < 3.4f); }
+        }
+        [Rpc(SendTo.Everyone)] void ToothRpc(int i) => Sfx.At("tooth", levers[i].position, 1f, 0.8f + i * 0.12f);
+        [Rpc(SendTo.Everyone)] void SneezeRpc() { Sfx.At("sneeze", box.position + Vector3.up * 0.4f); Sfx.At("trip", box.position, 0.5f); sneeze.Play(); }
+        [Rpc(SendTo.Everyone)] void PartRpc(int part, int count) => Speech.At(Speech.Merry, count >= 3 ? "Oh! There you are. Now my teeth." : part == 2 ? "I smell people." : "I see half of you.", voice, 18f);
+        [Rpc(SendTo.Everyone)] void LaughRpc() => Speech.At(Speech.Merry, "Ha ha ha ha! Good evening! The show is on!", voice, 40f);
+
+        public override int NextJob(PlayerAvatar who, int rank)
+        {
+            if (In < 3) return -1; if (rank > 0) return -2; int set = 0; for (int m = 1; m < 1 << levers.Length && set == 0; m++) { int s = 0; for (int i = 0; i < levers.Length; i++) if ((m >> i & 1) != 0) s += Load(i); if (s == Need.Value) set = m; }
+            for (int i = 0; i < levers.Length; i++) if (((On.Value ^ set) >> i & 1) != 0) return 10 + i; return 20;
         }
     }
 }

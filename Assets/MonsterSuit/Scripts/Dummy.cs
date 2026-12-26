@@ -11,9 +11,8 @@ namespace MonsterSuit
     {
         public static readonly List<Dummy> All = new List<Dummy>();
         /// <summary>stand, reach, twist, bow, cover, step, grab.</summary>
-        public GameObject[] poses; public GameObject pin;
-        public PinOrder order;
-        public readonly NetworkVariable<bool> Pin = new NetworkVariable<bool>(), Awake_ = new NetworkVariable<bool>();
+        public GameObject[] poses;
+        public readonly NetworkVariable<bool> Awake_ = new NetworkVariable<bool>();
         public readonly NetworkVariable<byte> Pose = new NetworkVariable<byte>();
         public readonly NetworkVariable<Vector3> Spot = new NetworkVariable<Vector3>(); public readonly NetworkVariable<float> Yaw = new NetworkVariable<float>();
         Vector3 home; float homeYaw, wait, ready; NavMeshPath path; byte homePose; int shown = -1; bool set;
@@ -28,10 +27,12 @@ namespace MonsterSuit
 
         void Update()
         {
-            if (!IsSpawned) return; if (shown != Pose.Value) { shown = Pose.Value; for (int i = 0; i < poses.Length; i++) poses[i].SetActive(i == shown); } transform.SetPositionAndRotation(Spot.Value, Quaternion.Euler(0, Yaw.Value, 0)); if (pin.activeSelf != Pin.Value) pin.SetActive(Pin.Value); if (IsServer) Think(Time.deltaTime);
+            if (!IsSpawned) return; if (shown != Pose.Value) { shown = Pose.Value; for (int i = 0; i < poses.Length; i++) poses[i].SetActive(i == shown); } transform.SetPositionAndRotation(Spot.Value, Quaternion.Euler(0, Yaw.Value, 0)); if (IsServer) Think(Time.deltaTime);
         }
 
         public void ServerWake() { Awake_.Value = true; wait = Random.Range(3f, 9f); }
+        /// <summary>Stands somewhere else from now on.</summary>
+        public void ServerHome(Vector3 at, float yaw) { home = Map.Ground(at); homeYaw = yaw; Spot.Value = home; Yaw.Value = yaw; }
         public void ServerSleep() => Awake_.Value = false;
 
         /// <summary>Someone's eyes are on it. Being almost seen counts as seen.</summary>
@@ -61,8 +62,8 @@ namespace MonsterSuit
 
         public override Vector3 Point => transform.position + Vector3.up * 1.25f;
         public override float Bias => 0.2f;
-        public override string Prompt(PlayerAvatar who) => Pin.Value && order.Active.Value ? "Pull out the pin" : null;
+        public override string Prompt(PlayerAvatar who) => null;
         public override float HoldTime(PlayerAvatar who) => 1.3f;
-        public override void ServerUse(PlayerAvatar who) { if (!Pin.Value) return; Pin.Value = false; order.ServerPulled(this); }
+        public override void ServerUse(PlayerAvatar who) { }
     }
 }

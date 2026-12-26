@@ -1,5 +1,60 @@
 # Changes
 
+## 0.3.0 - 2026-12-26
+
+**The night has a host now.**
+
+### The Costume Works, rebuilt around a theater
+- Twelve new rooms and areas: theater, stage, backstage, foyer, cloakroom, projection booth, film corridor, heads department, laundry, machine cellar and two yards outside, the scrapyard of heads and the graveyard of parade floats. One more room is not on the plan.
+- Merry, the giant head in the sewing hall, runs the lights. The first job is to give him his eyes and his nose back.
+- A slide through his mouth, a stage lift, and more loops between the rooms.
+- Red straps on the overhead rail: in your suit you can hang on and ride through the house. Whoever kicks while he looks falls off.
+- Rooms behind walls are no longer drawn.
+
+### Ten new jobs, picked at random
+- The understudy, the curtain, left behind, bloopers, burn the pattern, the last float, lost property, dress rehearsal, return to sender and spin cycle. Every one can be done alone.
+- Side quests: a hat for Gerald, five portraits, twelve golden buttons that become clothes for your player.
+
+### The show
+- Once a night Merry calls everybody to the stage. A good show mends a stitch. Nobody has to go.
+
+### Things that happen
+- Merry talks on the intercom, gives bad advice and knows your names. He stops when Mr. Hush is near.
+- A suit that dances behind you until you look, giant heads to wear, a machine that sells things, toys, foam, barrels, awards after the night.
+- Random events and four rare nights.
+- The audience wants autographs while you wait for the big door.
+- Nine old reels, eleven awards and twelve buttons to collect. They stay yours from night to night.
+- Everything funny stops as soon as somebody is hunted.
+
+### The drive
+- Billboards, a gas station, a float in a tree, a clown tunnel, a bus stop, and Merry on the roof with one eye that looks for you.
+- A blue moon behind quick clouds, drizzle, wind, and a fairground nobody can reach.
+
+### Look
+- One style for the whole game, Last matinee, written down in Docs/STYLE.md.
+- The display figures and the tailor's busts are men.
+- The game prepares its graphics while the menu is open, so the picture no longer stops for a moment when something appears for the first time.
+
+### Polish of the whole map, the drive and the grounds
+- New models for theater seats, coats, brick heaps, foam, planks, shipping containers, the parade floats, the scrapyard heads, film reels and the reception shelves.
+- Bounced light reaches the built game now, and fits both with and without power. Before, only the editor had it.
+- Walls, ceilings and floors look calmer. Nothing shines like metal that is not wet, glass or a mirror.
+- No open gap beside the big shutter, no bare wall ends in the yard, no missing brick on the front, and every doorway shows its door.
+- You could leave the map around the barriers at both ends of the back lane, and get stuck behind two machines. Both are closed.
+- Step sounds, collision and surfaces fit together everywhere.
+- Moonlight no longer shines through the roofs into the mist of closed rooms. Every room looks the same in all directions now.
+- Trees, plants, rocks, walls, floors and signs show their sharp pictures. Close branches looked like torn paper before, and more than 1,300 pieces were shown too blurry.
+- The projection booth has two real cinema projectors, a rewind bench and shelves of film tins. The cellar under the stage has painted scenery on a cart, rolled backdrops and coiled rope.
+- Gerald stands properly: his post and the crossbar are behind his shoulders, and he points with a gloved hand.
+- Going into the factory only by the forest path starts the night now. Before, the crew could get stuck there.
+- Old wooden boards backstage, rubbed paint on the floors of the figure store, boiler room and cellars, worn yellow markings in the loading dock, and drawer cabinets in the middle of the records room.
+- Carpets sound like carpets.
+- Things in your pockets can be put down with the drop key (Q). In Lost property a wrong coat no longer blocks the counter, and coats left over go back when the job is done. Before, wrong coats could make a night impossible to win.
+- In Dress rehearsal the giant head sits on an aisle seat instead of hanging above the middle of a row, and things put down near a chair no longer float.
+- Ceilings are solid. From the top of a shelf your head went through them before.
+- Pressed against an outside wall you no longer look through it. No gap under the brick wall, no sunk paving stones, no white rims around puddles.
+- After every rebuild the map checks itself: things that float, sink, cut through each other, hang the wrong way, hide a sign or block a way. A scripted walk tries every step, jump and climb a player could make.
+
 ## 0.2.0 - 2026-12-25
 
 **Playing together over the internet.**

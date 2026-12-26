@@ -8,7 +8,7 @@ namespace MonsterSuit
     public static class Stamp
     {
         /// <summary>Raise this whenever the messages between the computers change.</summary>
-        public const int Protocol = 2;
+        public const int Protocol = 3;
         public static string Version => AutoTest.Arg("-msversion") ?? Application.version;
         /// <summary>Different for every export. Empty in the editor, which may join everything of the same version.</summary>
         public static string Build { get { string b = AutoTest.Arg("-msbuild"); if (b != null) return b; b = Application.isEditor ? "" : Application.buildGUID; return b != null && b.Length > 6 ? b.Substring(0, 6) : ""; } }

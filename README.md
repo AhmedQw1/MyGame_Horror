@@ -2,23 +2,26 @@
 
 A co-op horror game for 1 to 4 players, made in Unity 6.
 
-You are a small crew that takes jobs in places nobody else wants to enter. The first job is a night shift at Hollow & Sons, a closed monster costume factory. Finish the work orders, get back to your car, and leave before six in the morning. Something on the overhead rail is working there too.
+You are a small crew that takes jobs in places nobody else wants to enter. The first job is a night shift at Hollow & Sons, a closed factory for monster costumes that was built around a theater. Merry, the giant head in the sewing hall, is glad to have you. Mr. Hush, on the overhead rail, is not. Finish the work orders, get back to your car, and leave before six in the morning.
 
-![The main menu](Docs/Pictures/menu.jpg)
+![The first look at the factory, with Merry on the roof](Docs/Pictures/factory.jpg)
 
 | | |
 |---|---|
 | ![The car on the forest road](Docs/Pictures/car.jpg) | ![Driving to the factory](Docs/Pictures/drive.jpg) |
-| ![Mr. Hush in the sewing hall](Docs/Pictures/mr-hush.jpg) | ![Empty suits on the rail](Docs/Pictures/sewing-hall.jpg) |
-| ![The furnace](Docs/Pictures/furnace.jpg) | ![A work order](Docs/Pictures/work-order.jpg) |
+| ![Merry in the sewing hall](Docs/Pictures/merry.jpg) | ![The show on the stage](Docs/Pictures/show.jpg) |
+| ![A parade of empty suits](Docs/Pictures/parade.jpg) | ![The audience in the theater](Docs/Pictures/theater.jpg) |
 
 ## How a night works
 
 1. **The drive.** One player drives through the forest, picked at random when you play with friends. The others look around, lean and use their flashlights.
-2. **The factory.** Everybody takes a monster suit from the car. The first order is always to bring the power back. After that you get three random orders out of five.
-3. **Mr. Hush.** He arrives on the rail, so you hear his hooks first. In your suit he thinks you belong there, but your air runs out and you cannot work or run. Stand completely still when he inspects you, or hide in a locker before he sees you.
-4. **Getting caught.** He hangs you on a hook. A friend can cut you down, or you tear yourself loose. After three tears you are out of the night.
-5. **The way out.** Open the big door, get everybody into the car, start the engine and drive. The night is won if at least one player gets out.
+2. **The factory.** Everybody takes a monster suit from the car. Merry is blind, and as long as he is, the house stays dark. So the first job is always to give him his eyes and his nose back. After that you get random jobs out of ten: copy poses on the stage in the dress rehearsal, find a customer's head in the hill of heads, wake up the last parade float, bring lost coats to the counter, and more. All of them can be done alone.
+3. **The show.** Once a night Merry calls everybody to the stage. Follow your light, freeze when the music stops and bow at the end, and he mends one of your stitches. Or stay away and work while the building is empty.
+4. **Mr. Hush.** He arrives on the rail, so you hear his hooks first. In your suit he thinks you belong there, but your air runs out and you cannot work or run. Stand completely still when he inspects you, or hide in a locker before he sees you.
+5. **Getting caught.** He hangs you on a hook. A friend can cut you down, or you tear yourself loose. After three tears you are out of the night.
+6. **The way out.** Open the big door, get everybody into the car, start the engine and drive. The night is won if at least one player gets out.
+
+No two nights are the same. Suits dance behind your back, furniture gets ideas, and about one night in twenty something is very wrong from the start. Twelve golden buttons are hidden for collectors.
 
 ## Controls
 
@@ -95,10 +98,10 @@ Average frames per second at 1080p on a laptop with a GTX 1650 Max-Q:
 
 | | Low | Medium | High | Ultra |
 |---|---|---|---|---|
-| In the factory | 110 | 93 | 69 | 15 |
-| On the forest road | 105 | 90 | 65 | 15 |
+| In the factory | 92 | 80 | 64 | 44 |
+| On the forest road (limited to 60) | 60 | 59 | 57 | 25 |
 
-The game picks a level by itself. Ultra needs a stronger card than this one.
+The game picks a level by itself. Ultra runs on this card, but it is meant for a stronger one.
 
 ## What is planned
 

@@ -41,6 +41,8 @@ namespace MonsterSuit
         float blend; bool blended; static float fittingRail = -1; AudioSource air, hum;
         /// <summary>Short messages on the screen: text and how long.</summary>
         public static event System.Action<string, float> Said;
+        /// <summary>A message that only this computer shows.</summary>
+        public static void Tell(string text, float seconds = 5f) => Said?.Invoke(text, seconds);
 
         /// <summary>The network clock runs on while you are alone and paused, so that time is taken off again.</summary>
         double paused;
@@ -118,7 +120,7 @@ namespace MonsterSuit
         {
             if (o == first) { Power.Value = true; PowerSince.Value = Now; firstVisit = Time.time + 16f; away = 999f; for (int i = 0; i < Rules.WorkersFirst; i++) Raise(); }
             else if (Current.Value < Orders.Value) { for (int i = 0; i < Rules.WorkersMore; i++) Raise(); stress = Mathf.Max(0, stress - 0.3f); }
-            if (o == last) return; Current.Value++; BellRpc(); var next = OrderAt(Current.Value); if (Current.Value >= Orders.Value) State.Value = Phase.Escape; next.ServerStart(); SayRpc("ORDER|" + next.title, 6f); Debug.Log("[MonsterSuit] order done: " + o.title + ", next: " + next.title);
+            if (o == last) return; Current.Value++; BellRpc(); var next = OrderAt(Current.Value); if (Current.Value >= Orders.Value) State.Value = Phase.Escape; next.ServerStart(); SayRpc("ORDER|" + next.title, 6f); Show.Me?.ServerOrderDone(Current.Value, Orders.Value); if (o != first) Intercom.Me?.ServerTopic("done"); Debug.Log("[MonsterSuit] order done: " + o.title + ", next: " + next.title);
         }
         [Rpc(SendTo.Everyone)] void BellRpc() => Sfx.Here("order_done");
 
@@ -152,7 +154,7 @@ namespace MonsterSuit
             {
                 stress = Mathf.Max(0, stress - dt * 0.03f); away -= dt; if (Rage && away > 1f) away = 1f; if (away > 0) return; var where = Rage ? ragePoint : Target(); now.ServerCome(where, Rage ? 4f : Mathf.Lerp(10f, 6.5f, Pressure)); visit = 0; hint = 16f; Debug.Log("[MonsterSuit] " + now.called + " comes, pressure " + Pressure.ToString("0.00")); return;
             }
-            visit += dt; stress = Mathf.Clamp(stress + dt * (chase ? 0.028f : near < 7f ? 0.02f : near < 14f ? 0.008f : -0.004f), 0f, 1.4f); hint -= dt; if (hint <= 0 && !chase) { hint = Mathf.Lerp(22f, 13f, Pressure); now.ServerArea(Target(), Mathf.Lerp(9f, 5.5f, Pressure)); }
+            if (Show.Busy) return; visit += dt; stress = Mathf.Clamp(stress + dt * (chase ? 0.028f : near < 7f ? 0.02f : near < 14f ? 0.008f : -0.004f), 0f, 1.4f); hint -= dt; if (hint <= 0 && !chase) { hint = Mathf.Lerp(22f, 13f, Pressure); now.ServerArea(Target(), Mathf.Lerp(9f, 5.5f, Pressure)); }
             if (!Rage && !chase && (stress > 1f || visit > rules.Visit(Pressure))) now.ServerSendAway();
         }
         /// <summary>A monster has left the building. Another one may come next time, if the map has more than one.</summary>
@@ -192,10 +194,10 @@ namespace MonsterSuit
         public void ServerDressed(PlayerAvatar p, bool on) { foreach (var m in Monster.All) if (m.IsSpawned) m.ServerDressed(p); }
         public void ServerSpotted(PlayerAvatar p) { }
         /// <summary>After he has taken someone, no scream brings him straight back.</summary>
-        float calmUntil; public void ServerCaught(PlayerAvatar p) { calmUntil = Time.time + Rules.Mercy; Caught.Value++; stress = 0.6f; rageUntil = Mathf.Min(rageUntil, Time.time + 6f); SayAllBut(p); }
+        float calmUntil; public void ServerCaught(PlayerAvatar p) { calmUntil = Time.time + Rules.Mercy; Caught.Value++; p.Hugs.Value++; Intercom.Me?.ServerTopic("caught", p); stress = 0.6f; rageUntil = Mathf.Min(rageUntil, Time.time + 6f); SayAllBut(p); }
         void SayAllBut(PlayerAvatar p) { if (PlayerAvatar.Players.Count > 1) SayRpc("CAUGHT|" + p.Called, 6f); }
         public void ServerLost(PlayerAvatar p) { if (PlayerAvatar.Players.Count > 1) SayRpc("LOST|" + p.Called, 7f); foreach (var w in workers) if (!w.Up.Value) { w.ServerRise(p.transform.position, (byte)(p.Number.Value % 3)); return; } }
-        public void ServerTaken(Item i, PlayerAvatar who) { if (i.kind == ItemKind.Pattern) ServerRage(12f, who.transform.position); }
+        public void ServerTaken(Item i, PlayerAvatar who) { if (i.kind == ItemKind.Pattern) ServerRage(12f, who.transform.position); var o = Order; if (o != null && o.IsSpawned && o.Active.Value) o.Taken(i, who); }
         public void ServerCount(string what) { if (what == "fooled") Fooled.Value++; else if (what == "failed") Failed.Value++; else if (what == "trips") Trips.Value++; }
         public void ServerSay(string text) => SayRpc(text, 5f);
         [Rpc(SendTo.Everyone)] void SayRpc(FixedString128Bytes text, float seconds) => Said?.Invoke(text.ToString(), seconds);

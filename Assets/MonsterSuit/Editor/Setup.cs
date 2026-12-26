@@ -46,8 +46,8 @@ namespace MonsterSuit.EditorTools
         /// <summary>One lamp layer for every room. The engine only looks at layers that have a name.</summary>
         public static void Layers()
         {
-            var s = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]); var list = s.FindProperty("m_RenderingLayers"); if (list.arraySize < 16) list.arraySize = 16; list.GetArrayElementAtIndex(14).stringValue = "Moving";
-            for (int i = 1; i < list.arraySize && i <= 13; i++) list.GetArrayElementAtIndex(i).stringValue = "Room " + Map.rooms[i - 1].name; s.ApplyModifiedPropertiesWithoutUndo();
+            var s = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]); var list = s.FindProperty("m_RenderingLayers"); if (list.arraySize < 31) list.arraySize = 31; list.GetArrayElementAtIndex(14).stringValue = "Moving";
+            list.GetArrayElementAtIndex(15).stringValue = "Own body"; foreach (var r in Map.rooms) if (r.index != 14) list.GetArrayElementAtIndex(r.index > 14 ? r.index + 1 : r.index).stringValue = "Room " + r.name; s.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static SerializedProperty Prop(SerializedObject s, string n) => s.FindProperty(n) ?? throw new System.Exception("no setting " + n);
@@ -62,13 +62,13 @@ namespace MonsterSuit.EditorTools
                 AssetDatabase.CopyAsset(from, path); r = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(path);
             }
             r.renderingMode = RenderingMode.ForwardPlus; r.depthPrimingMode = DepthPrimingMode.Auto; r.intermediateTextureMode = IntermediateTextureMode.Auto;
-            Add<ScreenSpaceAmbientOcclusion>(r); 
+            Add<ScreenSpaceAmbientOcclusion>(r); Add<StyleFeature>(r).shader = AssetDatabase.LoadAssetAtPath<Shader>(Art.Root + "/Shaders/Style.shader");
 #if VOLUMETRIC_FOG
             Add<VolumetricFogRendererFeature>(r);
 #endif
             Add<ScreenSpaceReflectionRendererFeature>(r); var decal = Add<DecalRendererFeature>(r); Remove<SurfaceCacheGIRendererFeature>(r);
             var s = new SerializedObject(decal); var set = s.FindProperty("m_Settings"); set.FindPropertyRelative("technique").intValue = 1; set.FindPropertyRelative("maxDrawDistance").floatValue = 30; s.ApplyModifiedPropertiesWithoutUndo();
-            EditorUtility.SetDirty(r); AssetDatabase.SaveAssets(); return r;
+            foreach (var f in r.rendererFeatures) EditorUtility.SetDirty(f); EditorUtility.SetDirty(r); AssetDatabase.SaveAssets(); return r;
         }
 
         static void Remove<T>(UniversalRendererData r) where T : ScriptableRendererFeature
@@ -121,11 +121,11 @@ namespace MonsterSuit.EditorTools
             var bend = Add<LensDistortion>(); bend.intensity.Override(0f);
             var blur = Add<MotionBlur>(); blur.intensity.Override(0f); blur.quality.Override(level > 2 ? MotionBlurQuality.High : MotionBlurQuality.Medium); blur.clamp.Override(0.03f);
             // Reads the bounced light a little in front of a wall, never behind it: no bright patches from the room next door.
-            var bounce = Add<ProbeVolumesOptions>(); bounce.normalBias.Override(0.3f); bounce.viewBias.Override(0.3f);
+            var bounce = Add<ProbeVolumesOptions>(); bounce.normalBias.Override(0.4f); bounce.viewBias.Override(0.3f);
             var ex = Add<ExposureVolume>(); ex.fixedExposure.Override(0f);
 #if VOLUMETRIC_FOG
             var fog = Add<FogVolumeComponent>(); fog.analyticFogEnabled.Override(level == 0); fog.analyticFogColor.Override(new Color(0.018f, 0.022f, 0.026f)); fog.analyticFogDensity.Override(0.03f);
-            fog.volumetricFogEnabled.Override(level > 0); fog.volumetricFogDensity.Override(0.035f); fog.volumetricFogAlbedo.Override(new Color(0.62f, 0.66f, 0.7f)); fog.anisotropy.Override(0.45f); fog.cutoffDistance.Override(34f); fog.volumeSliceCount.Override(new[] { 32, 40, 64, 96 }[level]); fog.screenResolutionPercentage.Override(new[] { 8f, 9f, 12.5f, 20f }[level]); fog.enableLightCookies.Override(level > 1); fog.volumetricFogMaximumHeight.Override(60f);
+            fog.volumetricFogEnabled.Override(level > 0); fog.volumetricFogDensity.Override(0.045f); fog.volumetricFogAlbedo.Override(new Color(0.62f, 0.66f, 0.7f)); fog.anisotropy.Override(0.6f); fog.cutoffDistance.Override(34f); fog.volumeSliceCount.Override(new[] { 32, 40, 64, 96 }[level]); fog.screenResolutionPercentage.Override(new[] { 8f, 9f, 12.5f, 20f }[level]); fog.enableLightCookies.Override(level > 1); fog.volumetricFogMaximumHeight.Override(60f);
 #endif
             var ssr = Add<ScreenSpaceReflectionVolumeSettings>(); ssr.mode.Override(level > 1 ? ScreenSpaceReflectionVolumeSettings.ReflectionMode.OpaquesOnly : ScreenSpaceReflectionVolumeSettings.ReflectionMode.Disabled); ssr.minimumSmoothness.Override(0.45f); ssr.smoothnessFadeStart.Override(0.62f); ssr.maxRayLength.Override(14f); ssr.maxRaySteps.Override(level > 2 ? 48 : 24); ssr.objectThickness.Override(0.12f); ssr.clampReflectedColor.Override(true); ssr.maxColorValue.Override(4f);
             EditorUtility.SetDirty(p); return p;

@@ -14,7 +14,7 @@ namespace MonsterSuit
         public override float HoldTime(PlayerAvatar who) => order.JobTime(id);
         public override bool KeepHeld => order.JobKeeps(id);
         public override float Progress => KeepHeld ? order.JobProgress(id) : -1f;
-        public override void ServerUse(PlayerAvatar who) => order.JobUse(id, who);
+        public override void ServerUse(PlayerAvatar who) { if (who.Jobs.Value < 250) who.Jobs.Value++; order.JobUse(id, who); }
         public override void ServerHold(PlayerAvatar who, bool on) => order.JobHold(id, who, on);
     }
 }

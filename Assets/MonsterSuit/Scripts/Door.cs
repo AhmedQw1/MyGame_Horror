@@ -20,6 +20,8 @@ namespace MonsterSuit
         public bool Shut => Side.Value == 0;
         /// <summary>What you see: the server's answer, or for the short moment until it arrives what it will most likely be.</summary>
         sbyte Seen => Time.time < guessUntil ? guess : Side.Value; public bool Closed => Seen == 0;
+        /// <summary>Shut, and no longer moving: nobody sees past it.</summary>
+        public bool Tight => Closed && angle == 0f && !StayOpen; [System.NonSerialized] public bool StayOpen;
         /// <summary>On your own computer the door moves at once. The server still decides, and if it says no, the door swings back.</summary>
         public void Guess(PlayerAvatar who, bool run = false) { if (IsServer || Locked.Value) return; guess = Closed ? Away(who.transform.position) : (sbyte)0; guessUntil = Time.time + 0.6f; pace = run ? 520f : 170f; }
         public override void OnNetworkSpawn() { Side.OnValueChanged += (_, __) => guessUntil = 0; angle = Side.Value * 96f; hinge.localRotation = Quaternion.Euler(0, angle, 0); }

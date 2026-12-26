@@ -14,7 +14,7 @@ namespace MonsterSuit
         public Puppet[] suits;
         public readonly NetworkVariable<bool> Up = new NetworkVariable<bool>();
         public readonly NetworkVariable<byte> Kind = new NetworkVariable<byte>();
-        /// <summary>0 walking, 1 at a machine, 2 staring, 3 screaming.</summary>
+        /// <summary>0 walking, 1 at a machine, 2 staring, 3 screaming, 5 on the way to the show, 6 in the audience, 7 dancing.</summary>
         public readonly NetworkVariable<byte> Doing = new NetworkVariable<byte>();
         public readonly NetworkVariable<ulong> Seen = new NetworkVariable<ulong>(ulong.MaxValue);
         NavMeshAgent agent; Transform station; float busy, notice, stare, quiet, stride; PlayerAvatar who; Vector3 lastPos; AudioSource rustle; byte shown = 255;
@@ -31,7 +31,21 @@ namespace MonsterSuit
         {
             Kind.Value = kind; var g = Map.Ground(at); transform.position = g; GetComponent<NetworkTransform>().Teleport(g, Quaternion.Euler(0, Random.value * 360, 0), transform.localScale); agent.enabled = true; agent.Warp(g); Up.Value = true; Doing.Value = 0; station = null; busy = Random.Range(0f, 2f);
         }
-        public void ServerFall() { agent.enabled = false; Up.Value = false; Doing.Value = 0; }
+        Transform place; float hurry;
+        /// <summary>A place in the theater until the show is over. Null sends it back to work.</summary>
+        public void ServerShow(Transform at)
+        {
+            if (!Up.Value) return; if (at != null) { place = at; hurry = Time.time + MonsterSuit.Show.Call + 4f; Doing.Value = 5; notice = 0; Seen.Value = ulong.MaxValue; station = null; agent.isStopped = false; agent.speed = 2.7f; agent.SetDestination(at.position); return; }
+            if (Doing.Value != 5 && Doing.Value != 6) return; var up = Map.Ground(place.position + place.right * (place.position.x < 0 ? 1.1f : -1.1f)); agent.enabled = true; agent.Warp(up); GetComponent<NetworkTransform>().Teleport(up, transform.rotation, transform.localScale); place = null; Doing.Value = 0; busy = Random.Range(0.5f, 3f);
+        }
+        void ToShow() { if (Doing.Value == 6) return; Doors(); var to = place.position - transform.position; to.y = 0; if (to.magnitude > 1.7f && Time.time < hurry) return; agent.enabled = false; GetComponent<NetworkTransform>().Teleport(place.position, place.rotation, transform.localScale); transform.SetPositionAndRotation(place.position, place.rotation); Doing.Value = 6; }
+        /// <summary>Disco. When it is over, the ones that nobody sees stand somewhere else.</summary>
+        public void ServerDance(bool on)
+        {
+            if (!Up.Value || Doing.Value == 5 || Doing.Value == 6) return; if (on) { Doing.Value = 7; notice = 0; agent.isStopped = true; Seen.Value = ulong.MaxValue; return; } if (Doing.Value != 7) return; Doing.Value = 0; agent.isStopped = false; station = null; busy = 1f; float near = 99f; foreach (var p in PlayerAvatar.Players) if (!p.Gone) near = Mathf.Min(near, Map.Far(p.transform.position, transform.position)); if (near < 9f) return;
+            for (int i = 0; i < 10; i++) { var s = G.stations[Random.Range(0, G.stations.Length)].position; near = 99f; foreach (var p in PlayerAvatar.Players) if (!p.Gone) near = Mathf.Min(near, Map.Far(p.transform.position, s)); if (near > 11f) { var g = Map.Ground(s); agent.Warp(g); GetComponent<NetworkTransform>().Teleport(g, transform.rotation, transform.localScale); return; } }
+        }
+        public void ServerFall() { agent.enabled = false; place = null; Up.Value = false; Doing.Value = 0; }
 
         void Update()
         {
@@ -40,7 +54,7 @@ namespace MonsterSuit
 
         void Think(float dt)
         {
-            quiet -= dt; PlayerAvatar see = null; float near = 99f;
+            if (place != null) { ToShow(); return; } if (Doing.Value == 7) { agent.isStopped = true; return; } quiet -= dt; PlayerAvatar see = null; float near = 99f;
             foreach (var p in PlayerAvatar.Players)
             {
                 if (p.Gone || p.Suit.Value || p.HiddenIn != null || Time.time < p.SafeUntil) continue; float d = Map.Far(p.transform.position, transform.position); float range = p.Low ? 6f : p.Torch.Value ? 15f : 11f; if (d > range || d > near) continue;
@@ -70,14 +84,14 @@ namespace MonsterSuit
 
         /// <summary>A noise close by: it stops and turns its head.</summary>
         public void ServerHear(Vector3 at, float range) { if (!Up.Value || Doing.Value > 1 || Map.Far(at, transform.position) > range * 0.7f || !IsServer) return; Doing.Value = 2; stare = 2.4f; var to = at - transform.position; to.y = 0; if (to.sqrMagnitude > 0.1f) turnTo = at; }
-        Vector3 turnTo;
+        Vector3 turnTo; Dance[] dances;
 
         [Rpc(SendTo.Everyone)] void ScreamRpc() { Sfx.At("worker_scream", transform.position + Vector3.up * 1.6f); Body.Act("zombie-yell", 1f, 2.4f); }
 
         void Show()
         {
-            var body = Body; if (IsServer && Doing.Value == 2 && Seen.Value == ulong.MaxValue && turnTo != Vector3.zero) Face(turnTo, 90f); if (shown != Doing.Value) { shown = Doing.Value; if (shown == 1) body.Hold(NetworkObjectId % 3 == 0 ? "sitting-writing" : NetworkObjectId % 3 == 1 ? "fixing-kneeling" : "interact", 0.8f); else if (shown == 2) body.Hold("idle-subtle", 0.15f); else body.Release(); if (shown == 1) body.Hold("interact", 0.7f); }
-            body.walk = "zombie-walk"; body.walkPace = 0.9f; body.idle = "zombie-idle"; PlayerAvatar p = null; if (Doing.Value >= 2) foreach (var q in PlayerAvatar.Players) if (q.NetworkObjectId == Seen.Value) p = q; body.watch = p != null ? p.Chest + Vector3.up * 0.3f : null; Sfx.Fade(rustle, Doing.Value == 1 ? 1f : 0.35f);
+            var body = Body; if (IsServer && Doing.Value == 2 && Seen.Value == ulong.MaxValue && turnTo != Vector3.zero) Face(turnTo, 90f); if (shown != Doing.Value) { shown = Doing.Value; if (shown == 1) body.Hold(NetworkObjectId % 3 == 0 ? "sitting-writing" : NetworkObjectId % 3 == 1 ? "fixing-kneeling" : "interact", 0.8f); else if (shown == 2) body.Hold("idle-subtle", 0.15f); else body.Release(); if (shown == 1) body.Hold("interact", 0.7f); if (shown == 6) body.Hold("sitting-idle", 0.7f); } if (dances == null) { dances = new Dance[suits.Length]; for (int i = 0; i < suits.Length; i++) dances[i] = suits[i].GetComponent<Dance>(); } var step_ = dances[Kind.Value % suits.Length]; if (step_ != null) { step_.power = Doing.Value == 7 ? 1f : 0f; step_.style = (int)(NetworkObjectId % 3); } body.transform.localPosition = Vector3.up * (Nonsense.Lift * 0.55f);
+            body.walk = "zombie-walk"; body.walkPace = 0.9f; body.runFrom = 2.2f; body.run = "zombie-run"; body.runPace = 3f; body.idle = "zombie-idle"; PlayerAvatar p = null; if (Doing.Value >= 2) foreach (var q in PlayerAvatar.Players) if (q.NetworkObjectId == Seen.Value) p = q; body.watch = p != null ? p.Chest + Vector3.up * 0.3f : null; Sfx.Fade(rustle, Doing.Value == 1 ? 1f : 0.35f);
             var step = transform.position - lastPos; step.y = 0; lastPos = transform.position; if (step.magnitude > 1f) return; stride += step.magnitude; if (stride > 0.8f) { stride = 0; Sfx.At("step_suit", transform.position + Vector3.up * 0.1f, 0.6f, 0.85f); }
         }
     }

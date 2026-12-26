@@ -25,6 +25,10 @@ namespace MonsterSuit
         // gameplay and comfort
         public float bob = 0.7f, shake = 1f, textSize = 0.5f; public bool hints = true, captions = false, calmLights = false, softScares = false, dot = true, dyeNames = false;
         public string name = "";
+        /// <summary>Golden buttons that were found, one bit for each, and what you wear on your head because of them.</summary>
+        public int buttons, wear;
+        /// <summary>The old reels you have seen and the awards you got, one bit for each.</summary>
+        public int reels, awards;
         public bool taught;
         // playing together
         /// <summary>How others know you: a number made up on the first start. See Card.</summary>

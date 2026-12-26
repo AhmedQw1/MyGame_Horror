@@ -46,8 +46,13 @@ namespace MonsterSuit
             if (a.thumb.sqrMagnitude > 0.02f && a.fingers.Count >= 3) { var t1 = a.fingers[a.fingers.Count - 3].t; var t3 = a.fingers[a.fingers.Count - 1].t; t1.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(t3.position - t1.position, q * a.thumb.normalized), Mathf.Clamp01(a.thumb.magnitude)) * t1.rotation; }
         }
 
+        bool? under;
+        /// <summary>Under a roof the light comes from the points of bounced light in the building, outside from the sky.</summary>
+        void Air() { bool roof = Sight.Roof(transform.position); if (under == roof) return; under = roof; foreach (var r in GetComponentsInChildren<Renderer>(true)) r.lightProbeUsage = roof ? UnityEngine.Rendering.LightProbeUsage.BlendProbes : UnityEngine.Rendering.LightProbeUsage.Off; }
+
         void LateUpdate()
         {
+            Air();
             if (owner == null || left == null) return; if (BoardView.Page != null && paper != null && paper.sharedMaterial.mainTexture != BoardView.Page) { var pm = paper.material; pm.mainTexture = BoardView.Page; pm.SetTexture("_EmissionMap", BoardView.Page); pm.SetColor("_EmissionColor", Color.white * 0.16f); } float dt = Time.deltaTime; bool suit = owner.Suit.Value; if (suit != wasSuit) { wasSuit = suit; skin.sharedMaterial = suit && furs.Length > 0 ? furs[owner.Number.Value % 3 % furs.Length] : bare; }
             var item = owner.InHand; bool light = owner.Torch.Value && !owner.Gone, dress = owner.DressPart > 0, order = owner.OrderUp && !owner.Gone && !owner.Scared, work = owner.Busy.Value && owner.Target != null, both = item != null, hang = owner.State.Value == Fate.Hook; bool any = light || dress || order || work || both || hang;
             shown = Mathf.MoveTowards(shown, any ? 1f : 0f, dt * 4f); bool on = shown > 0.01f && !owner.Scared && !owner.Riding && owner.InPlay && (owner.HiddenIn == null || owner.HiddenIn.hook); if (rig.gameObject.activeSelf != on) rig.gameObject.SetActive(on); torch.gameObject.SetActive(on && light && !both); board.gameObject.SetActive(on && (order || left.at.y > -0.5f && boardUp)); boardUp = order || boardUp && left.at.y > -0.5f;
@@ -72,5 +77,7 @@ namespace MonsterSuit
         public void PlaceTorch() { var grip = (right.hand.position + right.fingers[3].t.position) * 0.5f; torch.SetPositionAndRotation(grip + transform.rotation * right.Palm * 0.032f, transform.rotation); }
         public void PlaceBoard(Vector3 at, Vector3 turn) { board.SetPositionAndRotation(left.hand.position + transform.TransformVector(at), transform.rotation * Quaternion.Euler(turn)); }
         bool boardUp;
+        /// <summary>Dye on your own hands, or none.</summary>
+        public void Stain(Color? c) { if (skin == null) return; if (!c.HasValue) { skin.SetPropertyBlock(null); return; } var b = new MaterialPropertyBlock(); b.SetColor("_BaseColor", c.Value * 1.9f); skin.SetPropertyBlock(b); }
     }
 }

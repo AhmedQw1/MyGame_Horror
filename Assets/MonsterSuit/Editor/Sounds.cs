@@ -11,7 +11,7 @@ namespace MonsterSuit.EditorTools
     {
         // name | slider | volume | how far in metres | caption
         const string Table = @"
-click|E|.7|8|
+click|E|1|8|
 no|E|.6|8|
 pick_small|E|.7|10|
 pick_big|E|.8|14|
@@ -28,6 +28,12 @@ door_pound|M|1|34|Pounding on a door
 step|E|.42|13|
 step_suit|E|.5|11|
 step_metal|E|.5|18|
+step_wood|E|.55|14|
+step_tile|E|.42|14|
+step_soft|E|.45|9|
+step_gravel|E|.42|15|
+step_grass|E|.42|11|
+step_dirt|E|.5|11|
 land|E|.6|14|
 zip_on|E|.8|8|
 zip_off|E|.8|8|
@@ -64,7 +70,7 @@ drain|E|.7|18|
 tape|E|.5|9|
 tape_in|E|.7|12|
 knock|E|1|16|Knock
-dial|E|.6|9|
+dial|E|1|12|
 safe_open|E|.9|20|Safe opens
 safe_no|E|.9|26|Safe stays shut
 fire|E|.6|14|
@@ -97,7 +103,38 @@ radio_talk|E|.6|10|
 night_forest|A|.8|0|
 paper|E|.7|8|
 van_bang|M|1|40|He hits the car
-crash|E|.9|40|";
+crash|E|.9|40|
+fall|E|.8|16|Somebody falls over
+bonk|E|.8|16|Bonk
+honk|E|.75|22|Honk
+speaker_off|E|.8|24|The speakers go quiet
+pop|E|.8|16|Pop
+tooth|E|.85|20|
+sneeze|M|1|45|Merry sneezes
+splash|E|.9|22|Splash
+applause|M|.85|34|The empty seats applaud
+boo|M|.8|34|Somebody boos
+projector|E|.6|16|The projector runs
+film_roll|E|.7|14|
+hush_film|M|.9|34|Hush
+bell_desk|E|.8|24|Desk bell
+organ|E|.85|48|The organ on the float
+drum|E|.6|18|
+drum_stop|E|.8|22|The drum stops
+found|U|.7|0|
+squeak|E|.75|15|Squeak
+cushion|E|.9|24|A rude noise
+chime|A|.8|0|Ding dong
+vend|E|.8|18|
+disco|E|.85|36|Disco music
+fanfare|E|.85|44|Fanfare
+gravity|E|.8|34|Something lets go
+boxes|E|.85|24|Boxes fall over
+barrel|E|.7|20|Rolling barrel
+wind|A|.6|0|
+train|A|.7|0|A train far away
+rain|A|.5|0|
+rain_roof|A|.5|0|";
 
         [MenuItem("Monster Suit/Rebuild the sound book")]
         public static void Build()
@@ -107,7 +144,7 @@ crash|E|.9|40|";
             foreach (var line in Table.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0))
             {
                 var c = line.Split('|'); var mine = all.Where(f => { var n = Path.GetFileNameWithoutExtension(f); return n == c[0] || n.StartsWith(c[0] + "_") && int.TryParse(n.Substring(c[0].Length + 1), out _); }).ToArray(); if (mine.Length == 0) Debug.LogError("[MonsterSuit] no recording for " + c[0]); foreach (var f in mine) used.Add(f);
-                var e = new SoundBook.Entry { name = c[0], bus = c[1] == "M" ? Bus.Monsters : c[1] == "A" ? Bus.Ambience : c[1] == "U" ? Bus.Music : Bus.Effects, volume = float.Parse(c[2], System.Globalization.CultureInfo.InvariantCulture), range = float.Parse(c[3], System.Globalization.CultureInfo.InvariantCulture), caption = c[4], wobble = c[0] == "knock" || c[0].StartsWith("ui_") || c[0].StartsWith("end_") || c[0] == "order_done" || c[0] == "clock_in" ? 0f : 0.05f };
+                var e = new SoundBook.Entry { name = c[0], bus = c[1] == "M" ? Bus.Monsters : c[1] == "A" ? Bus.Ambience : c[1] == "U" ? Bus.Music : Bus.Effects, volume = float.Parse(c[2], System.Globalization.CultureInfo.InvariantCulture), range = float.Parse(c[3], System.Globalization.CultureInfo.InvariantCulture), caption = c[4], wobble = c[0] == "knock" || c[0].StartsWith("ui_") || c[0].StartsWith("end_") || c[0] == "order_done" || c[0] == "clock_in" || c[0] is "tooth" or "organ" or "disco" or "fanfare" or "chime" or "bell_desk" or "found" ? 0f : 0.05f };
                 e.clips = mine.Select(AssetDatabase.LoadAssetAtPath<AudioClip>).ToArray(); list.Add(e);
             }
             foreach (var f in all) if (!used.Contains(f)) Debug.LogError("[MonsterSuit] recording without an entry: " + f); book.entries = list.ToArray(); EditorUtility.SetDirty(book); AssetDatabase.SaveAssets(); Debug.Log("[MonsterSuit] sound book: " + list.Count + " sounds, " + used.Count + " recordings");

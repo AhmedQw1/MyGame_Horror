@@ -19,7 +19,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 55bd1dfd3a1467347b8b1cac3c42dea2, type: 3}
     - {fileID: 8300000, guid: 09b8cef26d0ce2a48a8b13f78c5a9f49, type: 3}
     bus: 0
-    volume: 0.7
+    volume: 1
     range: 8
     wobble: 0.05
     caption: 
@@ -175,6 +175,73 @@ MonoBehaviour:
     bus: 0
     volume: 0.5
     range: 18
+    wobble: 0.05
+    caption: 
+  - name: step_wood
+    clips:
+    - {fileID: 8300000, guid: 4d3c31a7ab3b71648a9a60ba9c8d6dd9, type: 3}
+    - {fileID: 8300000, guid: 5b121539f9adbb6479349d4b6085b943, type: 3}
+    - {fileID: 8300000, guid: ff31aeee33133e54e8978e844ac03043, type: 3}
+    - {fileID: 8300000, guid: 1d29dd0a4eed0b949871a87ffe368400, type: 3}
+    - {fileID: 8300000, guid: be99f4dcf0ca5954bb4d23048dededf6, type: 3}
+    bus: 0
+    volume: 0.55
+    range: 14
+    wobble: 0.05
+    caption: 
+  - name: step_tile
+    clips:
+    - {fileID: 8300000, guid: e41454acdc025dd4d9856f9a6f25da56, type: 3}
+    - {fileID: 8300000, guid: b8d09a9790c406a4c841ececdb1d2018, type: 3}
+    - {fileID: 8300000, guid: 9449efe93d5dc57488b06f6716a77acc, type: 3}
+    - {fileID: 8300000, guid: dc8a376dce41e6541bf802c3fc722d7e, type: 3}
+    bus: 0
+    volume: 0.42
+    range: 14
+    wobble: 0.05
+    caption: 
+  - name: step_soft
+    clips:
+    - {fileID: 8300000, guid: fa3a642b97d6f8446b373f72448507fd, type: 3}
+    - {fileID: 8300000, guid: 394c2d08dee731e4b94bf5f543c31882, type: 3}
+    - {fileID: 8300000, guid: 5724d21b6a24dac4bb43c4b328960281, type: 3}
+    - {fileID: 8300000, guid: e75fdb319d48b3f4f823a5fb83c6c890, type: 3}
+    bus: 0
+    volume: 0.45
+    range: 9
+    wobble: 0.05
+    caption: 
+  - name: step_gravel
+    clips:
+    - {fileID: 8300000, guid: df8b9c6d76129c948972307ff1b6ca8e, type: 3}
+    - {fileID: 8300000, guid: 82794d2ac03c16b4fa106cd4f848d09a, type: 3}
+    - {fileID: 8300000, guid: 0130e7c54b2b54b4ca04b6d059e2f85f, type: 3}
+    - {fileID: 8300000, guid: 3acab833863b5d0478132d3de756b337, type: 3}
+    bus: 0
+    volume: 0.42
+    range: 15
+    wobble: 0.05
+    caption: 
+  - name: step_grass
+    clips:
+    - {fileID: 8300000, guid: 9cb40867748b93f4f93d318026c554c2, type: 3}
+    - {fileID: 8300000, guid: dc7135144804a3e4c81cd867d32612e5, type: 3}
+    - {fileID: 8300000, guid: a602d820ab8dcdc41adbcd5596d76ed6, type: 3}
+    - {fileID: 8300000, guid: 5c14b8515e493e64aa8ee17a2fb39e6c, type: 3}
+    bus: 0
+    volume: 0.42
+    range: 11
+    wobble: 0.05
+    caption: 
+  - name: step_dirt
+    clips:
+    - {fileID: 8300000, guid: 2be3f22148e8d4f4890647993f08b05c, type: 3}
+    - {fileID: 8300000, guid: 2b551cd935ead62458dde3c16c6eab0b, type: 3}
+    - {fileID: 8300000, guid: 6005cf21f2ce4cb4f9901a5b385e4617, type: 3}
+    - {fileID: 8300000, guid: b261159fb4918b44582f380b0f73a275, type: 3}
+    bus: 0
+    volume: 0.5
+    range: 11
     wobble: 0.05
     caption: 
   - name: land
@@ -494,8 +561,8 @@ MonoBehaviour:
     - {fileID: 8300000, guid: ba593c3e2c34b5d4f870c1b7523b49d1, type: 3}
     - {fileID: 8300000, guid: e2223408da24fcf4cae7a705c08d399f, type: 3}
     bus: 0
-    volume: 0.6
-    range: 9
+    volume: 1
+    range: 12
     wobble: 0.05
     caption: 
   - name: safe_open
@@ -773,5 +840,271 @@ MonoBehaviour:
     bus: 0
     volume: 0.9
     range: 40
+    wobble: 0.05
+    caption: 
+  - name: fall
+    clips:
+    - {fileID: 8300000, guid: b825219ca3dc9a244b590cdf67ddf326, type: 3}
+    - {fileID: 8300000, guid: 315d549b64d84ad41b21c0319443e4f1, type: 3}
+    - {fileID: 8300000, guid: 61515957bf94865499fa4d8cff803eca, type: 3}
+    bus: 0
+    volume: 0.8
+    range: 16
+    wobble: 0.05
+    caption: Somebody falls over
+  - name: bonk
+    clips:
+    - {fileID: 8300000, guid: b65d3c7341644e3408bddf5dfec0ff64, type: 3}
+    - {fileID: 8300000, guid: e9e6cebb5b775d54289dad754d626cdb, type: 3}
+    - {fileID: 8300000, guid: 6580c67d0f168a0408c81bc8f01e4e22, type: 3}
+    bus: 0
+    volume: 0.8
+    range: 16
+    wobble: 0.05
+    caption: Bonk
+  - name: honk
+    clips:
+    - {fileID: 8300000, guid: 48c9f7a6f3d2bd344a70da1c18c8d81e, type: 3}
+    - {fileID: 8300000, guid: 5c3c1ae543963d64daf2eda8e0954561, type: 3}
+    - {fileID: 8300000, guid: 351198dad5780c947914719fd082bf18, type: 3}
+    - {fileID: 8300000, guid: 8726485914f65894bb9d211a9779b814, type: 3}
+    bus: 0
+    volume: 0.75
+    range: 22
+    wobble: 0.05
+    caption: Honk
+  - name: speaker_off
+    clips:
+    - {fileID: 8300000, guid: 19b0823043be9f34cb3daa8ed2ea43b8, type: 3}
+    bus: 0
+    volume: 0.8
+    range: 24
+    wobble: 0.05
+    caption: The speakers go quiet
+  - name: pop
+    clips:
+    - {fileID: 8300000, guid: d05230ed91097554eb54751327769e9d, type: 3}
+    - {fileID: 8300000, guid: 90143b81f21532e4d97ac0bcf1e410c5, type: 3}
+    - {fileID: 8300000, guid: 8b3dae8e53541e94e980ee5a11aa1fe1, type: 3}
+    bus: 0
+    volume: 0.8
+    range: 16
+    wobble: 0.05
+    caption: Pop
+  - name: tooth
+    clips:
+    - {fileID: 8300000, guid: 765424ba2d90fda49ae7750a6e62ee66, type: 3}
+    bus: 0
+    volume: 0.85
+    range: 20
+    wobble: 0
+    caption: 
+  - name: sneeze
+    clips:
+    - {fileID: 8300000, guid: b198d548a18ef80429c400a89d7e7947, type: 3}
+    bus: 1
+    volume: 1
+    range: 45
+    wobble: 0.05
+    caption: Merry sneezes
+  - name: splash
+    clips:
+    - {fileID: 8300000, guid: 7d68e0fcb930de44cb7b519a8ecb17ad, type: 3}
+    - {fileID: 8300000, guid: 67ac41c2a163ee9498b8585c02ca262f, type: 3}
+    bus: 0
+    volume: 0.9
+    range: 22
+    wobble: 0.05
+    caption: Splash
+  - name: applause
+    clips:
+    - {fileID: 8300000, guid: cbed308dca64e754586a36bbc89f1366, type: 3}
+    - {fileID: 8300000, guid: c7c0ff09ef3834343aeb90579ac661e5, type: 3}
+    bus: 1
+    volume: 0.85
+    range: 34
+    wobble: 0.05
+    caption: The empty seats applaud
+  - name: boo
+    clips:
+    - {fileID: 8300000, guid: 9fd0836386df0864b906a5bf6a85995c, type: 3}
+    bus: 1
+    volume: 0.8
+    range: 34
+    wobble: 0.05
+    caption: Somebody boos
+  - name: projector
+    clips:
+    - {fileID: 8300000, guid: 57345daf20410f14f8e7be86a98419c8, type: 3}
+    bus: 0
+    volume: 0.6
+    range: 16
+    wobble: 0.05
+    caption: The projector runs
+  - name: film_roll
+    clips:
+    - {fileID: 8300000, guid: eb5c1fe0abe6d3647a978d6cc22feebe, type: 3}
+    bus: 0
+    volume: 0.7
+    range: 14
+    wobble: 0.05
+    caption: 
+  - name: hush_film
+    clips:
+    - {fileID: 8300000, guid: 639b980ebe16dae42ba9a972cf7af165, type: 3}
+    - {fileID: 8300000, guid: cc5e5be4aa558e543babed9c92d04f12, type: 3}
+    - {fileID: 8300000, guid: 5566dd0ed3430ec4094b96e04b5f8a59, type: 3}
+    bus: 1
+    volume: 0.9
+    range: 34
+    wobble: 0.05
+    caption: Hush
+  - name: bell_desk
+    clips:
+    - {fileID: 8300000, guid: eac62d7e6cf5adc40a56f02b4a35b243, type: 3}
+    bus: 0
+    volume: 0.8
+    range: 24
+    wobble: 0
+    caption: Desk bell
+  - name: organ
+    clips:
+    - {fileID: 8300000, guid: b0200af5887ecb54bb5d1d44d3cd70f3, type: 3}
+    bus: 0
+    volume: 0.85
+    range: 48
+    wobble: 0
+    caption: The organ on the float
+  - name: drum
+    clips:
+    - {fileID: 8300000, guid: 7673aafba8a5c844992ef16e90998886, type: 3}
+    bus: 0
+    volume: 0.6
+    range: 18
+    wobble: 0.05
+    caption: 
+  - name: drum_stop
+    clips:
+    - {fileID: 8300000, guid: 0c94dd53e4b385749828796ffcbb30f6, type: 3}
+    bus: 0
+    volume: 0.8
+    range: 22
+    wobble: 0.05
+    caption: The drum stops
+  - name: found
+    clips:
+    - {fileID: 8300000, guid: cae05461bde1f804ba51aa9b1f14e0e1, type: 3}
+    bus: 3
+    volume: 0.7
+    range: 0
+    wobble: 0
+    caption: 
+  - name: squeak
+    clips:
+    - {fileID: 8300000, guid: df16759982dc39448b385a26ccafb573, type: 3}
+    - {fileID: 8300000, guid: 91158920dd91fd549aaf4c5a7253e8a3, type: 3}
+    - {fileID: 8300000, guid: 3deaaa8602ebd6f4bbf6e4581321c8c8, type: 3}
+    bus: 0
+    volume: 0.75
+    range: 15
+    wobble: 0.05
+    caption: Squeak
+  - name: cushion
+    clips:
+    - {fileID: 8300000, guid: 18ba6b7108d352244ad3bf695d1d8d65, type: 3}
+    - {fileID: 8300000, guid: 1df9fad38b8ead04eb1c7982097cda69, type: 3}
+    - {fileID: 8300000, guid: 0575ea97ece53164ea597ab69c06a331, type: 3}
+    bus: 0
+    volume: 0.9
+    range: 24
+    wobble: 0.05
+    caption: A rude noise
+  - name: chime
+    clips:
+    - {fileID: 8300000, guid: c2ce314155bfd094da99a880c11b5e78, type: 3}
+    bus: 2
+    volume: 0.8
+    range: 0
+    wobble: 0
+    caption: Ding dong
+  - name: vend
+    clips:
+    - {fileID: 8300000, guid: 2a1396af0b5a3e143ad7751e1c85620c, type: 3}
+    bus: 0
+    volume: 0.8
+    range: 18
+    wobble: 0.05
+    caption: 
+  - name: disco
+    clips:
+    - {fileID: 8300000, guid: 7a7285d1ed8308147a33b32aba5e507e, type: 3}
+    bus: 0
+    volume: 0.85
+    range: 36
+    wobble: 0
+    caption: Disco music
+  - name: fanfare
+    clips:
+    - {fileID: 8300000, guid: fb17ab9c75623e14589c168d2985cde8, type: 3}
+    bus: 0
+    volume: 0.85
+    range: 44
+    wobble: 0
+    caption: Fanfare
+  - name: gravity
+    clips:
+    - {fileID: 8300000, guid: b442c84a738c2284e906f93c2e671d45, type: 3}
+    bus: 0
+    volume: 0.8
+    range: 34
+    wobble: 0.05
+    caption: Something lets go
+  - name: boxes
+    clips:
+    - {fileID: 8300000, guid: 6d75d2e43677e124e81340e79af0397a, type: 3}
+    - {fileID: 8300000, guid: 7e3a67fa14a619f4ca7907940ace81c8, type: 3}
+    bus: 0
+    volume: 0.85
+    range: 24
+    wobble: 0.05
+    caption: Boxes fall over
+  - name: barrel
+    clips:
+    - {fileID: 8300000, guid: 3ef88624370a29943a15d3cc098af3bf, type: 3}
+    bus: 0
+    volume: 0.7
+    range: 20
+    wobble: 0.05
+    caption: Rolling barrel
+  - name: wind
+    clips:
+    - {fileID: 8300000, guid: a601dcf846994b44985841889d416178, type: 3}
+    bus: 2
+    volume: 0.6
+    range: 0
+    wobble: 0.05
+    caption: 
+  - name: train
+    clips:
+    - {fileID: 8300000, guid: 15389865c7748d8458e164f7f1d2a2b1, type: 3}
+    bus: 2
+    volume: 0.7
+    range: 0
+    wobble: 0.05
+    caption: A train far away
+  - name: rain
+    clips:
+    - {fileID: 8300000, guid: 331e0382e7bb3604f9cdbe85d5467526, type: 3}
+    bus: 2
+    volume: 0.5
+    range: 0
+    wobble: 0.05
+    caption: 
+  - name: rain_roof
+    clips:
+    - {fileID: 8300000, guid: ed88c170aa8d61946995481c8aea261b, type: 3}
+    bus: 2
+    volume: 0.5
+    range: 0
     wobble: 0.05
     caption: 

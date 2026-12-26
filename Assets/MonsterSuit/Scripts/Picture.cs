@@ -58,7 +58,7 @@ namespace MonsterSuit
             var blur = Part<MotionBlur>(); blur.intensity.Override(o.blur * 0.6f); blur.clamp.Override(0.03f);
             var ssr = Part<ScreenSpaceReflectionVolumeSettings>(); ssr.mode.Override(o.mirrors > 0 ? ScreenSpaceReflectionVolumeSettings.ReflectionMode.OpaquesOnly : ScreenSpaceReflectionVolumeSettings.ReflectionMode.Disabled); ssr.maxRaySteps.Override(o.mirrors > 1 ? 48 : 24);
 #if VOLUMETRIC_FOG
-            var fog = Part<FogVolumeComponent>(); fog.volumetricFogEnabled.Override(o.fog > 0); fog.analyticFogEnabled.Override(o.fog == 0); fog.volumeSliceCount.Override(new[] { 32, 40, 64, 96 }[o.fog]); fog.screenResolutionPercentage.Override(new[] { 8f, 9f, 12.5f, 20f }[o.fog]); fog.enableLightCookies.Override(o.fog > 1);
+            var fog = Part<FogVolumeComponent>(); fog.volumetricFogEnabled.Override(o.fog > 0); fog.analyticFogEnabled.Override(o.fog == 0); fog.volumeSliceCount.Override(new[] { 32, 40, 64, 72 }[o.fog]); fog.screenResolutionPercentage.Override(new[] { 8f, 9f, 12.5f, 14f }[o.fog]); fog.enableLightCookies.Override(o.fog > 1);
 #endif
             var ao = Part<ScreenSpaceAmbientOcclusionVolumeOverride>(); AO(ao, o.contact);
         }

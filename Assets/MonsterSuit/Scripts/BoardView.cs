@@ -9,7 +9,7 @@ namespace MonsterSuit
     public class BoardView : MonoBehaviour
     {
         public static RenderTexture Page { get; private set; }
-        UIDocument doc; Label head, title, why, tip, foot; VisualElement list, swatch; string shown = ""; readonly List<Line> lines = new List<Line>();
+        UIDocument doc; Label head, title, why, tip, foot; VisualElement list, swatch; string shown = ""; readonly List<Line> lines = new List<Line>(), side = new List<Line>(), show = new List<Line>();
 
         void Start()
         {
@@ -21,9 +21,9 @@ namespace MonsterSuit
         void LateUpdate()
         {
             var g = GameDirector.Instance; var me = PlayerAvatar.Local; if (g == null || me == null || !me.OrderUp || !g.IsSpawned) return; var o = g.Order; string pocket = Pocket(me), all; lines.Clear();
-            if (o == null) { lines.Add(new Line(g.first.title, false)); lines.Add(new Line("Finish " + (g.Orders.Value - 1) + " more orders", false)); lines.Add(new Line("Leave through the loading dock before 6 AM", false)); lines.Add(new Line("Wear your suit when he walks", false)); all = "lobby"; } else { o.Lines(lines); all = o.title; } foreach (var l in lines) all += l.text + l.done; all += pocket + Clock(g); if (all == shown) return; shown = all;
+            if (o == null) { lines.Add(new Line(g.first.title, false)); lines.Add(new Line("Finish " + (g.Orders.Value - 1) + " more orders", false)); lines.Add(new Line("Leave through the loading dock before 6 AM", false)); lines.Add(new Line("Wear your suit when he walks", false)); all = "lobby"; } else { o.Lines(lines); all = o.title; } if (g.Power.Value && g.State.Value == Phase.Night) { side.Clear(); foreach (var q in SideQuest.All) if (q.IsSpawned && q.Active.Value) q.Lines(side); if (Show.Busy) { Show.Me.Lines(show); side.InsertRange(0, show); show.Clear(); } } else side.Clear(); foreach (var l in side) all += l.text + l.done; foreach (var l in lines) all += l.text + l.done; all += pocket + Clock(g); if (all == shown) return; shown = all;
             head.Put("" + (o == null ? "NIGHT SHIFT" : o is Arrival ? Crew.Me.Map.job : o == g.last ? "LAST ORDER" : "ORDER " + (g.Current.Value + 1) + " OF " + g.Orders.Value)); title.Put(o == null ? "Tonight" : o.title); why.Put(o == null ? "Every order must be done. Nobody goes home before." : o.reason); list.Clear(); foreach (var l in lines) { var r = Ui.Box(list, "bline"); Ui.Box(r, l.done ? "bbox done" : "bbox"); Ui.Text(r, l.text, l.done ? "btext done" : "btext"); }
-            swatch.Show(o is DyeOrder); if (o is DyeOrder d) swatch.style.backgroundColor = d.Swatch; tip.Put(o == null ? "Push your card into the time clock to begin." : o.tip); foot.Put(Clock(g) + (pocket.Length > 0 ? "\nIn your pockets: " + pocket : ""));
+            if (side.Count > 0) { var h = Ui.Text(list, "On the side", "typed"); h.style.fontSize = 30; h.style.marginTop = 14; foreach (var l in side) { var r = Ui.Box(list, "bline"); Ui.Box(r, l.done ? "bbox done" : "bbox"); var t = Ui.Text(r, l.text, l.done ? "btext done" : "btext"); t.style.fontSize = 27; } } swatch.Show(o is DyeOrder); if (o is DyeOrder d) swatch.style.backgroundColor = d.Swatch; tip.Put(o == null ? "Push your card into the time clock to begin." : o.tip); foot.Put(Clock(g) + (pocket.Length > 0 ? "\nIn your pockets: " + pocket : ""));
         }
         public static string Clock(GameDirector g) { int m = Mathf.FloorToInt(g.Hour * 60f); int h = m / 60; return (h == 0 ? 12 : h) + ":" + (m % 60 / 10 * 10).ToString("00") + " AM"; }
         static string Pocket(PlayerAvatar me) { string s = ""; foreach (var i in Item.All) if (!i.big && i.Holder.Value == me.NetworkObjectId) s += (s.Length > 0 ? ", " : "") + i.title; return s; }

@@ -10,7 +10,7 @@ namespace MonsterSuit.EditorTools
 {
     /// <summary>The way to the factory: the road, the forest, the dead industrial area and the front of the Costume Works.</summary>
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
-    public static class Outside
+    public static partial class Outside
     {
         static System.Random dice; static float D(float a, float b) => Mathf.Lerp(a, b, (float)dice.NextDouble()); static Transform world;
         /// <summary>Where a place in the industrial area is. The road runs straight there, so it can be measured from the gate.</summary>
@@ -18,15 +18,15 @@ namespace MonsterSuit.EditorTools
 
         public static Transform Build()
         {
-            dice = new System.Random(417); world = Body("Road world", null); var old = level; level = world; cell = 46f;
-            posts.Clear(); Ground(); Land(); Things();
+            dice = new System.Random(417); world = Body("Road world", null); solids = Body("Grounds", null); var old = level; level = world; cell = 46f;
+            posts.Clear(); Ground(); Land(); Bank_(); Earth(); Things();
             Save("Road world", world, false); foreach (var r in world.GetComponentsInChildren<MeshRenderer>()) { r.renderingLayerMask = Map.Outdoors; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; GameObjectUtility.SetStaticEditorFlags(r.gameObject, 0); }
-            Lamps(); Trees(); var o = world.gameObject.AddComponent<OpenAir>(); o.woods = world.GetComponentInChildren<Woods>(); o.sky = Sky(); o.look = Air(); level = old; cell = 13f; return world;
+            Lamps(); Alive(); Trees(); var o = world.gameObject.AddComponent<OpenAir>(); o.woods = world.GetComponentInChildren<Woods>(); o.sky = Sky(); o.look = Air(); o.night = Factory.NightSky(); o.dark = Factory.Dark(); level = old; cell = 13f; return world;
         }
 
-        static void Things() { Street(); Poles(); Edges(); Town(); Gaps(); Front(); Signs(); FarTrees(); }
+        static void Things() { Street(); Poles(); Edges(); Town(); Gaps(); Front(); Fronts(); Signs(); FarTrees(); Grounds(); Drive(); }
         /// <summary>Only the pieces, for the check. Nothing is saved.</summary>
-        public static void Draw(Transform on) { dice = new System.Random(417); world = on; cell = 46f; posts.Clear(); Things(); cell = 13f; }
+        public static void Draw(Transform on) { dice = new System.Random(417); world = on; solids = Body("Grounds", on); cell = 46f; posts.Clear(); Things(); cell = 13f; }
 
         // ---------- the ground ----------
 
@@ -34,7 +34,7 @@ namespace MonsterSuit.EditorTools
         /// <summary>Things a car can hit that are not trees: x, how thick, z.</summary>
         static readonly List<Vector3> posts = new List<Vector3>();
         /// <summary>Solid ground in front of the gate, for people on foot. It ends in an invisible wall, you came by car.</summary>
-        static void Street() { Solid("Street", V(-9, -0.47f, -46), V(70, 1, 20.4f)); Solid("End of the street", V(-9, 2, -52), V(70, 5, 0.5f)); foreach (var s in new[] { -1, 1 }) Solid("Side of the street", V(-9 + s * 9f, 2, -44), V(0.5f, 5, 17)); }
+        static void Street() { Solid("Street", V(-9, -0.47f, -46.1f), V(70, 1, 20.2f)); Solid("End of the street", V(-9, 2, -50.85f), V(70, 5, 0.5f)); Solid("Side of the street", V(3.32f, 2, -44), V(0.5f, 5, 17)); Solid("Side of the street", V(-20.4f, 2, -48.1f), V(0.5f, 5, 8.8f)); Solid("Side of the street", V(-20.4f, 2, -38.6f), V(0.5f, 5, 5.2f)); }
 
         static void Ground()
         {
@@ -55,7 +55,7 @@ namespace MonsterSuit.EditorTools
         /// <summary>How far a point is from the road, and for the land behind the factory how far from its walls.</summary>
         static float Off(Vector3 p, out float s, out float side)
         {
-            s = Road.Near(p); if (p.z > Road.Gate.z - 0.5f) { float dx = Mathf.Max(0, Mathf.Abs(p.x + 9) - 53), dz = Mathf.Max(0, p.z - 40); side = Mathf.Sign(p.x + 9) * 52; return 52 + Mathf.Sqrt(dx * dx + dz * dz); }
+            s = Road.Near(p); if (p.z > Road.Gate.z - 0.5f) { float dx = Mathf.Max(0, Mathf.Max(-86 - p.x, p.x - 88)), dz = Mathf.Max(0, p.z - 82); side = Mathf.Sign(p.x + 9) * 52; return 52 + Mathf.Sqrt(dx * dx + dz * dz); }
             var c = Road.At(s, out _); side = Road.Side(p, s); return Mathf.Sqrt((p.x - c.x) * (p.x - c.x) + (p.z - c.z) * (p.z - c.z));
         }
         static float High(Vector3 p, out float s, out float far)
@@ -113,7 +113,7 @@ namespace MonsterSuit.EditorTools
         {
             var v = Body("Air", world).gameObject.AddComponent<Volume>(); v.isGlobal = true; v.priority = 5; string path = Root + "/Settings/Open air.asset"; var p = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path); if (p == null) { p = ScriptableObject.CreateInstance<VolumeProfile>(); AssetDatabase.CreateAsset(p, path); }
 #if VOLUMETRIC_FOG
-            if (!p.TryGet<FogVolumeComponent>(out var fog)) { fog = p.Add<FogVolumeComponent>(); AssetDatabase.AddObjectToAsset(fog, p); } fog.volumetricFogDensity.Override(0.016f); fog.cutoffDistance.Override(60f); fog.analyticFogDensity.Override(0.0135f); fog.analyticFogColor.Override(new Color(0.0135f, 0.0195f, 0.0285f)); EditorUtility.SetDirty(fog);
+            if (!p.TryGet<FogVolumeComponent>(out var fog)) { fog = p.Add<FogVolumeComponent>(); AssetDatabase.AddObjectToAsset(fog, p); } fog.volumetricFogDensity.Override(0.02f); fog.volumetricFogAlbedo.Override(new Color(0.38f, 0.46f, 0.58f)); fog.anisotropy.Override(0.45f); fog.cutoffDistance.Override(60f); fog.analyticFogDensity.Override(0.0135f); fog.analyticFogColor.Override(new Color(0.0135f, 0.0195f, 0.0285f)); EditorUtility.SetDirty(fog);
 #endif
             EditorUtility.SetDirty(p); v.sharedProfile = p; return v;
         }
@@ -135,7 +135,7 @@ namespace MonsterSuit.EditorTools
         static void Edges()
         {
             // Small white posts with a reflector, the way country roads have them.
-            for (float s = Road.Before + 20; s < 670; s += 24f) foreach (var q in new[] { -1f, 1f }) { if (D(0, 1) < 0.22f) continue; var p = Road.At(s + D(-1, 1), q * 4.25f, out var t); var r = t * Quaternion.Euler(D(-9, 9), 0, D(-9, 9)); Beam("whitepaint", p + r * Vector3.up * 0.4f, new Vector3(0.1f, 0.95f, 0.07f), r); Beam("black", p + r * Vector3.up * 0.72f, new Vector3(0.104f, 0.16f, 0.074f), r, 0); Beam("reflector", p + r * new Vector3(0, 0.72f, -0.04f), new Vector3(0.05f, 0.1f, 0.01f), r, 0); }
+            for (float s = Road.Before + 20; s < 670; s += 24f) foreach (var q in new[] { -1f, 1f }) { if (D(0, 1) < 0.22f) continue; var p = Road.At(s + D(-1, 1), q * 4.25f, out var t); var r = t * Quaternion.Euler(D(-9, 9), 0, D(-9, 9)); if (s > 652 || q > 0 && s > 228 && s < 265) continue; Beam("whitepaint", p + r * Vector3.up * 0.4f, new Vector3(0.1f, 0.95f, 0.07f), r); Beam("black", p + r * Vector3.up * 0.72f, new Vector3(0.104f, 0.16f, 0.074f), r, 0); Beam("reflector", p + r * new Vector3(0, 0.72f, -0.04f), new Vector3(0.05f, 0.1f, 0.01f), r, 0); }
             // Fallen things lie the way the ground slopes.
             void Lie(string n, float s, float side, float yaw, float sink = 0.05f, float size = 1) { Vector3 G(float ds, float da) { var g = Road.At(s + ds, out var q); float y = g.y + Road.Ground(s + ds, side + da); g += q * Vector3.right * (side + da); g.y = y; return g; } var p = G(0, 0); Road.At(s, out var t); float reach = n.StartsWith("dead") ? 1.9f : 0.7f; var up = Vector3.Cross(G(reach, 0) - G(-reach, 0), G(0, reach) - G(0, -reach)).normalized; Put(n, p - up * sink, Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0, t.eulerAngles.y + yaw, 0), Vector3.one * size); }
             foreach (var (s, side, yaw) in new[] { (64f, 9.6f, 70f), (212f, -10.4f, 20f), (396f, 9.2f, 110f), (533f, -9.4f, 160f) }) Lie(D(0, 1) < 0.5f ? "dead_tree_trunk" : "dead_tree_trunk_02", s, side, yaw, 0.12f, 1.25f);
@@ -143,7 +143,14 @@ namespace MonsterSuit.EditorTools
             // It came down right behind the car. Nobody goes back this way tonight.
             { var p = Road.At(-51.5f, 9.4f, out var t); Put("Fir1_0", p + Vector3.up * 0.42f, t * Quaternion.Euler(0, 7, 0) * Quaternion.Euler(0, 0, 88.5f), Vector3.one * 1.12f); for (float a = -9.5f; a <= 9.4f; a += 0.7f) { var q = Road.At(-51.5f - (9.4f - a) * -0.12f, a, out _); posts.Add(new Vector3(q.x, 0.5f, q.z)); } Lie("tree_stump_02", -50.6f, 10.6f, 40, 0.1f, 1.3f); }
             // A guard rail where the bank drops, bent where somebody did not make the turn.
-            foreach (var (a, b, side) in new[] { (292f, 340f, 4.9f), (500f, 540f, -4.9f) }) { Vector3? was = null; for (float s = a; s <= b; s += 4f) { var p = Road.At(s, side, out var t); float bent = Mathf.Exp(-(s - (a + b) / 2 - 4) * (s - (a + b) / 2 - 4) / 14f); var q = p + t * Vector3.right * Mathf.Sign(side) * bent * 1.1f; Beam("rust", q + Vector3.up * 0.3f, new Vector3(0.09f, 0.95f, 0.12f), t * Quaternion.Euler(0, 0, -Mathf.Sign(side) * bent * 38)); var c = q + Vector3.up * (0.62f - bent * 0.2f) - t * Vector3.right * Mathf.Sign(side) * 0.08f; if (was != null) { var d = c - was.Value; var turn = Quaternion.LookRotation(d); foreach (var (y, z) in new[] { (-0.1f, 0f), (0.1f, 0f), (0f, 0.03f) }) Beam("rail", (c + was.Value) / 2 + turn * new Vector3(z * Mathf.Sign(side), y, 0), new Vector3(0.035f, 0.1f, d.magnitude + 0.04f), turn); } was = c; } }
+            // Steel pressed into two waves on short posts, and at both ends it dives into the ground.
+            foreach (var (a, b, side) in new[] { (292f, 340f, 4.9f), (500f, 540f, -4.9f) })
+            {
+                float way = Mathf.Sign(side); Vector3 At(float s, float lift, float off, out Quaternion t) { var p = Road.At(s, side, out t); float k = s - (a + b) / 2 - 4, bent = Mathf.Exp(-k * k / 14f), end = Mathf.Clamp01(Mathf.Max(a - s, s - b) / 3.6f); return p + t * Vector3.right * way * (bent * 1.1f - 0.08f - off + end * 0.35f) + Vector3.up * (Mathf.Lerp(0.6f, -0.22f, end * end * (3 - 2 * end)) - bent * 0.2f + lift); }
+                for (float s = a; s <= b; s += 4f) { var foot = At(s, 0, -0.08f, out var t); float k = s - (a + b) / 2 - 4, bent = Mathf.Exp(-k * k / 14f); var turn = t * Quaternion.Euler(0, 0, -way * bent * 38); foot.y = Road.At(s, side, out _).y; Beam("rust", foot + Vector3.up * (0.27f - 0.15f * bent), new Vector3(0.09f, 0.92f + 0.4f * bent, 0.12f), turn); Lathe("iron", At(s, 0, 0.012f, out _), t * Vector3.right * -way, new[] { new Vector2(0, 0), new Vector2(0, 0.026f), new Vector2(0.012f, 0.022f), new Vector2(0.016f, 0) }, 8, 0); }
+                var wave = new[] { (-0.156f, 0.004f), (-0.144f, 0.010f), (-0.126f, 0.050f), (-0.108f, 0.078f), (-0.086f, 0.084f), (-0.064f, 0.078f), (-0.044f, 0.048f), (-0.024f, 0.010f), (0f, 0f), (0.024f, 0.010f), (0.044f, 0.048f), (0.064f, 0.078f), (0.086f, 0.084f), (0.108f, 0.078f), (0.126f, 0.050f), (0.144f, 0.010f), (0.156f, 0.004f) };
+                int n = Mathf.RoundToInt((b - a + 7.2f) / 0.8f); foreach (var (inside, shade) in new[] { (0f, 1), (-0.006f, 0) }) { var grid = new Vector3[n + 1, wave.Length]; for (int i = 0; i <= n; i++) for (int k = 0; k < wave.Length; k++) grid[i, k] = At(a - 3.6f + i * 0.8f, wave[k].Item1, wave[k].Item2 + inside, out _); var mid = At((a + b) / 2, 0, 0, out var q); Net("rail", grid, mid + q * Vector3.right * way * (inside < 0 ? 6 : -6), mid, shade); }
+            }
         }
 
         static void Signs()
@@ -152,7 +159,7 @@ namespace MonsterSuit.EditorTools
             {
                 var p = Road.At(s, side, out var t); var r = t * Quaternion.Euler(0, yaw, lean); foreach (var x in new[] { -1, 1 }) Tube("pole", new[] { p + r * new Vector3(x * w * 0.38f, -0.3f, 0.06f), p + r * new Vector3(x * w * 0.38f, up + h * 0.5f, 0.06f) }, 0.05f, 7, 0); var c = p + r * new Vector3(0, up, 0); Beam("wood", c + r * Vector3.forward * 0.016f, new Vector3(w, h, 0.03f), r); Face(Mat(sign), c - r * Vector3.forward * 0.004f, r * Vector3.right * w, r * Vector3.up * h, c, 0, true);
             }
-            Board("Road_Works", 176, 6.2f, 2.5f, 1.25f, 1.75f, 6, -4); Board("Road_End", 548, 5.6f, 1.05f, 0.7f, 1.9f, 4, 5); Board("Road_Area", 664, 6.4f, 2.8f, 1.1f, 2.0f, 5, 2);
+            Board("Road_Works", 176, 6.2f, 2.5f, 1.25f, 1.75f, 6, -4); Board("Road_End", 548, 5.6f, 1.05f, 0.7f, 1.9f, 4, 5); Board("Road_Area", 638, 6.4f, 2.8f, 1.1f, 2.0f, 5, 2);
         }
 
         // ---------- the industrial area ----------
@@ -172,9 +179,10 @@ namespace MonsterSuit.EditorTools
                 float z = z0 + (i + 0.5f) * bay;
                 if (i == door) { Beam("shutter", V(x + q * 0.06f, 1.9f, z), new Vector3(0.1f, 3.8f, 3.4f), null, 1, room); foreach (var s in new[] { -1, 1 }) Beam("yellow", V(x + q * 0.13f, 1.95f, z + s * 1.78f), new Vector3(0.2f, 3.9f, 0.16f), null, 0, room); Beam("yellow", V(x + q * 0.13f, 3.95f, z), new Vector3(0.24f, 0.26f, 3.8f), null, 0, room); continue; }
                 if (!glass) { if (R() < 0.4f) Tube("rust", new[] { V(x + q * 0.2f, 0, z + 1.6f), V(x + q * 0.2f, h, z + 1.6f) }, 0.07f, 7, 0); continue; }
-                foreach (var (y0, y1) in h > 8.5f ? new[] { (1.5f, 3.9f), (5.2f, h - 1.3f) } : new[] { (1.7f, h - 1.6f) })
+                int row = 0; foreach (var (y0, y1) in h > 8.5f ? new[] { (1.5f, 3.9f), (5.2f, h - 1.3f) } : new[] { (1.7f, h - 1.6f) })
                 {
-                    float w = bay - 1.5f; Window(V(x + q * 0.02f, (y0 + y1) / 2, z), o, w, y1 - y0, R() < 0.24f ? 2 : R() < 0.45f ? 1 : 0, room, rnd);
+                    late.TryGetValue((seed, i, row++), out var lit);
+                    float w = bay - 1.5f; Window(V(x + q * 0.02f, (y0 + y1) / 2, z), o, w, y1 - y0, R() < 0.24f ? 2 : R() < 0.45f ? 1 : 0, room, rnd, lit);
                 }
             }
             float top = h; if (roof == 0) { Face(Mat("roof felt"), V(x - q * deep / 2, h - 0.25f, mid), V(deep, 0, 0), V(0, 0, L), room, 0); return; }
@@ -190,9 +198,9 @@ namespace MonsterSuit.EditorTools
         }
         static void Three(Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 n, Vector3 room) { if (Vector3.Dot(Vector3.Cross(b - a, c - a), n) < 0) (a, b) = (b, a); Corner(m, a, b, c, n, room); }
         /// <summary>A factory window with many small panes. State: 0 whole, 1 some panes gone, 2 boarded up.</summary>
-        static void Window(Vector3 c, Vector3 outward, float w, float h, int state, Vector3 room, System.Random rnd)
+        static void Window(Vector3 c, Vector3 outward, float w, float h, int state, Vector3 room, System.Random rnd, string lit = null)
         {
-            var right = Vector3.Cross(Vector3.up, -outward); var turn = Quaternion.LookRotation(-outward); float R() => (float)rnd.NextDouble(); Face(Mat("night glass"), c + outward * 0.012f, right * w, Vector3.up * h, room, 0); Beam("wall slab", c + Vector3.down * (h / 2 + 0.07f) + outward * 0.1f, new Vector3(w + 0.3f, 0.14f, 0.3f), turn, 0, room); foreach (var s in new[] { -1, 1 }) Beam("iron", c + right * s * w / 2 + outward * 0.03f, new Vector3(0.08f, h, 0.08f), turn, 0, room); Beam("iron", c + Vector3.up * h / 2 + outward * 0.03f, new Vector3(w, 0.08f, 0.08f), turn, 0, room);
+            var right = Vector3.Cross(Vector3.up, -outward); var turn = Quaternion.LookRotation(-outward); float R() => (float)rnd.NextDouble(); if (lit != null) state = 0; Face(Mat(lit ?? "night glass"), c + outward * 0.012f, right * w, Vector3.up * h, room, 0, lit != null); Beam("wall slab", c + Vector3.down * (h / 2 + 0.07f) + outward * 0.1f, new Vector3(w + 0.3f, 0.14f, 0.3f), turn, 0, room); foreach (var s in new[] { -1, 1 }) Beam("iron", c + right * s * w / 2 + outward * 0.03f, new Vector3(0.08f, h, 0.08f), turn, 0, room); Beam("iron", c + Vector3.up * h / 2 + outward * 0.03f, new Vector3(w, 0.08f, 0.08f), turn, 0, room);
             int nx = Mathf.Max(2, Mathf.RoundToInt(w / 0.75f)), ny = Mathf.Max(2, Mathf.RoundToInt(h / 0.7f)); for (int i = 1; i < nx; i++) Beam("iron", c + right * (i / (float)nx - 0.5f) * w + outward * 0.025f, new Vector3(0.04f, h, 0.04f), turn, 0, room); for (int i = 1; i < ny; i++) Beam("iron", c + Vector3.up * (i / (float)ny - 0.5f) * h + outward * 0.025f, new Vector3(w, 0.04f, 0.04f), turn, 0, room);
             if (state == 1) for (int i = 0; i < nx; i++) for (int k = 0; k < ny; k++) if (R() < 0.3f) Face(Mat("black"), c + right * ((i + 0.5f) / nx - 0.5f) * w + Vector3.up * ((k + 0.5f) / ny - 0.5f) * h + outward * 0.016f, right * w / nx, Vector3.up * h / ny, room, 0);
             if (state == 2) for (float y = -h / 2 + 0.2f; y < h / 2; y += 0.36f + R() * 0.2f) Beam("board", c + Vector3.up * y + outward * 0.069f, new Vector3(w * (0.9f + R() * 0.16f), 0.22f, 0.03f), turn * Quaternion.Euler(0, 0, R() * 10 - 5), 0, room);
@@ -213,12 +221,32 @@ namespace MonsterSuit.EditorTools
             Hall("wall old brick", "wall brick", -20.6f, -84, -48, 24, 7.8f, 2, true, 3, 5); Hall("wall sheet", "rust", -21.5f, -116, -92, 18, 6.2f, 1, false, 1, 9); Hall("wall slab", "wall slab", -22f, -194, -150, 26, 11.4f, 0, true, 6, 13); Fence(V(-19.6f, 0, -118), V(-19.6f, 0, -148)); Fence(V(-20.5f, 0, -196), V(-20.5f, 0, -226), true);
             Chimney(V(-37, 0, -66), 27, 1.9f); Chimney(V(17, 0, -171), 22, 1.5f);
             // Containers behind the fence.
-            foreach (var (x, y, z, yaw, c) in new[] { (-25f, 0f, -124f, 90f, "band red"), (-25.2f, 0f, -131f, 88f, "band blue"), (-25f, 2.6f, -124.6f, 93f, "band green"), (-26f, 0f, -141f, 70f, "band green") }) Container(V(x, y, z), yaw, c);
+            foreach (var (x, y, z, yaw, c) in new[] { (-25f, 0f, -124f, 90f, "band red"), (-25.2f, 0f, -131f, 88f, "band blue"), (-25f, 2.583f, -124.6f, 93f, "band green"), (-26f, 0f, -141f, 70f, "band green") }) Container(V(x, y, z), yaw, c);
             // Kerbs on both sides, with gaps where trucks drove in.
-            foreach (var q in new[] { -1f, 1f }) for (float z = -205; z < -39; z += 3f) { if (D(0, 1) < 0.16f) continue; Beam("wall slab", V(Road.Gate.x + q * 4.35f, -0.06f + D(-0.03f, 0.03f), z + 1.5f), new Vector3(0.24f, 0.42f, 2.94f), Quaternion.Euler(D(-1, 1), D(-1, 1), D(-3, 3)), 1); }
+            foreach (var q in new[] { -1f, 1f }) for (float z = -205; z < -39; z += 3f) { if (D(0, 1) < 0.16f) continue; for (int i = 0; i < 4; i++) D(0, 1); /* the dice go on as they always did, or everything after this would lie somewhere else */ } Pavement();
             void S(string n, float x, float z, float yaw, float y = 0, float size = 1) => Put(n, V(x, y, z), yaw, size);
-            S("concrete_road_barrier", -14.6f, -146, 84); S("concrete_road_barrier", -14.9f, -143.2f, 97); S("concrete_road_barrier_02", -3.6f, -148, 100); S("concrete_road_barrier", -3.2f, -82.4f, 92); S("concrete_road_barrier_02", -15f, -88.4f, 80); S("barrel_03", -1.4f, -80.6f, 0); S("Barrel_01", -0.8f, -81.3f, 40); S("Barrel_02", -18.6f, -85.6f, 0); S("old_tyre", -17.6f, -86.8f, 60); S("wooden_crate_02", 0.6f, -62.4f, 30); S("wooden_crate_01", 0.4f, -62.3f, 50, 0.46f); S("wooden_military_crate", 0.9f, -64.2f, 80); S("trashbag", -18.9f, -60.4f, 0); S("trashbag", -19.2f, -61.2f, 120); S("metal_trash_can", -19.1f, -59f, 0); S("cement_bag", 0.7f, -100.4f, 20); S("cement_bag", 0.8f, -101.3f, 100); S("propane_tank", 1.2f, -115f, 0);
+            S("concrete_road_barrier", -14.6f, -146, 84, 0.12f); S("concrete_road_barrier", -14.9f, -143.2f, 97, 0.12f); S("concrete_road_barrier_02", -3.6f, -148, 100, 0.12f); S("concrete_road_barrier", -3.2f, -82.4f, 92); S("concrete_road_barrier_02", -14.5f, -88.4f, 84, 0.12f); S("barrel_03", -1.4f, -80.6f, 0); S("Barrel_01", -0.8f, -81.3f, 40); S("Barrel_02", -18.6f, -85.6f, 0); S("old_tyre", -17.6f, -86.8f, 60); S("wooden_crate_02", 0.6f, -62.4f, 30); S("wooden_crate_01", 0.4f, -62.3f, 50, 0.46f); S("wooden_military_crate", 0.9f, -64.2f, 80); S("trashbag", -18.9f, -60.4f, 0); S("trashbag", -19.2f, -61.2f, 120); S("metal_trash_can", -19.1f, -59f, 0); S("cement_bag", 0.7f, -100.4f, 20); S("cement_bag", 0.8f, -101.3f, 100); S("propane_tank", 1.2f, -115f, 0);
             void Pallet(float x, float z, float yaw) { var r = Quaternion.Euler(0, yaw, 0); for (int i = 0; i < 5; i++) Beam("board", V(x, 0.13f, z) + r * V(-0.5f + i * 0.25f, 0, 0), new Vector3(0.12f, 0.022f, 0.95f), r); foreach (var k in new[] { -0.42f, 0, 0.42f }) Beam("board", V(x, 0.06f, z) + r * V(0, 0, k), new Vector3(1.12f, 0.1f, 0.08f), r); } Pallet(-19.4f, -104, 12); Pallet(1f, -90.6f, 80); Pallet(1.1f, -66.4f, 40);
+        }
+        /// <summary>Kerb stones with a pavement of slabs behind them. In front of a gate both run down to the road, the way they do where trucks drive in.</summary>
+        static void Pavement()
+        {
+            var rnd = new System.Random(77); float R(float a, float b) => Mathf.Lerp(a, b, (float)rnd.NextDouble()); const float first = -205f, last = -38.4f;
+            foreach (var q in new[] { -1f, 1f })
+            {
+                float x = Road.Gate.x + q * 4.35f; var gates = q > 0 ? new[] { -41.4f, -64.7f, -82f, -93.3f, -184.1f } : new[] { -42.6f, -66f, -108.8f, -162.2f }; var room = V(x, 2, -120);
+                float Top(float z) { float d = Mathf.Min(z - first, last - z) + 2.4f; foreach (float g in gates) d = Mathf.Min(d, Mathf.Abs(z - g)); return Mathf.Lerp(0.046f /* lower, and the gravel came up through the slabs */, 0.125f, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2.5f, 3.7f, d))); }
+                for (float part = first; part < last - 0.1f; part += 11.9f) using (Track("pavement"))
+                {
+                    float end = Mathf.Min(part + 11.9f, last);
+                    for (float z = part; z < end - 0.05f; z += 0.85f) { float a = Top(z), b = Top(z + 0.85f), low = R(0, 1) < 0.07f ? R(0.01f, 0.03f) : 0; Beam("wall slab", V(x + R(-0.01f, 0.01f), (a + b) / 2 - 0.16f - low, z + 0.425f), V(0.17f, 0.32f, 0.838f), Quaternion.Euler(-Mathf.Atan2(b - a, 0.85f) * Mathf.Rad2Deg + R(-0.3f, 0.3f), R(-0.7f, 0.7f), R(-1.2f, 1.2f)), 1); }
+                    for (float z = part; z < end - 0.05f; z += 0.85f) for (int k = 0; k < 2; k++) { float a = Top(z), b = Top(z + 0.85f), low = R(0, 1) < 0.1f ? R(0.005f, 0.016f) : 0; Beam("floor worn", V(x + q * (0.535f + k * 0.875f), (a + b) / 2 - 0.045f - low - k * 0.004f, z + 0.425f), V(0.862f, 0.08f, 0.838f), Quaternion.Euler(-Mathf.Atan2(b - a, 0.85f) * Mathf.Rad2Deg + R(-0.5f, 0.5f), R(-0.35f, 0.35f), R(-0.5f, 0.5f)), 1); }
+                    // Sand in the joints. Without it every slab lay in a black frame.
+                    for (float z = part; z < end - 0.05f; z += 0.85f) { float a = Top(z), b = Top(z + 0.85f); Beam("joint sand", V(x + q * 0.96f, (a + b) / 2 - 0.061f, z + 0.425f), V(1.72f, 0.06f, 0.856f), Quaternion.Euler(-Mathf.Atan2(b - a, 0.85f) * Mathf.Rad2Deg, 0, 0), 0); }
+                    // What people walk on: only the end of the street in front of the gate can be reached.
+                    if (end > -56f) for (float z = part; z < end - 0.05f; z += 1.7f) Block("Pavement", V(x + q * 0.88f, (Top(z) + Top(z + 1.7f)) / 2 - 0.2f, z + 0.85f), V(1.94f, 0.4f, 1.7f));
+                }
+            }
         }
         /// <summary>What closes the openings between the halls, so that no look ends in nothing: walls with gates, fences, containers, and a second row of halls behind them.</summary>
         static void Gaps()
@@ -229,15 +257,15 @@ namespace MonsterSuit.EditorTools
                 ("wall slab", "wall slab", 31f, -99f, -37.5f, 16f, 9.6f, 0, true, 21), ("wall corrugated", "rust", 32f, -162f, -99f, 18f, 10.8f, 1, false, 22), ("wall old brick", "wall slab", 34f, -238f, -162f, 18f, 12.6f, 0, true, 23),
                 ("wall brick", "wall slab", -50f, -101f, -37.5f, 16f, 10.4f, 0, true, 24), ("wall sheet", "rust", -48f, -160f, -101f, 18f, 9.4f, 1, false, 25), ("wall old brick", "wall brick", -51f, -238f, -160f, 18f, 13f, 0, true, 26) }) Hall(look, trim, x, z0, z1, deep, h, roof, glass, -1, seed);
             // A yard wall with piers and a closed gate. Gate says where the middle of the gate is, as a z.
-            void Wall(string look, float x, float z0, float z1, float h, float gate)
+            void Wall(string look, float x, float z0, float z1, float h, float gate, bool ajar = false)
             {
                 using var track_ = Track("house wall"); float q = x > Road.Gate.x ? -1 : 1; var room = V(x, 2, (z0 + z1) / 2); void Part(float a, float b) { if (b - a < 0.05f) return; Beam(look, V(x, h / 2, (a + b) / 2), new Vector3(0.3f, h, b - a), null, 1, room); Beam("wall slab", V(x, h + 0.06f, (a + b) / 2), new Vector3(0.44f, 0.14f, b - a), null, 1, room); }
-                if (gate == 0) Part(z0, z1); else { Part(z0, gate - 2f); Part(gate + 2f, z1); foreach (var s in new[] { -1, 1 }) { Beam(look, V(x, h / 2 + 0.15f, gate + s * 2.2f), new Vector3(0.6f, h + 0.3f, 0.6f), null, 1, room); Beam("wall slab", V(x, h + 0.36f, gate + s * 2.2f), new Vector3(0.74f, 0.14f, 0.74f), null, 1, room); Beam("wall sheet", V(x + q * 0.02f, 1.36f, gate + s * 0.98f), new Vector3(0.07f, 2.6f, 1.9f), null, 1, room); foreach (var y in new[] { 0.3f, 1.4f, 2.5f }) Beam("rust", V(x + q * 0.07f, y, gate + s * 0.98f), new Vector3(0.05f, 0.09f, 1.88f), null, 0, room); } Beam("rust", V(x + q * 0.12f, 1.25f, gate), new Vector3(0.05f, 0.1f, 1.1f), null, 0, room); }
+                if (gate == 0) Part(z0, z1); else { Part(z0, gate - 2f); Part(gate + 2f, z1); foreach (var s in new[] { -1, 1 }) { Beam(look, V(x, h / 2 + 0.15f, gate + s * 2.2f), new Vector3(0.6f, h + 0.3f, 0.6f), null, 1, room); Beam("wall slab", V(x, h + 0.36f, gate + s * 2.2f), new Vector3(0.74f, 0.14f, 0.74f), null, 1, room); var hinge = V(x, 0, gate + s * 1.93f); var turn = Quaternion.Euler(0, (s < 0 ? 0 : 180) + (ajar && s < 0 ? -58 : 0), 0); Vector3 L(float o, float y) => hinge + turn * V(o * q * -s, y, 0.95f); Beam("wall sheet", L(0.02f, 1.36f), new Vector3(0.07f, 2.6f, 1.9f), turn, 1, room); foreach (var y in new[] { 0.3f, 1.4f, 2.5f }) Beam("rust", L(0.07f, y), new Vector3(0.05f, 0.09f, 1.88f), turn, 0, room); } if (!ajar) Beam("rust", V(x + q * 0.12f, 1.25f, gate), new Vector3(0.05f, 0.1f, 1.1f), null, 0, room); }
             }
-            Wall("wall old brick", 3.4f, -46.2f, -36.2f, 3.4f, -41.4f); Wall("wall brick", -20.4f, -48.2f, -36.2f, 3.5f, -42.6f); Wall("wall slab", 3f, -86.2f, -77.8f, 3f, -82f); Wall("wall slab", -21f, -92.2f, -83.8f, 2.8f, 0);
+            Wall("wall old brick", 3.4f, -46.2f, -36.2f, 3.4f, -41.4f); Wall("wall brick", -20.4f, -48.2f, -36.2f, 3.5f, -42.6f, true); Wall("wall slab", 3f, -86.2f, -77.8f, 3f, -82f); Wall("wall slab", -21f, -92.2f, -83.8f, 2.8f, 0);
             Wall("wall slab", 15.8f, -150, -120, 3.6f, 0); Wall("wall brick", -31f, -150, -116, 3.4f, 0);
             // Containers, one or two high.
-            void Stack(float x, float z, float yaw, int high, int c) { string[] looks = { "band red", "band blue", "band green", "rust" }; float low = 9; foreach (var (dx, dz) in new[] { (-2.9f, -1.2f), (2.9f, -1.2f), (-2.9f, 1.2f), (2.9f, 1.2f) }) low = Mathf.Min(low, Under(x + dx, z + dz)); low = Mathf.Min(0, low + 0.012f); for (int i = 0; i < high; i++) Container(V(x + (i * 0.14f), low + i * 2.59f, z + i * 0.2f), yaw + i * 2.4f, looks[(c + i * 3) % 4]); }
+            void Stack(float x, float z, float yaw, int high, int c) { string[] looks = { "band red", "band blue", "band green", "rust" }; float low = 9; foreach (var (dx, dz) in new[] { (-2.9f, -1.2f), (2.9f, -1.2f), (-2.9f, 1.2f), (2.9f, 1.2f) }) low = Mathf.Min(low, Under(x + dx, z + dz)); low = Mathf.Min(0, low + 0.012f); for (int i = 0; i < high; i++) Container(V(x + (i * 0.14f), low + i * 2.583f, z + i * 0.2f), yaw + i * 2.4f, looks[(c + i * 3) % 4]); }
             Stack(8.6f, -82f, 1, 2, 0); Stack(-27f, -88f, 91, 2, 1);
             Stack(-26f, -147.4f, 84, 2, 3); Stack(-25f, -134.6f, 90, 1, 3); Stack(-25.4f, -118.4f, 92, 2, 0);
             Stack(8f, -196.5f, 90, 2, 1); Stack(8.4f, -200f, 88, 1, 0); Stack(8f, -206.4f, 93, 2, 2); Stack(8.6f, -213f, 90, 1, 3); Stack(8.2f, -219.4f, 87, 2, 0); Stack(-26f, -198f, 90, 2, 2); Stack(-26.4f, -204.6f, 92, 1, 1); Stack(-26f, -211.4f, 88, 2, 0); Stack(-26.6f, -218f, 90, 2, 3); Stack(-26f, -224.4f, 93, 1, 1);
@@ -248,12 +276,9 @@ namespace MonsterSuit.EditorTools
             Lathe("wall corrugated", at + Vector3.up * 2.4f, Vector3.up, Line(-1.5f, 0.5f, 0, r, h - 2.4f, r, h - 1.1f, 0.5f, h - 0.9f, 0.5f, h - 0.9f, 0), 22); for (int i = 0; i < 6; i++) { float a = i * Mathf.PI / 3; var p = at + V(Mathf.Cos(a), 0, Mathf.Sin(a)) * (r - 0.1f); Girder("rust", p, p + Vector3.up * 3f, 0.18f, 0.16f); } for (float y = 3.4f; y < h - 0.4f; y += 2.2f) Lathe("rust", at + Vector3.up * y, Vector3.up, Line(0, r, 0, r + 0.05f, 0.09f, r + 0.05f, 0.09f, r), 22, 0);
             var l = at + V(-r - 0.12f, 0, 0); foreach (var s in new[] { -0.22f, 0.22f }) Tube("rust", new[] { l + V(0, 0.2f, s), l + V(0, h, s) }, 0.02f, 5, 0, 0); for (float y = 3.44f; y < h - 1.2f; y += 4.4f) foreach (var s in new[] { -0.22f, 0.22f }) Beam("rust", at + V(-r - 0.03f, y, s), new Vector3(0.24f, 0.04f, 0.04f), null, 0); for (float y = 0.4f; y < h; y += 0.36f) Tube("rust", new[] { l + V(0, y, -0.22f), l + V(0, y, 0.22f) }, 0.013f, 4, 0, 0);
         }
-        static void Chimney(Vector3 at, float h, float r) { Lathe("wall old brick", at, Vector3.up, Line(0, r * 1.15f, 1.6f, r * 1.12f, 1.6f, r, h - 1.6f, r * 0.66f, h - 1.6f, r * 0.76f, h - 0.7f, r * 0.8f, h - 0.7f, r * 0.7f, h, r * 0.7f, h, r * 0.5f), 18); for (float y = 5; y < h - 2; y += 5) Lathe("rust", at + Vector3.up * y, Vector3.up, Line(0, Mathf.Lerp(r, r * 0.66f, y / h), 0, Mathf.Lerp(r, r * 0.66f, y / h) + 0.04f, 0.12f, Mathf.Lerp(r, r * 0.66f, y / h) + 0.04f, 0.12f, 0.5f), 18, 0); }
-        static void Container(Vector3 at, float yaw, string look)
-        {
-            var q = Quaternion.Euler(0, yaw, 0); const float w = 2.44f, h = 2.59f, L = 6.06f; Beam(look, at + Vector3.up * h / 2, new Vector3(w - 0.1f, h - 0.12f, L - 0.1f), q); foreach (var x in new[] { -1, 1 }) { foreach (var z in new[] { -1, 1 }) Beam(look, at + q * V(x * (w / 2 - 0.06f), h / 2, z * (L / 2 - 0.06f)), new Vector3(0.14f, h, 0.14f), q); foreach (var y in new[] { 0.07f, h - 0.07f }) Beam(look, at + q * V(x * (w / 2 - 0.05f), y, 0), new Vector3(0.12f, 0.14f, L), q); for (int i = 0; i < 18; i++) Beam(look, at + q * V(x * (w / 2 - 0.045f), h / 2, -L / 2 + 0.35f + i * 0.315f), new Vector3(0.05f, h - 0.3f, 0.12f), q, 0); }
-            foreach (var z in new[] { -1, 1 }) { foreach (var y in new[] { 0.07f, h - 0.07f }) Beam(look, at + q * V(0, y, z * (L / 2 - 0.05f)), new Vector3(w, 0.14f, 0.12f), q); foreach (var x in new[] { -0.75f, -0.32f, 0.32f, 0.75f }) Tube("iron", new[] { at + q * V(x, 0.12f, z * (L / 2 + 0.02f)), at + q * V(x, h - 0.12f, z * (L / 2 + 0.02f)) }, 0.02f, 6, 0, 0); }
-        }
+        static void Chimney(Vector3 at, float h, float r) { Lathe("wall old brick", at, Vector3.up, Line(0, r * 1.15f, 1.6f, r * 1.12f, 1.6f, r, h - 1.6f, r * 0.66f, h - 1.6f, r * 0.76f, h - 0.7f, r * 0.8f, h - 0.7f, r * 0.7f, h, r * 0.7f, h, r * 0.5f, h - 1.4f, r * 0.5f, h - 1.4f, 0), 18); /* closed further down, or the moon shines through it and throws a ring on the street */ for (float y = 5; y < h - 2; y += 5) Lathe("rust", at + Vector3.up * y, Vector3.up, Line(0, Mathf.Lerp(r, r * 0.66f, y / h), 0, Mathf.Lerp(r, r * 0.66f, y / h) + 0.04f, 0.12f, Mathf.Lerp(r, r * 0.66f, y / h) + 0.04f, 0.12f, 0.5f), 18, 0); }
+        /// <summary>A shipping container, see ArtSource/Costume Works/container.py. Red, blue, green or rust.</summary>
+        static void Container(Vector3 at, float yaw, string look, bool far = false) => Put("Container_" + look.Replace("band ", "") + (far ? "_far" : ""), at, yaw);
 
         // ---------- the front of the factory ----------
 
@@ -261,10 +286,13 @@ namespace MonsterSuit.EditorTools
         {
             // The yard wall from the street, and the same wall going on to both sides.
             var room = V(-9, 2, -40); void Wall(float x0, float x1, float h, string look) { Face(Mat(look), V((x0 + x1) / 2, h / 2, -36.15f), V(x1 - x0, 0, 0), Vector3.up * h, V((x0 + x1) / 2, 2, -40), 2); Beam("wall slab", V((x0 + x1) / 2, h + 0.06f, -36f), new Vector3(x1 - x0, 0.14f, 0.5f), null, 1, V((x0 + x1) / 2, 2, -40)); for (float x = x0 + 2.4f; x < x1 - 1; x += 4.2f) Beam(look, V(x, h / 2, -36.2f), new Vector3(0.5f, h, 0.2f), null, 1, V((x0 + x1) / 2, 2, -40)); }
-            Wall(-24.4f, -11.9f, 4.2f, "wall brick"); Wall(-6.1f, 6.4f, 4.2f, "wall brick"); Wall(6.4f, 68, 3.4f, "wall old brick"); Wall(-86, -24.4f, 3.4f, "wall old brick");
+            // The walls beside the yard have a back too, one sees it from the forest and from the meadow.
+            void Behind(float x0, float x1, float h) { var at = V((x0 + x1) / 2, 2, -34); const float deep = 0.5f; /* the forest floor is lower than the street, and the sky shone through below the wall */ float mid = (h - deep) / 2; var tall = Vector3.up * (h + deep); Face(Mat("wall old brick"), V((x0 + x1) / 2, mid, -35.85f), V(x0 - x1, 0, 0), tall, at, 1); Face(Mat("wall old brick"), V(x0, mid, -36), V(0, 0, -0.3f), tall, at, 1); Face(Mat("wall old brick"), V(x1, mid, -36), V(0, 0, 0.3f), tall, at, 1); } Behind(6.4f, 68, 3.4f); Behind(-86, -31.2f, 3.4f); Behind(-28.2f, -24.4f, 3.4f);
+            Wall(-24.4f, -11.9f, 4.2f, "wall brick"); Wall(-6.1f, 6.4f, 4.2f, "wall brick"); Wall(6.4f, 68, 3.4f, "wall old brick"); Wall(-86, -31.2f, 3.4f, "wall old brick"); Wall(-28.2f, -24.4f, 3.4f, "wall old brick");
             foreach (var s in new[] { -1, 1 }) { float x = -9 + s * 2.95f; Beam("wall brick", V(x, 2.4f, -36), new Vector3(0.8f, 4.8f, 0.8f), null, 1, room); Beam("wall slab", V(x, 4.88f, -36), new Vector3(1.0f, 0.18f, 1.0f), null, 1, room); Lathe("wall slab", V(x, 4.96f, -36), Vector3.up, Line(0, 0.3f, 0.12f, 0.36f, 0.3f, 0.3f, 0.45f, 0.12f, 0.48f, 0), 14); }
             // The name of the company in iron over the gate.
             Girder("iron", V(-11.6f, 5.05f, -36), V(-6.4f, 5.05f, -36), 0.16f, 0.12f); Girder("iron", V(-11.6f, 5.85f, -36), V(-6.4f, 5.85f, -36), 0.12f, 0.1f); foreach (var x in new[] { -11.6f, -10.3f, -7.7f, -6.4f }) Beam("iron", V(x, 5.45f, -36), new Vector3(0.07f, 0.8f, 0.07f), null, 1, room); Beam("sign back", V(-9, 5.45f, -36), new Vector3(4.6f, 0.66f, 0.05f), null, 1, room); Face(Mat("Gate_Name"), V(-9, 5.45f, -36.03f), V(4.6f, 0, 0), V(0, 0.66f, 0), room, 0, true);
+            Beam("floor plate", V(-9, -0.004f, -36.02f), V(5.1f, 0.03f, 0.46f), null, 0, room);
             // Two open gates of iron bars.
             foreach (var s in new[] { -1, 1 }) { var hinge = V(-9 + s * 2.5f, 0, -35.8f); var turn = Quaternion.Euler(0, s < 0 ? -78 : 78 + 180 - 180, 0); var dir = Quaternion.Euler(0, s * 12, 0) * Vector3.forward; for (int i = 0; i <= 11; i++) { var p = hinge + dir * (0.08f + i * 0.21f); Tube("iron", new[] { p + Vector3.up * 0.12f, p + Vector3.up * (2.7f + 0.25f * Mathf.Sin(i / 11f * 1.5f)) }, i == 0 || i == 11 ? 0.03f : 0.014f, 6, 0); } foreach (var y in new[] { 0.2f, 1.3f, 2.6f }) Beam("iron", hinge + dir * 1.24f + Vector3.up * y, new Vector3(0.035f, 0.06f, 2.4f), Quaternion.LookRotation(dir), 1, room); }
             Beam("wood", V(-13.4f, 1.9f, -36.235f), new Vector3(1.31f, 0.96f, 0.16f), null, 1, room); Face(Mat("Road_Closed"), V(-13.4f, 1.9f, -36.32f), V(1.25f, 0, 0), V(0, 0.9f, 0), room, 0, true);
@@ -280,7 +308,7 @@ namespace MonsterSuit.EditorTools
         /// <summary>One tooth of the saw roof on top of the factory, seen from the yard.</summary>
         static void Slope(float x, float w, float z0, float z1, float y, float up, Vector3 room)
         {
-            float d = z1 - z0; Three(Mat("wall brick"), V(x, y, z0), V(x + w, y, z0), V(x, y + up, z0), Vector3.back, room); Face(Mat("roof felt"), V(x + w / 2, y + up / 2, (z0 + z1) / 2), V(w, -up, 0), V(0, 0, d), room); Face(Mat("night glass"), V(x, y + up / 2, (z0 + z1) / 2), V(0, 0, -d), V(0, up, 0), room, 0); Beam("iron", V(x, y + up, (z0 + z1) / 2), new Vector3(0.16f, 0.12f, d + 0.2f), null, 1, room);
+            float d = z1 - z0; Three(Mat("wall brick"), V(x, y, z0), V(x + w, y, z0), V(x, y + up, z0), Vector3.back, room); Three(Mat("wall brick"), V(x, y, z1), V(x + w, y, z1), V(x, y + up, z1), Vector3.forward, room); Face(Mat("roof felt"), V(x + w / 2, y + up / 2, (z0 + z1) / 2), V(w, -up, 0), V(0, 0, d), room); Face(Mat("night glass"), V(x, y + up / 2, (z0 + z1) / 2), V(0, 0, -d), V(0, up, 0), room, 0); Beam("iron", V(x, y + up, (z0 + z1) / 2), new Vector3(0.16f, 0.12f, d + 0.2f), null, 1, room);
         }
 
         static void Lamps()
@@ -292,7 +320,7 @@ namespace MonsterSuit.EditorTools
                 if (!burns) { Face(Mat("black"), head + Vector3.down * 0.01f, V(0.6f, 0, 0), V(0, 0, -0.22f), head, 0); continue; }
                 var l = Shell.Make("Road lamp", head, Vector3.down, Lamp.Kind.Always, new Color(1f, 0.72f, 0.42f), 42, 19, 128, true, i == 4 ? 1.6f : 0.25f, V(0, -0.015f, 0), V(0.6f, 0.03f, 0.22f), "lamp on"); l.bulb.GetComponent<UniversalAdditionalLightData>().renderingLayers = Map.Outdoors; l.glass.renderingLayerMask = Map.Outdoors;
             }
-            var t = Body("Lamp posts", world); Save("Road lamp posts", t, false); foreach (var r in t.GetComponentsInChildren<MeshRenderer>()) { r.renderingLayerMask = Map.Outdoors; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; GameObjectUtility.SetStaticEditorFlags(r.gameObject, 0); } Shell.lamps = was;
+            GroundLamps(); var t = Body("Lamp posts", world); Save("Road lamp posts", t, false); foreach (var r in t.GetComponentsInChildren<MeshRenderer>()) { r.renderingLayerMask = Map.Outdoors; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; GameObjectUtility.SetStaticEditorFlags(r.gameObject, 0); } Shell.lamps = was;
         }
 
         // ---------- the forest ----------
@@ -310,13 +338,15 @@ namespace MonsterSuit.EditorTools
             int[] ferns = { G("Fern0", 44), G("Fern1", 44) }, grass = { G("Grass0", 26), G("Grass1", 26), G("Tuft0", 34) }, bush = { G("Shrub0", 62), G("Shrub1", 62), G("Shrub2", 62) }, herbs = { G("Herb0", 28), G("Weed0", 28) }, rocks = Enumerable.Range(0, 5).Select(i => G("RockA" + i, 90)).Concat(Enumerable.Range(0, 4).Select(i => G("RockB" + i, 60))).ToArray();
             var list = new List<(float s, Vector4 p, float size, byte kind)>(); var trunks = new List<Vector3>();
             bool Free(Vector3 p, float s, float keepOff) { float n = Road.Near(p); return Mathf.Abs(Road.Side(p, n)) > keepOff && (Mathf.Abs(n - s) < 25 || Mathf.Abs(Road.Side(p, n)) > 12); }
-            void Add(int kind, float s, float side, float size, float sink = 0) { var p = Road.At(s, side, out _); list.Add((s, new Vector4(p.x, p.y - sink, p.z, D(0, 360)), size, (byte)kind)); }
+            bool Add(int kind, float s, float side, float size, float sink = 0) { var p = Road.At(s, side, out _); float turn = D(0, 360); if (Clear(s, side, kinds[kind].until.Length < 3)) return false; list.Add((s, new Vector4(p.x, p.y - sink, p.z, turn), size, (byte)kind)); return true; }
             // Trees: a loose edge, then a dark wall of trunks. They end where the industrial area begins.
             for (float s = Road.Before + 1; s < 706; s += 3.9f) foreach (var q in new[] { -1f, 1f }) for (float a = 8.4f; a < 50; a += a < 20 ? 3.9f : 5f)
             {
                 float ss = s + D(-1.8f, 1.8f), side = q * (a + D(-1.6f, 1.6f)); float open = Mathf.PerlinNoise(ss * 0.031f + 5, a * 0.05f + (q > 0 ? 9 : 40)); if (open < 0.24f || ss > 660 && D(0, 1) < (ss - 660) / 45) continue; if (a < 9 && D(0, 1) < 0.35f || D(0, 1) < 0.12f) continue; var p = Road.At(ss, side, out _); if (q < 0 && a < 9.5f && Mathf.Abs(Mathf.Repeat(ss - Road.Before - 8 + 20.5f, 41) - 20.5f) < 2.2f) continue; if (!Free(p, ss, 7.4f) || ss > -56 && ss < -47 && Mathf.Abs(side) < 13) continue;
-                int kind = a < 11 && D(0, 1) < 0.5f || D(0, 1) < 0.16f ? 3 : dice.Next(3); float size = D(0.82f, 1.22f); Add(firs[kind], ss, side, size, 0.12f); if (Mathf.Abs(side) < 16) trunks.Add(new Vector3(p.x, kind == 3 ? 0.12f : 0.26f * size, p.z));
+                int kind = a < 11 && D(0, 1) < 0.5f || D(0, 1) < 0.16f ? 3 : dice.Next(3); float size = D(0.82f, 1.22f); if (Add(firs[kind], ss, side, size, 0.12f) && Mathf.Abs(side) < 16) trunks.Add(new Vector3(p.x, kind == 3 ? 0.12f : 0.26f * size, p.z));
             }
+            // The two that caught the float.
+            foreach (var (ds, a, k, size) in new[] { (-0.6f, -13.1f, 0, 1.15f), (2.6f, -12.7f, 2, 1.05f), (-3.4f, -14.2f, 1, 1.1f) }) { var p = Road.At(treeFloat + ds, a, out _); list.Add((treeFloat + ds, new Vector4(p.x, p.y - 0.12f, p.z, a * 77), size, (byte)firs[k])); trunks.Add(new Vector3(p.x, 0.26f * size, p.z)); }
             // What grows between them, thick beside the road where there is light.
             for (float s = Road.Before + 1; s < 720; s += 1.25f) foreach (var q in new[] { -1f, 1f })
             {
@@ -326,7 +356,7 @@ namespace MonsterSuit.EditorTools
             // Weeds along the walls of the industrial area.
             for (float s = 706; s < 896; s += 0.9f) foreach (var q in new[] { -1f, 1f }) { if (D(0, 1) < 0.62f) Add(grass[dice.Next(3)], s, q * (D(0, 1) < 0.6f ? D(4.6f, 6f) : D(8.5f, 11f)), D(0.9f, 1.7f), 0.01f); if (D(0, 1) < 0.1f) Add(herbs[dice.Next(2)], s, q * D(4.8f, 11), D(1f, 1.8f)); }
             foreach (var (s, side, k) in new[] { (716f, 14f, 0), (722f, 19f, 2), (712f, -15f, 1), (724f, -18f, 0), (708f, 9.5f, 3), (842f - 60, 17f, 3) }) Add(firs[k], s, side, D(0.8f, 1), 0.1f);
-            var sorted = list.OrderBy(q => q.s).ToList(); w.from = Road.Before - 10; int pieces = Mathf.CeilToInt((Road.Length - w.from) / Woods.Piece) + 2; w.starts = new int[pieces]; int at = 0; for (int i = 0; i < pieces; i++) { while (at < sorted.Count && sorted[at].s < w.from + i * Woods.Piece) at++; w.starts[i] = at; } w.starts[pieces - 1] = sorted.Count;
+            Grow((kind, p, size) => list.Add((Road.Length + p.z - Road.Gate.z, new Vector4(p.x, p.y, p.z, D(0, 360)), size, (byte)kind)), firs, grass, ferns, bush, herbs, rocks); var sorted = list.OrderBy(q => q.s).ToList(); w.from = Road.Before - 10; int pieces = Mathf.CeilToInt((Road.Length + 160 - w.from) / Woods.Piece) + 2; w.starts = new int[pieces]; int at = 0; for (int i = 0; i < pieces; i++) { while (at < sorted.Count && sorted[at].s < w.from + i * Woods.Piece) at++; w.starts[i] = at; } w.starts[pieces - 1] = sorted.Count;
             w.kinds = kinds.ToArray(); w.places = sorted.Select(q => q.p).ToArray(); w.sizes = sorted.Select(q => q.size).ToArray(); w.kind = sorted.Select(q => q.kind).ToArray(); foreach (var (x, z, r) in new[] { (-14.6f, -146f, 0.7f), (-14.9f, -143.2f, 0.7f), (-3.6f, -148f, 0.7f), (-3.2f, -82.4f, 0.7f), (-15f, -88.4f, 0.7f), (-1.2f, -81f, 0.6f) }) posts.Add(new Vector3(x, r, z)); w.trunks = trunks.Concat(posts).ToArray(); Debug.Log("[MonsterSuit] forest: " + sorted.Count(q => q.kind < 4) + " trees, " + sorted.Count(q => q.kind >= 4) + " plants and rocks");
         }
     }

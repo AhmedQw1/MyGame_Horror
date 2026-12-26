@@ -479,6 +479,7 @@ MonoBehaviour:
   - {fileID: 3305366784596044513}
   - {fileID: 6583062597899285866}
   - {fileID: 6917068458384711395}
+  - {fileID: 6163316877793315059}
 --- !u!114 &853819529557874667
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -1028,6 +1029,40 @@ MonoBehaviour:
   m_StepCount:
     m_OverrideState: 1
     m_Value: 4
+--- !u!114 &6163316877793315059
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4be6a043c5211e64c88bdcce86df7470, type: 3}
+  m_Name: StyleVolume
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterSuit.StyleVolume
+  active: 1
+  dark:
+    m_OverrideState: 1
+    m_Value: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  darkAmount:
+    m_OverrideState: 1
+    m_Value: 0
+  bright:
+    m_OverrideState: 1
+    m_Value: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  brightAmount:
+    m_OverrideState: 1
+    m_Value: 0
+  contrast:
+    m_OverrideState: 1
+    m_Value: 1
+  colorful:
+    m_OverrideState: 1
+    m_Value: 1
+  night:
+    m_OverrideState: 1
+    m_Value: 0
 --- !u!114 &6583062597899285866
 MonoBehaviour:
   m_ObjectHideFlags: 3

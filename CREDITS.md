@@ -13,8 +13,8 @@ These models come from Sketchfab and are used under the [Creative Commons Attrib
 | [Worker talk animation](https://sketchfab.com/3d-models/worker-talk-animation-620e27e5126f40d080c5d4bffab9eedb) | Bazsi1986 | The player's body |
 | [UAZ 452 (Classic-Bukhanochka)](https://sketchfab.com/3d-models/none-7d032b2a497d47e9aa3759520c76b8b9) | zhe_kan | The car |
 | [Willoughsby Sewing Machine](https://sketchfab.com/3d-models/none-0d0e00e5735440efa86b5da2ea8498b1) | KWojcik | Sewing machines |
-| [Mannequin](https://sketchfab.com/3d-models/mannequin-a90923ae567543cd93839828edf26f46) | Metazeon | Display figures |
-| [Mannequin (1900s): M size](https://sketchfab.com/3d-models/mannequin-1900s-m-size-edce03ca9ee8410b8e0485504597389b) | alekseimoskvin1 | Dress forms |
+| [Mannequin](https://sketchfab.com/3d-models/mannequin-a90923ae567543cd93839828edf26f46) | Metazeon | Display figures, reshaped into men |
+| [Mannequin (1900s): M size](https://sketchfab.com/3d-models/mannequin-1900s-m-size-edce03ca9ee8410b8e0485504597389b) | alekseimoskvin1 | Tailor's busts, reshaped into men |
 | [Game Ready - Rusted Locker](https://sketchfab.com/3d-models/none-c3a4c76c7d22483eb91aa6fd949cf157) | AllanJayBranscombe | Lockers |
 | [Old iron safe](https://sketchfab.com/3d-models/none-8f5ed6f1b2f0400f8630349e7b484a99) | Kirill_Rostovtsev | The safe |
 | [Old Industrial furnace](https://sketchfab.com/3d-models/none-6062d49e2897428da70b2c3e4878bc9d) | analplug3 | The furnace |

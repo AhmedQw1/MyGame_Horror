@@ -46,6 +46,14 @@ namespace MonsterSuit
         public virtual float JobProgress(int id) => 0f;
         public virtual void JobUse(int id, PlayerAvatar who) { }
         public virtual void JobHold(int id, PlayerAvatar who, bool on) { }
+        /// <summary>While you hold this job, your walking keys are poses.</summary>
+        public virtual bool JobPoses(int id) => false;
+        /// <summary>Somebody picked something up while this order runs. Only on the server.</summary>
+        public virtual void Taken(Item what, PlayerAvatar who) { }
+        /// <summary>For the automatic player: which job is next. Minus 1: go to the places. Minus 2: somebody else does it. Minus 3: stand and wait.</summary>
+        public virtual int NextJob(PlayerAvatar who, int rank) => -1;
+        /// <summary>For the automatic player: a thing it should take first, because a person would know which one it is.</summary>
+        public virtual Interactable Seek(PlayerAvatar who, int rank) => null;
 
         /// <summary>Puts items on places that were picked at random, one per place.</summary>
         protected static void Spread(List<Item> items, List<Transform> places)

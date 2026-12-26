@@ -99,7 +99,7 @@ namespace MonsterSuit
     /// <summary>A voice coming out of a friend. It smooths out what the network does to it and puts the sound where the head is.</summary>
     public class Speaker : MonoBehaviour
     {
-        public int number; AudioSource source; AudioLowPassFilter wall; static AudioClip flat; readonly float[] ring = new float[Voice.Rate * 2]; volatile int write, read; volatile bool flowing; readonly float[] part = new float[Voice.Block]; int last = -1; float heardAt = -9f, volume, wallAt, cut = 22000f; double at; int outRate; float before;
+        public int number; AudioSource source; AudioLowPassFilter wall; static AudioClip flat; readonly float[] ring = new float[Voice.Rate * 2]; volatile int write, read; volatile bool flowing; readonly float[] part = new float[Voice.Block]; int last = -1; float heardAt = -9f, volume, wallAt, cut = 22000f; double at; int outRate; float before; volatile bool silly; readonly float[] mouth = new float[2400]; int lip; float glide;
         /// <summary>For the test: how much arrived, how much was missing, and how often there was nothing left to play.</summary>
         public int Got, Lost, Dry; public float Loud;
         const int Early = Voice.Rate * 12 / 100, Late = Voice.Rate * 45 / 100;
@@ -125,7 +125,7 @@ namespace MonsterSuit
             // A short last word must also be heard, even if it never filled the buffer.
             if (!flowing && Have > 0 && Time.realtimeSinceStartup - heardAt > 0.15f) flowing = true; if (AudioSettings.outputSampleRate != outRate) { outRate = AudioSettings.outputSampleRate; } if (!source.isPlaying) source.Play();
             PlayerAvatar p = null; foreach (var q in PlayerAvatar.Players) if (q.Number.Value == number) p = q; var me = PlayerAvatar.Local; bool world = p != null && me != null && p.InPlay && !p.IsOwner; source.spatialBlend = world ? 1f : 0f; var cam = Camera.main; if (world) transform.position = p.Chest + Vector3.up * 0.35f;
-            if (Time.unscaledTime > wallAt) { wallAt = Time.unscaledTime + 0.2f; cut = world && cam != null ? Sfx.Wall(transform.position) : 22000f; if (world && p.Suit.Value) cut = Mathf.Min(cut, 2600f); if (world && p.HiddenIn is Hide h && !h.hook) cut = Mathf.Min(cut, 1900f); } wall.cutoffFrequency = Mathf.Lerp(wall.cutoffFrequency, cut, Time.unscaledDeltaTime * 8f); float want = Voice.Me.Muted(number) ? 0f : Options.Now.voices * 1.6f * (world && cut < 5000f ? 0.75f : 1f); volume = want; source.volume = 1f;
+            if (Time.unscaledTime > wallAt) { wallAt = Time.unscaledTime + 0.2f; cut = world && cam != null ? Sfx.Wall(transform.position) : 22000f; if (world && p.Suit.Value) cut = Mathf.Min(cut, 2600f); if (world && p.HiddenIn is Hide h && !h.hook) cut = Mathf.Min(cut, 1900f); } silly = world && p.Worn != null; wall.cutoffFrequency = Mathf.Lerp(wall.cutoffFrequency, cut, Time.unscaledDeltaTime * 8f); float want = Voice.Me.Muted(number) ? 0f : Options.Now.voices * 1.6f * (world && cut < 5000f ? 0.75f : 1f); volume = want; source.volume = 1f;
         }
 
         /// <summary>Runs on the sound thread. The clip is a flat line of ones that Unity already placed in the room, so multiplying it by the voice keeps the direction.</summary>
@@ -134,7 +134,12 @@ namespace MonsterSuit
             int frames = data.Length / channels; double step = Voice.Rate / (double)outRate; float vol = volume; for (int f = 0; f < frames; f++)
             {
                 float v = 0; if (flowing) { int have = (write - read + ring.Length) % ring.Length; if (have < 2) { flowing = false; Dry++; at = 0; } else { int r = read; float a = ring[r], b = ring[r + 1 == ring.Length ? 0 : r + 1]; v = a + (b - a) * (float)at; at += have > Early * 2 ? step * 1.03 : step; while (at >= 1.0) { at -= 1.0; r = r + 1 == ring.Length ? 0 : r + 1; } read = r; } }
-                v = before += (v - before) * 0.72f; v *= vol; for (int c = 0; c < channels; c++) data[f * channels + c] *= v;
+                v = before += (v - before) * 0.72f; if (silly)
+                {
+                    // Inside a giant head everybody sounds like a cartoon: two readers run through a short memory a third too fast and take turns.
+                    mouth[lip] = v; glide += 0.36f; if (glide >= mouth.Length) glide -= mouth.Length; float Read(float back) { float at_ = lip - back; while (at_ < 0) at_ += mouth.Length; int i0 = (int)at_ % mouth.Length; return mouth[i0]; } float d0 = mouth.Length - 1 - glide, d1 = (d0 + mouth.Length / 2f) % mouth.Length, w = Mathf.Sin(Mathf.PI * d0 / mouth.Length); w *= w; v = Read(d0) * w + Read(d1) * (1f - w); lip = lip + 1 == mouth.Length ? 0 : lip + 1;
+                }
+                v *= vol; for (int c = 0; c < channels; c++) data[f * channels + c] *= v;
             }
         }
     }

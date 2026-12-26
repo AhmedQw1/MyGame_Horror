@@ -10,7 +10,7 @@ namespace MonsterSuit.EditorTools
 {
     /// <summary>Models and materials by name, and one joined mesh per room and material so the factory draws fast.</summary>
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
-    public static class Art
+    public static partial class Art
     {
         public const string Root = "Assets/MonsterSuit", ArtRoot = Root + "/Art/";
         static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
@@ -31,33 +31,35 @@ namespace MonsterSuit.EditorTools
         {
             // Floors
             { "floor hall", T("hangar_concrete_floor", 4f, "6a655c") }, { "floor painted", T("hangar_concrete_floor", 3f, "48554f") }, { "floor lino", T("old_linoleum_flooring_01", 2.6f, "7c705a") }, { "floor tiles", T("worn_tile_floor", 2f, "8f9088") }, { "floor wash", T("dirty_tiles", 2f, "8c948e") },
-            { "floor worn", T("concrete_floor_worn_001", 3.4f, "5c5850") }, { "floor wood", T("wood_floor_worn", 2.4f, "6a4e36") }, { "floor grid", T("metal_grate_rusty", 1.2f) }, { "floor dock", T("asphalt_04", 3.4f, "3d3c3b") }, { "floor plate", T("metal_plate", 1.6f, "54534f") },
+            { "floor worn", T("concrete_floor_worn_001", 3.4f, "5c5850") }, { "floor wood", T("wood_floor_worn", 2.4f, "6a4e36") }, { "floor rubbed", T("concrete_floor_painted", 3.8f, "59524a") }, { "floor wood old", T("old_planks_02", 2.3f, "5c4a3a") }, { "floor grid", T("metal_grate_rusty", 1.2f) }, { "floor dock", T("asphalt_04", 3.4f, "3d3c3b") }, { "floor plate", T("metal_plate", 1.6f, "54534f") },
             // Walls
             { "wall brick", T("factory_brick", 3f, "6d4234") }, { "wall painted brick", T("painted_brick", 2.6f, "8d8a78") }, { "wall old brick", T("worn_brick_wall", 3f, "5f4438") }, { "wall factory", T("factory_wall", 3.4f, "7e7a6c") }, { "wall concrete", T("concrete_wall_008", 3.4f, "6e6b64") },
-            { "wall slab", T("concrete_slab_wall", 3.6f, "5f5e5a") }, { "wall peeling", T("peeling_painted_wall", 3f, "6f8276") }, { "wall plaster", T("damaged_plaster", 3.2f, "9a9080") }, { "wall tile", T("long_white_tiles", 1.8f, "a4aba2") }, { "wall square", T("square_tiled_wall", 1.6f, "7f968e") },
+            { "wall slab", T("concrete_slab_wall", 3.6f, "5f5e5a") }, { "joint sand", T("gravel_floor", 0.8f, "4c463c") }, { "brick", T("concrete_wall_008", 0.8f, "6b3a2a", 0.4f) }, { "brick dark", T("concrete_wall_008", 0.7f, "4a2a22", 0.4f) }, { "wall peeling", T("peeling_painted_wall", 3f, "6f8276") }, { "wall plaster", T("damaged_plaster", 3.2f, "9a9080") }, { "wall tile", T("long_white_tiles", 1.8f, "a4aba2") }, { "wall square", T("long_white_tiles", 2.1f, "6d877d") },
             { "wall sheet", T("box_profile_metal_sheet", 3f, "4d5a58") }, { "wall corrugated", T("corrugated_iron_02", 2.6f) }, { "wall ply", T("plywood", 2.4f, "8a6c48") }, { "band green", T("green_metal_rust", 2.4f, "34483e", 0.8f) }, { "band blue", T("blue_metal_plate", 2.4f, "2c4250", 0.8f) }, { "band red", T("rusty_painted_metal", 2.4f, "5a2a22", 0.8f) },
-            { "ceiling", T("ceiling_interior", 3f, "7e786c", 0.6f, 0.3f) }, { "ceiling concrete", T("rebar_reinforced_concrete", 3.6f, "55524d") }, { "ceiling sheet", T("box_profile_metal_sheet", 3f, "3a3f3f") },
-            { "wall green brick", T("painted_brick", 2.6f, "3d5348") }, { "wall wood", T("wood_peeling_paint_weathered", 2.2f, "5a4a38") }, { "wall red", T("painted_brick", 2.6f, "582a26") }, { "wall yellow", T("concrete_wall_008", 3.4f, "86703a") },
+            { "ceiling", T("ceiling_interior", 3f, "7e786c", 0.6f, 0.3f) }, { "ceiling concrete", T("concrete_slab_wall", 4.2f, "55524d", 0.5f, 0.3f) }, { "ceiling sheet", T("box_profile_metal_sheet", 3f, "3a3f3f") },
+            { "wall green brick", T("painted_brick", 2.6f, "3d5348") }, { "wall wood", T("old_planks_02", 1.9f, "5e4c3a") }, { "wall red", T("painted_brick", 2.6f, "582a26") }, { "wall yellow", T("concrete_wall_008", 3.4f, "86703a") },
             // Parts
-            { "iron", T("rusty_metal_04", 1.5f, "3b3330", 0.9f) }, { "vat", T("rusty_metal_04", 1.6f, "4a5450", 0.8f) }, { "rust", T("rusty_metal_02", 1.5f, "5c3826") }, { "steel", T("metal_plate", 1.2f, "6d6e6c", 0.9f) }, { "girder", T("green_metal_rust", 1.6f, "3c5248", 0.8f) }, { "yellow", T("rusty_painted_metal", 1.6f, "9a7420", 0.8f) }, { "redpaint", T("rusty_painted_metal", 1.6f, "7a231c", 0.8f) },
-            { "pipe", T("green_metal_rust", 1.5f, "5d625c", 0.8f) }, { "shutter", T("painted_metal_shutter", 2.4f, "5a665e") }, { "wood", T("wood_peeling_paint_weathered", 1.6f, "6a5238") }, { "bench", T("wood_floor_worn", 1.6f, "7a5a3c") }, { "ply", T("plywood", 1.8f, "9a7a50") }, { "tile", T("long_white_tiles", 1.8f, "a4aba2") },
+            { "iron", T("rusty_metal_04", 1.5f, "3b3330", 0.9f) }, { "vat", T("rusty_metal_04", 1.6f, "4a5450", 0.8f) }, { "rust", T("rusty_metal_02", 1.5f, "5c3826") }, { "steel", T("green_metal_rust", 1.4f, "6d6e6c", 0.9f, 0.7f) }, { "girder", T("green_metal_rust", 1.6f, "3c5248", 0.8f) }, { "yellow", T("green_metal_rust", 1.4f, "9a7420", 0.8f) }, { "redpaint", T("green_metal_rust", 1.5f, "7a231c", 0.8f) },
+            { "pipe", T("green_metal_rust", 1.5f, "5d625c", 0.8f) }, { "shutter", T("painted_metal_shutter", 2.4f, "5a665e") }, { "carpet", T("poly_wool_herringbone", 1.1f, "6e1c22", 0.5f) }, { "carpet edge", T("poly_wool_herringbone", 1.1f, "8a6430", 0.5f) }, { "wood", T("wood_table_worn", 0.9f, "6a5038") }, { "bench", T("wood_floor_worn", 1.6f, "7a5a3c") }, { "ply", T("plywood", 1.8f, "9a7a50") }, { "tile", T("long_white_tiles", 1.8f, "a4aba2") },
             { "rubber", T("rubber_tiles", 0.8f, "1d1d1e") }, { "strip", T("rubber_tiles", 1.1f, "2c2620", 0.8f) }, { "leather", T("fabric_leather_02", 0.7f, "3e2618") }, { "hessian", T("hessian_230", 0.8f, "8a7450") }, { "hessian dark", T("hessian_380", 0.8f, "54452f") },
-            { "cloth red", T("velour_velvet", 0.8f, "5e1820") }, { "cloth blue", T("denim_fabric_03", 0.6f, "2f4258") }, { "cloth green", T("ribbed_corduroy", 0.6f, "3a4a32") }, { "cloth white", T("rough_linen", 0.7f, "b3a88f") }, { "cloth gray", T("poly_wool_herringbone", 0.5f, "4e4b48") },
+            { "cloth red", T("velour_velvet", 0.8f, "5e1820") }, { "cloth blue", T("denim_fabric_03", 0.6f, "2f4258") }, { "cloth green", T("ribbed_corduroy", 0.6f, "3a4a32") }, { "cloth white", T("rough_linen", 0.7f, "b3a88f") }, { "cloth black", T("velour_velvet", 0.8f, "26262e") }, { "gum", T("velour_velvet", 0.55f, "6b1a20") }, { "tongue", T("velour_velvet", 0.4f, "a8484a") }, { "carpet red", T("curly_teddy_natural", 0.42f, "4c161b", 0.3f) }, { "merry fur", T("curly_teddy_natural", 0.9f, "b07a26") }, { "felt pink", T("curly_teddy_natural", 0.9f, "b0706e") }, { "felt yellow", T("curly_teddy_natural", 0.9f, "c49a26") }, { "felt blue", T("curly_teddy_natural", 0.9f, "3f6c86") }, { "felt green", T("curly_teddy_natural", 0.9f, "4c7446") }, { "felt white", T("curly_teddy_natural", 0.9f, "b9b2a4") }, { "merry light", T("curly_teddy_natural", 0.9f, "c9b48a") }, { "cloth gray", T("poly_wool_herringbone", 0.5f, "4e4b48") },
             { "fur brown", T("curly_teddy_natural", 0.35f, "5a3c28") }, { "fur gray", T("curly_teddy_natural", 0.35f, "6e675c") }, { "fur black", T("curly_teddy_natural", 0.35f, "2e2a28") },
             // These came without a picture of their own, because they are glass.
             { "wall_clock_1", new Look { tint = Hex("c4d0d0"), smooth = 0.8f, alpha = 0.07f } }, { "hanging_picture_frame_03_2", new Look { tint = Hex("c4d0d0"), smooth = 0.8f, alpha = 0.07f } }, { "hanging_industrial_lamp_1", new Look { tint = Hex("c4d0d0"), smooth = 0.8f, alpha = 0.22f } }, 
             { "PersonTag", T("denim_fabric_03", 0.3f, "a8761e", 0.6f) }, { "PersonTag blue", T("denim_fabric_03", 0.3f, "2c6f8c", 0.6f) }, { "PersonTag green", T("denim_fabric_03", 0.3f, "4d7a2c", 0.6f) }, { "PersonTag red", T("denim_fabric_03", 0.3f, "8f2f28", 0.6f) },
             { "HushApron", T("fabric_leather_02", 0.6f, "2e1c12") }, { "HushTape", C("a08838", 0.2f) }, { "HushMouth", C("1a0305", 0.24f) }, { "HushThread", C("1a1210", 0.2f) }, { "torch body", C("1b1c1e", 0.42f) }, { "torch glass", G("fff4dc", "ffe0b0", 5f) },
-            { "black", C("0c0c0d", 0.35f) }, { "paper", C("b8a980", 0.05f) }, { "chrome", C("8a8c8e", 0.6f, 0.8f) }, { "brass", C("8a6428", 0.5f, 0.7f) }, { "mirror", C("c4cbc8", 0.94f, 1f) }, { "bone", C("b9ab8c", 0.3f) }, { "claw red", C("7c1412", 0.35f) }, { "cable", C("101011", 0.3f) }, { "foam", C("a08a52", 0.03f) }, { "whitepaint", C("a8a695", 0.2f) },
-            { "dye red", C("3e0607", 0.93f) }, { "dye blue", C("071a42", 0.93f) }, { "dye yellow", C("4e3404", 0.93f) }, { "dye green", C("06240f", 0.93f) }, { "water", C("0a0d0c", 0.96f) },
+            { "black", T("rusty_painted_metal", 1.1f, "131316", 0.8f) }, { "paper", T("damaged_plaster", 0.7f, "b8a980", 0.3f, 0.25f) }, { "chrome", T("green_metal_rust", 1.1f, "8a8c8e", 1f, 0.6f) }, { "brass", T("rusty_metal_04", 1.1f, "8a6428") }, { "mirror", C("c4cbc8", 0.94f, 1f) }, { "bone", T("damaged_plaster", 0.8f, "b9ab8c", 0.8f, 0.4f) }, { "claw red", C("7c1412", 0.35f) }, { "cable", T("rubber_tiles", 0.5f, "121213", 0.7f) }, { "foam", T("rough_linen", 0.5f, "a08a52", 0.3f) }, { "whitepaint", T("rusty_painted_metal", 1.3f, "a8a695", 0.7f) },
+            { "sign gold", T("wood_peeling_paint_weathered", 1.3f, "b8842a") }, { "sign cream", T("wood_peeling_paint_weathered", 2.2f, "c9bd98") }, { "sign blue", T("wood_peeling_paint_weathered", 1.3f, "3a6c8c") }, { "sign green", T("wood_peeling_paint_weathered", 1.3f, "4f7a3c") }, { "lit pane", G("c8a060", "ffb36b", 1.3f) }, { "dye red", C("3e0607", 0.93f) }, { "dye blue", C("071a42", 0.93f) }, { "dye yellow", C("4e3404", 0.93f) }, { "dye green", C("06240f", 0.93f) }, { "water", C("0a0d0c", 0.96f) }, { "river", new Look { tex = "river_water", size = 5f, tint = Hex("0b1113"), smooth = 0.82f, bump = 1f } },
             { "glass", new Look { tint = Hex("9fb4b4"), smooth = 0.92f, alpha = 0.12f, both = true } }, { "glass dirty", new Look { tex = "damaged_plaster", size = 3f, tint = Hex("5d6a66"), smooth = 0.7f, alpha = 0.42f, both = true } },
-            { "hazard red", C("9a1d12", 0.32f) },
+            { "hazard red", T("rusty_painted_metal", 1.3f, "9a1d12", 0.8f) }, { "door green", T("green_metal_rust", 1.9f, "42605a", 0.7f) }, { "door red", T("green_metal_rust", 1.9f, "74302c", 0.7f) }, { "door wood", T("wood_floor_worn", 1.7f, "5a3f29", 0.6f) }, { "felt red", T("curly_teddy_natural", 0.9f, "9a2a2c") }, { "Sheet", T("rough_linen", 0.6f, "a79d88", 0.2f) }, { "CoffeeCart_01_2", C("bdb5a2", 0.4f) },
             // Outside and the car.
-            { "pole", T("wood_peeling_paint_weathered", 1.4f, "3a3026", 0.4f) }, { "board", T("wood_floor_worn", 1.6f, "5a4a38", 0.5f) }, { "insulator", C("5a3a26", 0.5f) }, { "reflector", G("e8c89a", "ff9a40", 0.35f) }, { "rail", T("metal_plate", 1.3f, "6a6c6a", 0.6f) }, { "roof felt", T("rubber_tiles", 1.6f, "1c1d1e", 0.3f) }, { "night glass", new Look { tex = "damaged_plaster", size = 2.6f, tint = Hex("141a1c"), smooth = 1.1f, bump = 0.2f } }, { "sign back", C("171513", 0.2f) },
-            { "VanGlass", new Look { tint = Hex("93a6a4"), smooth = 0.6f, alpha = 0.10f, both = true } }, { "VanHead", G("d8d2c0", "fff0cc", 3f) }, { "VanTail", G("4a0806", "ff1c10", 0.8f) }, { "panel", T("metal_plate", 1.4f, "5c665e", 0.5f) }, { "rope", C("6f5534", 0.04f) }, { "coal", C("0b0b0c", 0.32f) }, { "soot", C("0d0a08", 0.05f) }, { "sky", G("05070c", "24405e", 0.5f) }, { "lamp on", G("fff2d8", "ffd9a0", 9f) }, { "lamp cold", G("eef6ff", "cfe6ff", 8f) }, { "lamp red", G("5a0c08", "ff2a14", 6f) }, { "ember", G("3a1206", "ff5a14", 1.6f) }, { "screen", G("081008", "3cff86", 1.6f) },
+            { "pole", T("wood_peeling_paint_weathered", 1.4f, "3a3026", 0.4f) }, { "board", T("wood_floor_worn", 1.6f, "5a4a38", 0.5f) }, { "insulator", C("5a3a26", 0.5f) }, { "stall", T("green_metal_rust", 1.9f, "8f9c8c", 0.5f, 0.4f) }, { "paint red", T("green_metal_rust", 1.5f, "8e2a22", 0.9f, 0.6f) }, { "paint blue", T("green_metal_rust", 1.5f, "2d4c7c", 0.9f, 0.6f) }, { "paint yellow", T("green_metal_rust", 1.5f, "b8892a", 0.9f, 0.6f) }, { "paint green", T("green_metal_rust", 1.5f, "2f6b3a", 0.9f, 0.6f) }, { "card red", T("damaged_plaster", 0.7f, "8a2a26", 0.3f, 0.25f) }, { "card blue", T("damaged_plaster", 0.7f, "34517c", 0.3f, 0.25f) }, { "card yellow", T("damaged_plaster", 0.7f, "b8912e", 0.3f, 0.25f) }, { "reflector", G("e8c89a", "ff9a40", 0.35f) }, { "rail", T("green_metal_rust", 1.7f, "6a6c6a", 0.7f) }, { "roof felt", T("rubber_tiles", 1.6f, "1c1d1e", 0.3f) }, { "night glass", new Look { tex = "damaged_plaster", size = 2.6f, tint = Hex("141a1c"), smooth = 1.1f, bump = 0.2f } }, { "sign back", T("plywood", 1.8f, "1d1916", 0.6f) },
+            { "VanGlass", new Look { tint = Hex("93a6a4"), smooth = 0.6f, alpha = 0.10f, both = true } }, { "VanHead", G("d8d2c0", "fff0cc", 3f) }, { "VanTail", G("4a0806", "ff1c10", 0.8f) }, { "panel", T("green_metal_rust", 1.6f, "5c665e", 0.6f) }, { "rope", T("hessian_230", 0.2f, "6f5534", 0.3f) }, { "coal", T("rebar_reinforced_concrete", 0.6f, "111113", 1.2f) }, { "soot", C("0d0a08", 0.05f) }, { "sky", G("05070c", "24405e", 0.5f) }, { "lamp on", G("fff2d8", "ffd9a0", 9f) }, { "lamp cold", G("eef6ff", "cfe6ff", 8f) }, { "lamp red", G("5a0c08", "ff2a14", 6f) }, { "ember", G("3a1206", "ff5a14", 1.6f) }, { "screen", G("081008", "3cff86", 1.6f) },
         };
 
-        public static void Fresh() { mats.Clear(); batches.Clear(); }
+        /// <summary>The files written for the map that is being built. Two parts with the same name used to share one: saving the second wiped out the first, and doors, straps and toys were there but could not be seen.</summary>
+        static readonly HashSet<string> files = new HashSet<string>();
+        public static void Fresh() { put.Clear(); mats.Clear(); batches.Clear(); files.Clear(); written.Clear(); glasses.Clear(); }
 
         public static Texture2D Tex(string path)
         {
@@ -83,29 +85,42 @@ namespace MonsterSuit.EditorTools
         }
 
         /// <summary>A material by name: one of the looks above, a prop's own pictures, a sign or a character.</summary>
+        /// <summary>Looks that nobody described. They come out as one flat color.</summary>
+        public static readonly SortedSet<string> unknown = new SortedSet<string>();
+        static readonly Dictionary<string, string> written = new Dictionary<string, string>();
         public static Material Mat(string key)
         {
             int dot = key.IndexOf('.'); if (dot > 0) key = key.Substring(0, dot);
             if (mats.TryGetValue(key, out var m) && m != null) return m;
+            // Windows does not tell big from small letters: "merry" once wrote over the skin of "Merry".
+            string small = key.ToLowerInvariant(); if (written.TryGetValue(small, out var other) && other != key) unknown.Add(key + " shares a file with " + other); else written[small] = key;
             m = Saved(key, "Universal Render Pipeline/Lit");
             bool thin = key.EndsWith(" thin"); looks.TryGetValue(thin ? key.Substring(0, key.Length - 5) : key, out var look);
-            bool Is(string folder) => File.Exists(ArtRoot + folder + key + "_color.jpg") || File.Exists(ArtRoot + folder + key + "_color.png");
-            string set = look != null ? "Surfaces/" + look.tex : Is("Signs/") ? "Signs/" + key : Is("Characters/") ? "Characters/" + key : "Props/" + key;
-            bool pic = look == null || look.tex != null;
+            // "something lit red" is the picture of something, glowing red.
+            int lit = key.IndexOf(" lit "); string pure = lit > 0 ? key.Substring(0, lit) : key;
+            bool Is(string folder) => File.Exists(ArtRoot + folder + pure + "_color.jpg") || File.Exists(ArtRoot + folder + pure + "_color.png");
+            string set = look != null ? "Surfaces/" + look.tex : Is("Signs/") ? "Signs/" + pure : Is("Characters/") ? "Characters/" + pure : "Props/" + pure;
+            bool pic = look == null || look.tex != null; if (look == null && !Is("Signs/") && !Is("Characters/") && !Is("Props/")) unknown.Add(key);
             Texture2D color = pic ? Tex(set + "_color") : null, normal = pic ? Tex(set + "_normal") : null, mask = pic ? Tex(set + (look != null ? "_arm" : "_mask")) : null;
             var tint = look != null ? look.tint : color != null ? Color.white : Hex("8a8072");
             if (look != null && color != null && !look.raw) tint = Balance(set, look.tint);
+            tint = Styles.Dye(key, tint);
             m.SetTexture("_BaseMap", color); m.SetTexture("_BumpMap", normal); m.SetTexture("_MetallicGlossMap", mask); m.SetTexture("_OcclusionMap", mask);
             Key(m, "_NORMALMAP", normal != null); Key(m, "_METALLICSPECGLOSSMAP", mask != null); Key(m, "_OCCLUSIONMAP", mask != null);
             m.SetTextureScale("_BaseMap", look != null && look.tex != null ? Vector2.one / look.size : Vector2.one);
             m.SetFloat("_Smoothness", mask != null ? (look != null ? look.smooth : 1f) : look != null ? Mathf.Min(look.smooth, 0.96f) : set.StartsWith("Characters/") ? 0.22f : 0.15f);
             if (key.StartsWith("wall ")) m.SetFloat("_Smoothness", m.GetFloat("_Smoothness") * 0.5f);
             m.SetFloat("_Metallic", look != null ? look.metal : 0f); m.SetFloat("_BumpScale", look != null ? look.bump : 1f); m.SetFloat("_OcclusionStrength", 1f);
+            m.SetFloat("_Smoothness", m.GetFloat("_Smoothness") * Styles.Shine(key, look != null ? look.alpha : 1f));
             if (key == "Chainlink") m.SetTextureScale("_BaseMap", Vector2.one * 2.2f);
             if (key == "VanGauge") { m.SetTexture("_EmissionMap", color); }
+            // Things as big as a car would look like plastic from close by, so the weave of the cloth is laid over their own picture.
+            bool heads = key == "Mascots", cloth = key == "Merry" || heads || key.StartsWith("Float_"), foam = key == "Foam_floor"; Key(m, "_DETAIL_MULX2", cloth || foam);
+            if (foam) { m.SetTexture("_DetailAlbedoMap", Tex("Props/Foam_bubbles_detail")); m.SetTexture("_DetailNormalMap", Tex("Props/Foam_bubbles_normal")); m.SetTextureScale("_DetailAlbedoMap", new Vector2(18, 10.7f)); m.SetFloat("_DetailAlbedoMapScale", 1f); m.SetFloat("_DetailNormalMapScale", 1f); }
+            if (cloth) { m.SetTexture("_DetailAlbedoMap", Tex("Surfaces/curly_teddy_natural_detail")); m.SetTexture("_DetailNormalMap", Tex("Surfaces/curly_teddy_natural_normal")); m.SetTextureScale("_DetailAlbedoMap", heads ? new Vector2(36, 18) : Vector2.one * (key == "Merry" ? 24 : 18)); m.SetFloat("_DetailAlbedoMapScale", heads ? 0.8f : 1f); m.SetFloat("_DetailNormalMapScale", heads ? 0.7f : 0.9f); }
             tint.a = look != null ? look.alpha : 1f;
             if (key.StartsWith("Road_")) tint = new Color(0.42f, 0.42f, 0.42f); m.SetColor("_BaseColor", tint);
-            Color? glow = look != null ? look.glow : key == "VanGauge" ? new Color(0.9f, 0.75f, 0.5f) * 0.5f : null;
+            if (key.StartsWith("Lit_") || lit > 0) m.SetTexture("_EmissionMap", color); Color? glow = lit > 0 ? (key.EndsWith("red") ? new Color(1f, 0.10f, 0.045f) * 4.2f : key.EndsWith("cold") ? new Color(0.72f, 0.90f, 1f) * 3f : new Color(1f, 0.70f, 0.38f) * 3f) : look != null ? look.glow : key == "VanGauge" ? new Color(0.9f, 0.75f, 0.5f) * 0.5f : key.StartsWith("Lit_") ? Color.white * 1.15f : null;
             Key(m, "_EMISSION", glow.HasValue);
             // Without this flag Unity turns the glow off as soon as somebody selects the material in the editor and saves.
             m.globalIlluminationFlags = glow.HasValue ? MaterialGlobalIlluminationFlags.RealtimeDirectEmission : MaterialGlobalIlluminationFlags.None; m.SetColor("_EmissionColor", glow ?? Color.black);
@@ -200,7 +215,7 @@ namespace MonsterSuit.EditorTools
 
         // ---------- one mesh per room and material ----------
 
-        class Batch { public List<Vector3> v = new List<Vector3>(), n = new List<Vector3>(); public List<Vector4> t = new List<Vector4>(); public List<Vector2> uv = new List<Vector2>(); public List<int> tri = new List<int>(); public int room; }
+        class Batch { public List<Vector3> v = new List<Vector3>(), n = new List<Vector3>(); public List<Vector4> t = new List<Vector4>(); public List<Vector2> uv = new List<Vector2>(); public List<int> tri = new List<int>(); public int room; public uint layers; }
         static readonly Dictionary<(Material, string, int), Batch> batches = new Dictionary<(Material, string, int), Batch>();
 
         // ---------- for the check that nothing floats or cuts into something else ----------
@@ -221,11 +236,15 @@ namespace MonsterSuit.EditorTools
         /// <summary>Everything drawn until this is closed counts as one thing.</summary>
         public static System.IDisposable Track(string name) { if (pieces == null) return null; deep++; return new Tracker { name = name }; }
 
+        /// <summary>While this is set, everything drawn stands in an opening between two rooms: the lamps of both light it.</summary>
+        public static (int a, int b)? between;
+        /// <summary>The layers of light for something in this room. Under the sky the lamps of the grounds count too.</summary>
+        static uint Layers(int room) { var r = room > 0 ? Map.rooms.FirstOrDefault(q => q.index == room) : null; return r == null ? Map.Outdoors : r.open ? Map.Layer(room) | Map.Outdoors : Map.Layer(room); }
         /// <summary>Shadows: 0 none, 1 normal, 2 from both sides (walls and roofs, so no light leaks in).</summary>
         static Batch In(Material m, Vector3 at, int shadows)
         {
-            var r = Map.At(at); string where = (r != null ? r.name : "outside") + " " + Mathf.FloorToInt((at.x + 40f) / cell) + (cell > 13f ? " " : "") + Mathf.FloorToInt((at.z + 40f) / cell);
-            if (!batches.TryGetValue((m, where, shadows), out var b)) batches[(m, where, shadows)] = b = new Batch { room = r != null ? r.index : 0 };
+            var r = Map.At(at); string where = (between is { } two ? "between " + two.a + "-" + two.b : r != null ? r.name : "outside") + " " + Mathf.FloorToInt((at.x + 40f) / cell) + (cell > 13f ? " " : "") + Mathf.FloorToInt((at.z + 40f) / cell);
+            if (!batches.TryGetValue((m, where, shadows), out var b)) batches[(m, where, shadows)] = b = new Batch { room = between?.a ?? (r != null ? r.index : 0), layers = between is { } q ? Layers(q.a) | Layers(q.b) : Layers(r != null ? r.index : 0) };
             return b;
         }
 
@@ -236,10 +255,37 @@ namespace MonsterSuit.EditorTools
             var asset = Asset(name); var place = Matrix4x4.TRS(at, turn, scale) * Matrix4x4.Translate(Center(asset, anchor)); Bounds? box = null;
             foreach (var f in asset.GetComponentsInChildren<MeshFilter>())
             {
-                var own = f.GetComponent<MeshRenderer>().sharedMaterials;
-                Join(f.sharedMesh, place * f.transform.localToWorldMatrix, s => Mat(skin ?? own[Mathf.Min(s, own.Length - 1)].name), at, shadows ? 1 : 0, ref box);
+                var own = f.GetComponent<MeshRenderer>().sharedMaterials; bool one = own.Any(m => m.name == "skin");
+                Join(f.sharedMesh, place * f.transform.localToWorldMatrix, s => { string k = own[Mathf.Min(s, own.Length - 1)].name; return Mat(skin != null && (!one || k == "skin") ? skin : k); }, at, shadows ? 1 : 0, ref box);
             }
-            return box ?? new Bounds(at, Vector3.zero);
+            put.Add((name, box?.center ?? at)); return box ?? new Bounds(at, Vector3.zero);
+        }
+        /// <summary>Every model that was put somewhere, and its middle.</summary>
+        public static readonly List<(string name, Vector3 at)> put = new List<(string, Vector3)>();
+
+        static readonly Dictionary<string, Mesh> glasses = new Dictionary<string, Mesh>();
+        /// <summary>The glass of a lamp as a mesh of its own, a hair bigger than in the model, so that it can be switched on. It lies where Put puts it.</summary>
+        public static Mesh Glass(string name, int part, At anchor, float grow = 0.0015f)
+        {
+            string file = "Glass of " + name; if (glasses.TryGetValue(file, out var done) && done != null) return done; var asset = Asset(name); var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>(); var move = Matrix4x4.Translate(Center(asset, anchor));
+            foreach (var f in asset.GetComponentsInChildren<MeshFilter>())
+            {
+                var own = f.GetComponent<MeshRenderer>().sharedMaterials; var m = move * f.transform.localToWorldMatrix; var from = f.sharedMesh; var V = from.vertices; var N = from.normals; var U = from.uv;
+                for (int s = 0; s < from.subMeshCount; s++)
+                {
+                    if (own[Mathf.Min(s, own.Length - 1)].name != name + "_" + part) continue; var map = new Dictionary<int, int>(); var list = from.GetTriangles(s);
+                    foreach (int i in list) { if (!map.TryGetValue(i, out int k)) { map[i] = k = v.Count; var o = m.MultiplyVector(N[i]).normalized; v.Add(m.MultiplyPoint3x4(V[i]) + o * grow); n.Add(o); uv.Add(U[i]); } tri.Add(k); }
+                }
+                if (m.determinant < 0) for (int i = 0; i < tri.Count; i += 3) (tri[i], tri[i + 1]) = (tri[i + 1], tri[i]);
+            }
+            if (tri.Count == 0) throw new System.Exception("no glass " + part + " in " + name);
+            Folder(Root + "/Prefabs"); string path = Root + "/Prefabs/" + file + ".asset"; AssetDatabase.DeleteAsset(path); var mesh = new Mesh { name = file }; mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetTriangles(tri, 0); mesh.RecalculateBounds(); mesh.RecalculateTangents(); AssetDatabase.CreateAsset(mesh, path); return glasses[file] = mesh;
+        }
+
+        /// <summary>How far the lowest point of a model lies from its own zero point, turned and scaled like this. This is how heads of every shape stand on a shelf.</summary>
+        public static float Lowest(string name, Quaternion turn, float scale, Vector3? up = null)
+        {
+            var n = up ?? Vector3.up; float low = float.MaxValue; var place = Matrix4x4.TRS(Vector3.zero, turn, Vector3.one * scale); foreach (var f in Asset(name).GetComponentsInChildren<MeshFilter>()) { var m = place * f.transform.localToWorldMatrix; foreach (var v in f.sharedMesh.vertices) low = Mathf.Min(low, Vector3.Dot(n, m.MultiplyPoint3x4(v))); } return low;
         }
 
         /// <summary>The highest thing drawn below these points, between two heights. This is how things stand on shelves and tables without floating or sinking in.</summary>
@@ -307,16 +353,30 @@ namespace MonsterSuit.EditorTools
         /// <summary>A plain beam. Give it a turn and its picture still fits.</summary>
         public static void Beam(string look, Vector3 at, Vector3 size, Quaternion? turn = null, int shadows = 1, Vector3? room = null)
         { using var track_ = Track("beam " + look);
-            var m = Mat(look); var q = turn ?? Quaternion.identity; var where = room ?? at; var h = size / 2;
+            var m = Mat(look); var q = turn ?? Quaternion.identity; var where = room ?? at; var h = size / 2; float thin = Mathf.Min(size.x, Mathf.Min(size.y, size.z)), cut = shadows == 3 || thin < 0.012f ? 0f : Mathf.Clamp(thin * 0.2f, 0.003f, 0.014f);
+            // Nothing real has edges like a knife. Every edge is cut and shaded round, so it catches a thin line of light.
+            var b = In(m, where, shadows); var corner = new int[3, 8]; var side = new (Vector3 r, Vector3 u)[6];
             for (int ax = 0; ax < 3; ax++)
                 foreach (var s in new[] { -1, 1 })
                 {
                     Vector3 n = Vector3.zero, r, u; n[ax] = s;
-                    if (ax == 1) { r = Vector3.right * size.x; u = Vector3.forward * size.z * s; }
-                    else if (ax == 0) { r = Vector3.forward * size.z * s; u = Vector3.up * size.y; }
-                    else { r = Vector3.left * size.x * s; u = Vector3.up * size.y; }
-                    Face(m, at + q * Vector3.Scale(n, h), q * r, q * u, where, shadows);
+                    if (ax == 1) { r = Vector3.right; u = Vector3.forward * s; }
+                    else if (ax == 0) { r = Vector3.forward * s; u = Vector3.up; }
+                    else { r = Vector3.left * s; u = Vector3.up; }
+                    var qr = q * r; var qu = q * u; var qn = q * n; side[ax * 2 + (s + 1) / 2] = (qr, qu); int first = b.v.Count;
+                    foreach (var (cx, cy) in new[] { (-1, -1), (-1, 1), (1, 1), (1, -1) })
+                    {
+                        var to = n + r * cx + u * cy; var p = Vector3.Scale(to, h); for (int k = 0; k < 3; k++) if (k != ax) p[k] -= to[k] * cut; p = at + q * p;
+                        corner[ax, (to.x > 0 ? 1 : 0) | (to.y > 0 ? 2 : 0) | (to.z > 0 ? 4 : 0)] = b.v.Count; b.v.Add(p); b.n.Add(qn); b.t.Add(new Vector4(qr.x, qr.y, qr.z, -1)); b.uv.Add(new Vector2(Vector3.Dot(p, qr), Vector3.Dot(p, qu)));
+                    }
+                    b.tri.AddRange(new[] { first, first + 1, first + 2, first, first + 2, first + 3 });
                 }
+            if (cut <= 0f) return;
+            // The strips between two sides carry the picture of the first side on, so nothing is stretched.
+            int Turned(int ax, int from, int c) { var (r, u) = side[from * 2 + (c >> from & 1)]; int k = corner[ax, c]; b.v.Add(b.v[k]); b.n.Add(b.n[k]); b.t.Add(new Vector4(r.x, r.y, r.z, -1)); b.uv.Add(new Vector2(Vector3.Dot(b.v[k], r), Vector3.Dot(b.v[k], u))); return b.v.Count - 1; }
+            void Tri(int i, int j, int k) { var n = b.n[i] + b.n[j] + b.n[k]; bool ok = Vector3.Dot(Vector3.Cross(b.v[j] - b.v[i], b.v[k] - b.v[i]), n) > 0; b.tri.Add(i); b.tri.Add(ok ? j : k); b.tri.Add(ok ? k : j); }
+            var next = new int[3, 8]; foreach (var (one, two) in new[] { (0, 1), (0, 2), (1, 2) }) { int along = 3 - one - two; for (int c = 0; c < 8; c++) { if ((c >> along & 1) != 0) continue; int e = c | 1 << along, p = Turned(two, one, c), o = Turned(two, one, e); if (one == 0) { next[two, c] = p; next[two, e] = o; } Tri(corner[one, c], corner[one, e], p); Tri(corner[one, e], o, p); } }
+            for (int c = 0; c < 8; c++) Tri(corner[0, c], next[1, c], next[2, c]);
         }
 
         /// <summary>An I-shaped steel beam between two points.</summary>
@@ -398,9 +458,9 @@ namespace MonsterSuit.EditorTools
             var b = In(Mat(look), at, 1); var rnd = new System.Random(seed); float R() => (float)rnd.NextDouble(); float g = 1.618f;
             var ico = new[] { new Vector3(-1, g, 0), new Vector3(1, g, 0), new Vector3(-1, -g, 0), new Vector3(1, -g, 0), new Vector3(0, -1, g), new Vector3(0, 1, g), new Vector3(0, -1, -g), new Vector3(0, 1, -g), new Vector3(g, 0, -1), new Vector3(g, 0, 1), new Vector3(-g, 0, -1), new Vector3(-g, 0, 1) };
             var f = new[] { 0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1 };
-            for (int i = 0; i < count; i++)
+            stones.Clear(); for (int i = 0; i < count; i++)
             {
-                float q = Mathf.Sqrt(R()) * 1.1f, a = R() * 6.283f, sz = size * (0.55f + R() * 0.9f) * (q > 0.95f ? 0.7f : 1f); var c = at + new Vector3(Mathf.Cos(a) * q * radius, Mathf.Max(0, height * (1 - q * q)) * (0.8f + 0.25f * R()) + sz * 0.25f, Mathf.Sin(a) * q * radius); var turn = Quaternion.Euler(R() * 360, R() * 360, R() * 360); var pts = ico.Select(p => c + turn * Vector3.Scale(p.normalized, new Vector3(1, 0.7f, 0.85f)) * sz * (0.72f + R() * 0.5f)).ToArray();
+                float q = Mathf.Sqrt(R()) * 1.1f, a = R() * 6.283f, sz = size * (0.55f + R() * 0.9f) * (q > 0.95f ? 0.7f : 1f); var c = at + new Vector3(Mathf.Cos(a) * q * radius, Mathf.Max(0, height * (1 - q * q)) * (0.8f + 0.25f * R()) + sz * 0.25f, Mathf.Sin(a) * q * radius); stones.Add((c, sz * 0.86f, sz * 0.8f)); var turn = Quaternion.Euler(R() * 360, R() * 360, R() * 360); var pts = ico.Select(p => c + turn * Vector3.Scale(p.normalized, new Vector3(1, 0.7f, 0.85f)) * sz * (0.72f + R() * 0.5f)).ToArray();
                 for (int k = 0; k < f.Length; k += 3) { Vector3 x = pts[f[k]], y = pts[f[k + 1]], z = pts[f[k + 2]]; var n = Vector3.Cross(y - x, z - x).normalized; bool ok = Vector3.Dot(n, (x + y + z) / 3 - c) > 0; if (!ok) n = -n; int s = b.v.Count; foreach (var p in ok ? new[] { x, y, z } : new[] { x, z, y }) { b.v.Add(p); b.n.Add(n); b.t.Add(new Vector4(1, 0, 0, 1)); b.uv.Add(new Vector2(p.x, p.z)); } b.tri.AddRange(new[] { s, s + 1, s + 2 }); }
             }
         }
@@ -417,9 +477,11 @@ namespace MonsterSuit.EditorTools
             for (int i = 0; i < sides; i++) b.tri.AddRange(new[] { s, s + i + 2, s + i + 1 });
         }
 
+        /// <summary>What the last map was joined into: every piece and its room.</summary>
+        public static readonly List<(MeshRenderer draw, int room)> saved = new List<(MeshRenderer, int)>();
         public static void Save(string name, Transform parent, bool light = true)
         {
-            Folder(Root + "/Prefabs"); string path = Root + "/Prefabs/" + name + ".asset";
+            Folder(Root + "/Prefabs"); string file = name; for (int k = 2; !files.Add(file); k++) file = name + " - " + k; string path = Root + "/Prefabs/" + file + ".asset";
             AssetDatabase.DeleteAsset(path); var holder = new Mesh { name = name }; AssetDatabase.CreateAsset(holder, path);
             var root = Body(name, parent); int tris = 0, count = 0;
             foreach (var p in batches.OrderBy(q => q.Key.Item2 + q.Key.Item1.name + q.Key.Item3))
@@ -434,8 +496,9 @@ namespace MonsterSuit.EditorTools
                 // The shade of a lamp hangs two fingers from its own light and is millions of times brighter than the room. In the bake a few rays that hit it made single points of light glow. The curtains closed off the corners behind them.
                 bool bounces = !new[] { "hanging_industrial_lamp", "desk_lamp", "industrial_wall_lamp", "cloth red" }.Any(n => p.Key.Item1.name.StartsWith(n));
                 r.shadowCastingMode = !solid || p.Key.Item3 == 0 ? ShadowCastingMode.Off : p.Key.Item3 == 3 ? ShadowCastingMode.ShadowsOnly : wall ? ShadowCastingMode.TwoSided : ShadowCastingMode.On;
-                r.lightProbeUsage = LightProbeUsage.BlendProbes; r.reflectionProbeUsage = ReflectionProbeUsage.BlendProbes;
-                r.renderingLayerMask = b.room >= 0 ? Map.Layer(b.room) : 1u; r.receiveGI = ReceiveGI.LightProbes;
+                // Under the sky the light comes from the sky. The points of bounced light stand in the building, and those just outside of its walls are dark.
+                r.lightProbeUsage = Map.rooms.FirstOrDefault(q => q.index == b.room) is { open: false } ? LightProbeUsage.BlendProbes : LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.BlendProbes;
+                if (p.Key.Item3 != 3) saved.Add((r, b.room)); r.renderingLayerMask = b.layers; r.receiveGI = ReceiveGI.LightProbes;
                 GameObjectUtility.SetStaticEditorFlags(g, (light && solid && bounces ? StaticEditorFlags.ContributeGI : 0) | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ReflectionProbeStatic | (wall ? StaticEditorFlags.OccluderStatic : 0));
                 tris += b.tri.Count / 3; count++;
             }
@@ -447,6 +510,29 @@ namespace MonsterSuit.EditorTools
         {
             var t = Body(name, level); t.localPosition = at; t.localRotation = turn ?? Quaternion.identity;
             var c = t.gameObject.AddComponent<BoxCollider>(); c.size = size; return c;
+        }
+
+        /// <summary>The shape of a heap to walk over: the cap of a ball that lies deep in the ground.</summary>
+        public static MeshCollider Mound(string name, Vector3 at, float radius)
+        {
+            // Its shape comes from the stones of the heap that was drawn last, smoothed, so that nobody stands above it or sinks into it.
+            const int rings = 9, parts = 22; float Top(float x, float z) { float h = 0; foreach (var (c, r, up) in stones) { float q = ((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z)) / (r * r); if (q < 1) h = Mathf.Max(h, c.y - at.y + up * Mathf.Sqrt(1 - q)); } return h; }
+            float Soft(float x, float z) { float sum = 0, all = 0; for (int i = -2; i <= 2; i++) for (int k = -2; k <= 2; k++) { float w = Mathf.Exp(-(i * i + k * k) * 0.35f); sum += w * Top(x + i * 0.06f, z + k * 0.06f); all += w; } return sum / all; }
+            var v = new List<Vector3> { Vector3.up * Soft(at.x, at.z) }; var tri = new List<int>(); radius *= 1.2f; for (int r = 1; r <= rings; r++) for (int s = 0; s < parts; s++) { float a = s * Mathf.PI * 2 / parts, d = radius * r / rings; v.Add(new Vector3(Mathf.Cos(a) * d, r == rings ? -0.03f : Mathf.Max(-0.01f, Soft(at.x + Mathf.Cos(a) * d, at.z + Mathf.Sin(a) * d) - 0.01f), Mathf.Sin(a) * d)); }
+            for (int s = 0; s < parts; s++) { int e = (s + 1) % parts; tri.AddRange(new[] { 0, 1 + e, 1 + s }); for (int r = 0; r < rings - 1; r++) { int p = 1 + r * parts, q = p + parts; tri.AddRange(new[] { p + s, p + e, q + s, p + e, q + e, q + s }); } }
+            string file = Root + "/Prefabs/Mound " + Mathf.RoundToInt(at.x * 10) + " " + Mathf.RoundToInt(at.z * 10) + ".asset"; AssetDatabase.DeleteAsset(file); var m = new Mesh { name = name }; m.SetVertices(v); m.SetTriangles(tri, 0); m.RecalculateNormals(); m.RecalculateBounds(); AssetDatabase.CreateAsset(m, file); var t = Body(name, level); t.localPosition = at; var c2 = t.gameObject.AddComponent<MeshCollider>(); c2.sharedMesh = m; return c2;
+        }
+        /// <summary>The stones of the last heap: middle, half width and half height.</summary>
+        static readonly List<(Vector3 at, float r, float up)> stones = new List<(Vector3, float, float)>();
+        /// <summary>A fallen piece of wall: real bricks, whole and broken, on a core of rubble.</summary>
+        public static void Bricks(Vector3 at, float radius, float height, int count, int seed)
+        {
+            using var track_ = Track("bricks"); var rnd = new System.Random(seed); float R() => (float)rnd.NextDouble(); stones.Clear(); Lathe("joint sand", at, Vector3.up, Line(0, radius * 0.86f, height * 0.3f, radius * 0.62f, height * 0.62f, radius * 0.32f, height * 0.8f, 0), 13); for (int i = 0; i < 26; i++) { float q = i / 26f, a = i * 2.39996f; stones.Add((at + new Vector3(Mathf.Cos(a) * q * radius * 0.8f, height * 0.78f * (1 - q) - 0.1f, Mathf.Sin(a) * q * radius * 0.8f), 0.16f, 0.1f)); }
+            for (int i = 0; i < count; i++)
+            {
+                float q = Mathf.Sqrt((i + 0.5f) / count) * 1.12f, a = i * 2.39996f + R() * 0.7f; bool half = R() < 0.35f; var size = new Vector3(half ? 0.09f + R() * 0.05f : 0.215f, 0.065f, 0.103f); bool loose = q > 0.92f; var outward = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); float slope = loose ? 0 : Mathf.Atan2(height, radius) * Mathf.Rad2Deg * 0.9f;
+                var turn = Quaternion.AngleAxis(slope, Vector3.Cross(Vector3.up, outward)) * Quaternion.Euler(loose ? 0 : (R() - 0.5f) * 34, R() * 360, loose ? 0 : (R() - 0.5f) * 34); var c = at + outward * (q * radius) + Vector3.up * (loose ? 0.031f : Mathf.Max(0.03f, height * 0.84f * (1 - q) + 0.05f + R() * 0.04f)); Beam(R() < 0.72f ? "brick" : "brick dark", c, size, turn, 1, at); stones.Add((c, size.x * 0.52f, 0.045f));
+            }
         }
 
         /// <summary>Dirt pressed onto a surface. Into is the direction it is pressed in. Wet ones shine.</summary>

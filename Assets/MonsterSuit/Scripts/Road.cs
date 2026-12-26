@@ -46,7 +46,7 @@ namespace MonsterSuit
         /// <summary>The ground beside the road, compared to the height of the road: a slight crown, a ditch, then a bank up to the trees.</summary>
         public static float Ground(float s, float side)
         {
-            float a = Mathf.Abs(side), flat = Smooth(District - 40f, District + 15f, s), crown = 0.05f * (1f - Mathf.Min(1f, a * a / 11f)); if (a < 3.6f) return crown;
+            float a = Mathf.Abs(side), flat = Mathf.Max(Smooth(District - 40f, District + 15f, s), side > 0 ? Smooth(219f, 231f, s) * (1f - Smooth(262f, 274f, s)) : 0f), crown = 0.05f * (1f - Mathf.Min(1f, a * a / 11f)); if (a < 3.6f) return crown;
             float dip = -0.5f * Mathf.Exp(-(a - 6.1f) * (a - 6.1f) / 1.7f), seed = side > 0 ? 31.7f : 7.3f, bank = Smooth(7f, 15f, a) * (0.25f + 1.9f * Mathf.PerlinNoise(s * 0.021f, seed)) + Smooth(9f, 30f, a) * 1.6f * (Mathf.PerlinNoise(s * 0.055f, seed + a * 0.06f) - 0.35f), small = 0.16f * (Mathf.PerlinNoise(s * 0.41f, seed + a * 0.37f) - 0.5f) * Smooth(4.4f, 7f, a);
             return (dip + bank + small) * (1f - flat) + crown * (1 - Smooth(3.6f, 4.6f, a)) + flat * 0.02f * (Mathf.PerlinNoise(s * 0.3f, a * 0.3f) - 0.5f);
         }

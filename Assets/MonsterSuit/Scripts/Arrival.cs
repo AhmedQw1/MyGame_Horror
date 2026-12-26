@@ -96,13 +96,17 @@ namespace MonsterSuit
             }
             else if (s == Trip.Out)
             {
-                int need = 0, have = 0, inn = 0; bool clear = true; foreach (var p in all) { need++; if (Has(p)) have++; var q = p.transform.position; if (q.z > -20.5f) inn++; if (Mathf.Abs(q.z + 21f) < 0.95f) clear = false; } if (have > 0 && firstIn == 0) firstIn = Time.time;
+                int need = 0, have = 0, inn = 0; bool clear = true; foreach (var p in all) { need++; if (Has(p)) have++; var q = p.transform.position; if (Inside(q)) inn++; if (Mathf.Abs(q.z + 21f) < 0.95f) clear = false; } if (have > 0 && firstIn == 0) firstIn = Time.time;
+                // The path through the forest leads in too, and there is no way back over the bank. Without this, somebody who took it alone and without a suit stood in the factory for good.
+                if (door.Locked.Value && inn == need && need > 0) { Geared.Value = 15; Read.Value = true; Active.Value = false; Done.Value = true; Go(Trip.Done); return; }
                 if (door.Locked.Value) { if (Read.Value && (have == need || have > 0 && Time.time - firstIn > 45f)) { door.Locked.Value = false; door.ServerOpen(entry + Vector3.back, 0); timer = 0; } return; }
-                if (door.Shut) door.ServerOpen(entry + Vector3.back, 0); if (inn == 0) { timer = 0; return; } if (inn < need && timer > 60f) { int k = 0; foreach (var p in all) if (p.transform.position.z <= -20.5f) p.ServerMove(inside[k++ % inside.Length].position, 0); timer = 50f; }
+                if (door.Shut) door.ServerOpen(entry + Vector3.back, 0); if (inn == 0) { timer = 0; return; } if (inn < need && timer > 60f) { int k = 0; foreach (var p in all) if (!Inside(p.transform.position)) p.ServerMove(inside[k++ % inside.Length].position, 0); timer = 50f; }
                 if (inn < need || !clear) return; Geared.Value = 15; door.Side.Value = 0; door.Locked.Value = true; SlamRpc(); Active.Value = false; Done.Value = true; Go(Trip.Done);
             }
             else if (!turnedVan && van.IsSpawned && G.State.Value != Phase.Lobby) { turnedVan = true; ServerTurn(); }
         }
+        /// <summary>Past the yard, in the building or on the grounds behind it. The hidden path does not count yet.</summary>
+        public static bool Inside(Vector3 p) { var r = Map.At(p); return r != null && r.name != "Yard"; }
         void Jump() { if (Stage.Value != Trip.Road) return; var at = Road.At(Near - 22f, Road.Lane, out var turn); van.ServerPlace(at, turn.eulerAngles.y, 9f); van.Mode.Value = Gear.Park; Go(Trip.Yard); }
         /// <summary>While everybody is inside, somebody turns the car around.</summary>
         void ServerTurn() { van.ServerTake(); van.Mode.Value = Gear.Parked; van.ServerDoors(0); van.ServerLook(false, false, false); van.ServerPlace(turned, 180, 0); }
@@ -114,7 +118,7 @@ namespace MonsterSuit
         void Everyone(float dt)
         {
             var s = Stage.Value; float t = Seconds; float dark = s == Trip.Wait ? 1f - (t - 0.4f) / 1.2f : s == Trip.Intro ? Mathf.Max(1f - t / 0.8f, (t - IntroSeconds + 0.5f) / 0.4f) : s == Trip.Road ? 1f - t / 0.7f : 0f; if (fadeAt > 0) { float f = Time.time - fadeAt; dark = Mathf.Max(dark, f < 0.75f ? f / 0.45f : 1f - (f - 0.75f) / 0.7f); if (f > 3f) fadeAt = -9f; } Dark = Mathf.Clamp01(dark);
-            var me = PlayerAvatar.Local; var last = G != null ? G.last as ExitOrder : null; bool open = s < Trip.Done; if (me != null && !open && last != null) { var p = me.transform.position; open = p.z < -21.15f || me.Riding || me.State.Value == Fate.Safe || last.Rise > 0.01f && p.x > -20f && p.x < 2f && p.z < -9f && p.y < 3f || !door.Shut; } OpenAir.Show(open);
+            var me = PlayerAvatar.Local; var last = G != null ? G.last as ExitOrder : null; bool open = s < Trip.Done; if (me != null && !open && last != null) { var p = me.transform.position; open = p.z < -21.15f || me.Riding || me.State.Value == Fate.Safe || Sight.Out; } OpenAir.Show(open);
             float wind = !open ? 0 : s < Trip.Out ? Mathf.Lerp(0.9f, 0.45f, Mathf.InverseLerp(Road.District - 60, Road.District + 60, van.Along)) : 0.45f; Sfx.Fade(forest, me != null && me.Riding ? wind * 0.6f : wind); Sfx.Fade(radio, s == Trip.Road || s == Trip.Wait ? 0.35f : 0f);
             for (int i = 0; i < gear.Length; i++) { bool there = (Geared.Value >> i & 1) == 0 && !Over; if (gear[i].gameObject.activeSelf != there) gear[i].gameObject.SetActive(there); if (!there) continue; var q = back[i]; gear[i].SetPositionAndRotation(q.position, q.rotation); }
             // The radio follows the road and not the clock. Whoever drives slowly hears everything in the right place.

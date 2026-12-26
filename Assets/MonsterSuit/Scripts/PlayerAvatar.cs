@@ -76,9 +76,13 @@ namespace MonsterSuit
         public Color Tint => Crew.ColorOf(Number.Value);
         public Hide HiddenIn { get { foreach (var h in Hide.All) if (h.Who.Value == NetworkObjectId) return h; return null; } }
         public Item Big { get { foreach (var i in Item.All) if (i.big && i.Holder.Value == NetworkObjectId) return i; return null; } }
+        /// <summary>The figure that friends see right now: the person, or the suit.</summary>
+        public Puppet Shown => puppet;
         public int Pocket { get { int n = 0; foreach (var i in Item.All) if (!i.big && i.Holder.Value == NetworkObjectId) n++; return n; } }
+        /// <summary>What was put into a pocket last. It comes out first.</summary>
+        public Item Spare { get { Item last = null; foreach (var i in Item.All) if (!i.big && i.Holder.Value == NetworkObjectId && (last == null || i.Since > last.Since)) last = i; return last; } }
         public Item Has(ItemKind kind, int variant = -1) { foreach (var i in Item.All) if (i.kind == kind && i.Holder.Value == NetworkObjectId && (variant < 0 || i.variant == variant)) return i; return null; }
-        public bool CanTake(Item i) => i.big ? Big == null : Pocket < 4;
+        public bool CanTake(Item i) => i.kind == ItemKind.Mask ? Worn == null : i.big ? Load == null : Pocket < 4;
         /// <summary>Walking around with his first pattern. No suit helps against that.</summary>
         public bool Marked => Has(ItemKind.Pattern) != null;
         public Vector3 Chest => transform.position + Vector3.up * (Crouched.Value ? 0.7f : 1.25f);
@@ -102,7 +106,7 @@ namespace MonsterSuit
 
         public override void OnNetworkSpawn()
         {
-            Players.Add(this); if (IsServer) { if (prepared) Number.Value = number; if (kept != null) Restore(); } Crew.Changed += Repaint;
+            Players.Add(this); Sight.Add(transform); if (IsServer) { if (prepared) Number.Value = number; if (kept != null) Restore(); } Crew.Changed += Repaint;
             Number.OnValueChanged += (_, __) => ShowBody(); Suit.OnValueChanged += (_, on) => { ShowBody(); Sfx.At(on ? "suit_on" : "suit_off", Chest); }; State.OnValueChanged += Changed; Stitches.OnValueChanged += (a, b) => { if (b > a) Sfx.At("stitch", Chest); };
             ShowBody(); lastPos = lastServerPos = stood = transform.position; graceUntil = Time.time + 4f; body.enabled = IsOwner && State.Value == Fate.Free; breath = Sfx.Endless(gameObject, "breath_suit", 0f, IsOwner ? 0f : 9f); if (!IsOwner) return;
             var beam = torch.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalLightData>(); beam.customShadowLayers = true; beam.shadowRenderingLayers = beam.renderingLayers & ~Map.Own;
@@ -113,7 +117,7 @@ namespace MonsterSuit
 
         public override void OnNetworkDespawn()
         {
-            Crew.Changed -= Repaint; if (IsServer) { Keep(); if (Van.Instance != null && Van.Instance.IsSpawned) Van.Instance.ServerEmpty(this); foreach (var i in Item.All) if (i.IsSpawned && i.Holder.Value == NetworkObjectId) i.ServerDrop(transform.position); var h = HiddenIn; if (h != null && h.IsSpawned) h.ServerClear(); }
+            Crew.Changed -= Repaint; if (IsServer) { Keep(); if (Van.Instance != null && Van.Instance.IsSpawned) Van.Instance.ServerEmpty(this); foreach (var i in Item.All) if (i.IsSpawned && i.Holder.Value == NetworkObjectId) i.ServerDrop(Feet); var h = HiddenIn; if (h != null && h.IsSpawned) h.ServerClear(); }
             Players.Remove(this); if (Local != this) return; Local = null; if (hands != null) Destroy(hands.gameObject);
         }
 
@@ -160,17 +164,17 @@ namespace MonsterSuit
         void Update()
         {
             if (!IsSpawned || puppet == null) return; float dt = Time.deltaTime; if (Ride(dt)) return; if (IsServer && dt > 0) ServerUpdate(dt);
-            Footsteps(); Animate(); InHand = Big; if (InHand == null && Torch.Value == false) InHand = null;
+            Footsteps(); Animate(); Dyed(); InHand = Load;
             Sfx.Fade(breath, Suit.Value && InPlay ? Mathf.Lerp(1f, 0.35f, Air.Value) : 0f, Mathf.Lerp(1.45f, 0.95f, Air.Value));
             torch.enabled = Torch.Value && !Gone; if (torch.enabled) TorchLight(dt); if (IsOwner) OwnerUpdate(dt);
         }
 
         void ServerUpdate(float dt)
         {
-            if (!Honest(dt)) return; float d = Vector3.Distance(transform.position, lastServerPos); lastServerPos = transform.position; if (Crew.Me.Silent(OwnerClientId) && !Monster.Hunted(this)) SafeUntil = Mathf.Max(SafeUntil, Time.time + 1f); if (d < 2f) ServerSpeed = Mathf.Lerp(ServerSpeed, d / dt, 1f - Mathf.Exp(-7f * dt));
+            if (!Honest(dt)) return; var went = transform.position - lastServerPos; float d = went.magnitude; if (d > 0.002f && d < 2f) ServerWay = Vector3.Lerp(ServerWay, went / d, 1f - Mathf.Exp(-9f * dt)); lastServerPos = transform.position; if (Crew.Me.Silent(OwnerClientId) && !Monster.Hunted(this)) SafeUntil = Mathf.Max(SafeUntil, Time.time + 1f); if (d < 2f) ServerSpeed = Mathf.Lerp(ServerSpeed, d / dt, 1f - Mathf.Exp(-7f * dt)); ServerFun(dt);
             var g = GameDirector.Instance; if (State.Value == Fate.Rail && g.Now - HungSince.Value > RailSeconds) State.Value = Fate.Hook;
             airSent += dt; if (airSent < 0.2f) return; float step = airSent; airSent = 0; bool night = g.State.Value == Phase.Night || g.State.Value == Phase.Escape;
-            float air = Mathf.Clamp01(Air.Value + (Suit.Value ? (night && !Gone ? -step / Rules.Air : 0f) : step / 16f)); if (!Mathf.Approximately(air, Air.Value)) Air.Value = air;
+            float air = Mathf.Clamp01(Air.Value + (Suit.Value ? (night && !Gone && !Show.Breathes(this) ? -step / Rules.Air : 0f) : step / 16f)); if (!Mathf.Approximately(air, Air.Value)) Air.Value = air;
             if (air > 0 || !Suit.Value || Gone) { coughIn = 0.8f; return; }
             coughIn -= step; if (coughIn > 0) return; coughIn = 2.7f; CoughRpc(); g.ServerNoise(Chest, 12f); foreach (var m in Monster.All) if (m.IsSpawned) m.ServerDoubt(this, 0.45f);
         }
@@ -208,17 +212,17 @@ namespace MonsterSuit
 
         void Footsteps()
         {
-            var p = transform.position; float drop = p.y; p.y = 0; var from = lastPos; from.y = 0; float moved = Vector3.Distance(p, from); lastPos = transform.position; if (moved > 2f || Gone || HiddenIn != null) return;
+            var p = transform.position; p.y = 0; var from = lastPos; from.y = 0; float moved = Vector3.Distance(p, from); lastPos = transform.position; if (moved > 2f || Gone || HiddenIn != null) return;
             stride += moved; float len = Suit.Value ? 1.15f : Crouched.Value ? 1.1f : puppet.Speed > 3.8f ? 1.75f : 1.35f; if (stride < len) return; stride = 0;
-            float loud = Suit.Value ? 0.55f : Crouched.Value ? 0.18f : puppet.Speed > 3.8f ? 1f : 0.5f; Sfx.At(Suit.Value ? "step_suit" : drop > 2f ? "step_metal" : "step", transform.position + Vector3.up * 0.1f, loud * (IsOwner ? 0.7f : 1f));
+            float loud = Suit.Value ? 0.55f : Crouched.Value ? 0.18f : puppet.Speed > 3.8f ? 1f : 0.5f; Sfx.At(Suit.Value ? "step_suit" : Floor.Sound(Floor.At(transform.position)), transform.position + Vector3.up * 0.1f, loud * (IsOwner ? 0.7f : 1f));
         }
 
         void Animate()
         {
-            puppet.crouch = Crouched.Value; var g = GameDirector.Instance; var arm = puppet.Arm; if (arm != null) { arm.lit = Torch.Value && !Gone; arm.free = Big == null && !Dressing.Value; arm.pitch = Pitch.Value; }
-            string want = State.Value == Fate.Rail || State.Value == Fate.Hook ? "idle-hurt" : HiddenIn is Hide h && h.hook ? "idle-subtle" : Inspected.Value ? "idle-subtle" : Busy.Value ? "interact" : Dressing.Value ? "help-two-arms" : Big != null && puppet.Speed < 0.2f ? "idle-lantern" : null;
+            puppet.crouch = Crouched.Value; var g = GameDirector.Instance; var arm = puppet.Arm; if (arm != null) { arm.lit = Torch.Value && !Gone; arm.free = Load == null && !Dressing.Value && Pose.Value == 0; arm.pitch = Pitch.Value; }
+            string want = State.Value == Fate.Rail || State.Value == Fate.Hook ? "idle-hurt" : HiddenIn is Hide h && h.hook ? "idle-subtle" : Inspected.Value ? "idle-subtle" : Pose.Value > 0 ? PoseClips[(Pose.Value - 1) & 3] : Busy.Value ? "interact" : Dressing.Value ? "help-two-arms" : Load != null && puppet.Speed < 0.2f ? "idle-lantern" : null;
             if (want != puppet.Holding) { if (want == null) puppet.Release(); else puppet.Hold(want); }
-            puppet.walk = Big != null ? "walk-carry" : Suit.Value ? "walk-large" : "walk"; puppet.watch = State.Value == Fate.Free && !IsOwner ? transform.position + Vector3.up * 1.6f + Quaternion.Euler(Pitch.Value, transform.eulerAngles.y, 0) * Vector3.forward * 4f : null;
+            puppet.walk = Load != null ? "walk-carry" : Suit.Value ? "walk-large" : "walk"; puppet.watch = State.Value == Fate.Free && !IsOwner ? transform.position + Vector3.up * 1.6f + Quaternion.Euler(Pitch.Value, transform.eulerAngles.y, 0) * Vector3.forward * 4f : null;
         }
 
         /// <summary>The flashlight goes where the hand is, after the body has moved. For friends the light itself shines from there too.</summary>
@@ -255,24 +259,42 @@ namespace MonsterSuit
             lag = Vector2.Lerp(lag, new Vector2(Mathf.Clamp(-c.look.x, -9, 9), Mathf.Clamp(-c.look.y, -9, 9)), 1f - Mathf.Exp(-9f * dt)); HandSway = new Vector3(lag.x, lag.y, 0) * 0.005f; OrderUp = c.order;
             var hide = HiddenIn; bool suit = Suit.Value;
             if (State.Value == Fate.Rail || State.Value == Fate.Hook) { Hanging(c, dt); if (!scared) Look(dt, false, 0); Dread(dt); return; }
-            Dress(c, dt); bool crouch = c.crouch && !suit && hide == null; if (!crouch && Crouched.Value && Physics.CheckSphere(transform.position + Vector3.up * 1.4f, 0.24f, 1, QueryTriggerInteraction.Ignore)) crouch = true;
+            if (carried != null) { Ridden(dt); return; } Strapped(hide as Strap, c, dt);
+            Dress(c, dt); bool crouch = c.crouch && !suit && hide == null; if (!crouch && Crouched.Value && (Physics.CheckSphere(transform.position + Vector3.up * 1.4f, 0.24f, 1, QueryTriggerInteraction.Ignore) || Physics.Raycast(transform.position + Vector3.up * 0.9f, Vector3.up, 0.86f, 1 << 2, QueryTriggerInteraction.Ignore))) crouch = true; /* the second one is for ceilings */
             if (Crouched.Value != crouch) Crouched.Value = crouch; body.height = crouch ? 1f : 1.72f; body.center = Vector3.up * body.height * 0.5f; if (c.light) { Torch.Value = !Torch.Value; Sfx.Here("click", 0.7f); }
-            if (Stamina <= 0) winded = true; else if (Stamina > 0.3f) winded = false; bool run = c.run && c.move.y > 0.1f && !crouch && !winded && !suit && !Dressing.Value && !Busy.Value && Big == null; Stamina = Mathf.Clamp01(Stamina + (run ? -dt / 8.5f : dt / 9f)); Sfx.Fade(heart, winded ? 0.9f : Stamina < 0.4f ? 0.45f : 0f);
-            float speed = suit ? WalkSuit : crouch ? Creep : run ? RunBare : winded ? 2.8f : WalkBare; if (Dressing.Value) speed *= 0.4f; if (Busy.Value) speed = 0; if (Big != null) speed *= 0.85f;
+            if (Stamina <= 0) winded = true; else if (Stamina > 0.3f) winded = false; bool run = c.run && c.move.y > 0.1f && !crouch && !winded && !suit && !Dressing.Value && !Busy.Value && !Down && (Load == null || Load.Honks); Stamina = Mathf.Clamp01(Stamina + (run ? -dt / 8.5f : dt / 9f)); Sfx.Fade(heart, winded ? 0.9f : Stamina < 0.4f ? 0.45f : 0f);
+            float speed = suit ? WalkSuit : crouch ? Creep : run ? RunBare : winded ? 2.8f : WalkBare; if (Dressing.Value) speed *= 0.4f; if (Busy.Value) speed = 0; if (Load != null) speed *= 0.85f;
             var move = transform.rotation * new Vector3(c.move.x, 0, c.move.y) * (c.move.y < -0.1f ? 0.8f : 1f);
             if (body.isGrounded) { if (fall < -7f) { jolt = 1.4f; Sfx.At("land", transform.position); NoiseRpc(10f); } fall = c.jump && !crouch && !suit ? 4.1f : -1.5f; } else fall -= 13f * dt;
-            if (body.enabled && hide == null) body.Move((move * speed + Vector3.up * fall) * dt); if (body.isGrounded && transform.position.y > -3f) stood = transform.position; else if (transform.position.y < -6f) Teleport(stood, yaw); /* whoever slips out of the building stands where they last stood */ if (run && move.sqrMagnitude > 0.5f) Barge();
-            if (hide != null) FindTarget(hide); else FindTarget(null); Interact(c, dt); if (c.drop && Big != null) DropRpc(); if (!scared) Look(dt, run, body.enabled && hide == null ? move.magnitude * speed : 0f); Dread(dt);
+            Strike(c); var go = Grip(move * speed, run, dt); if (body.enabled && hide == null) { body.Move((go + Vector3.up * fall) * dt); Bonk(); } if (body.isGrounded && transform.position.y > -3.6f) stood = transform.position; else if (transform.position.y < -6f) Teleport(stood, yaw); /* whoever slips out of the building stands where they last stood */ if (run && move.sqrMagnitude > 0.5f) Barge();
+            if (hide != null) FindTarget(hide); else FindTarget(null); Interact(c, dt); if (c.drop && (Big != null || Spare != null)) DropRpc(); if (Down) Target = null; if (!scared) Look(dt, run, body.enabled && hide == null ? move.magnitude * speed : 0f); Dread(dt);
         }
+
+        // ---------- carried by something: the slide, for now ----------
+
+        System.Func<float, (Vector3 at, Vector3 dir)> carried; System.Action landed; float carriedAt, carriedFor;
+        public bool Carried => carried != null;
+        /// <summary>The server allows somebody to go faster than legs could carry them for a moment. Nobody can grab them on the way.</summary>
+        public void ServerCarry(float seconds) { graceUntil = Time.time + seconds + 3f; SafeUntil = Mathf.Max(SafeUntil, Time.time + seconds + 0.5f); }
+        /// <summary>Something moves you along a line, and you can only look around. Only on your own computer.</summary>
+        public void Carry(System.Func<float, (Vector3, Vector3)> way, float seconds, System.Action end) { carried = way; carriedAt = Time.time; carriedFor = seconds; landed = end; body.enabled = false; Target = null; jolt = 1.5f; }
+        void Ridden(float dt)
+        {
+            float t = Time.time - carriedAt; var (at, dir) = carried(Mathf.Min(t, carriedFor)); transform.position = at; float ease = 1f - Mathf.Exp(-4f * dt); yaw = Mathf.LerpAngle(yaw, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg, ease); pitch = Mathf.Lerp(pitch, Mathf.Asin(-dir.y) * Mathf.Rad2Deg * 0.6f, ease); tilt = Mathf.Sin(t * 5f) * 5f; Busy.Value = false; Target = null;
+            if (t >= carriedFor || State.Value != Fate.Free) { carried = null; tilt = 0; fall = -1.5f; body.enabled = State.Value == Fate.Free; jolt = 2.5f; lastPos = transform.position; if (State.Value == Fate.Free) landed?.Invoke(); }
+            if (!scared) Look(dt, false, 0); Dread(dt);
+        }
+        /// <summary>Moves you along with the floor you stand on.</summary>
+        public void Shift(Vector3 by) { if (body.enabled) body.Move(by); }
 
         /// <summary>Hold the suit key. It takes a moment to climb in or out, and you are slow while you do.</summary>
         void Dress(Controls c, float dt)
         {
-            bool can = c.suit && !holdDone && HiddenIn == null && Big == null && !Busy.Value && GameDirector.Instance.SuitAllowed;
+            bool can = c.suit && !holdDone && HiddenIn == null && Load == null && !Down && !Busy.Value && GameDirector.Instance.SuitAllowed;
             if (can) { if (DressPart <= 0) Sfx.Here(Suit.Value ? "zip_off" : "zip_on", 0.8f); DressPart += dt / (Suit.Value ? DressSeconds * 0.65f : DressSeconds); } else DressPart = 0; if (!c.suit && !c.useHeld) holdDone = false;
             bool busy = DressPart > 0; if (Dressing.Value != busy) Dressing.Value = busy; if (DressPart < 1f) return; DressPart = 0; holdDone = true; Dressing.Value = false; if (!Suit.Value) { Torch.Value = false; if (Crouched.Value) Crouched.Value = false; } SuitRpc(!Suit.Value);
         }
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)] void SuitRpc(bool on) { if (Gone || Suit.Value == on || on && Big != null || !GameDirector.Instance.SuitAllowed || HiddenIn != null || !suits_.Take(1.1f, 3f)) return; Suit.Value = on; GameDirector.Instance.ServerDressed(this, on); }
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)] void SuitRpc(bool on) { if (Gone || Suit.Value == on || on && Load != null || !GameDirector.Instance.SuitAllowed || HiddenIn != null || !suits_.Take(1.1f, 3f)) return; if (on && Worn != null) Worn.ServerDrop(transform.position + transform.right * 0.6f); Suit.Value = on; GameDirector.Instance.ServerDressed(this, on); }
 
         /// <summary>Running into a closed door bangs it open.</summary>
         void Barge() { foreach (var d in Door.All) if (d.Closed && Vector3.Distance(d.Point, Chest) < 1.05f) { if (!d.Locked.Value) d.Guess(this, true); BargeRpc(d); return; } }
@@ -297,6 +319,7 @@ namespace MonsterSuit
 
         void Interact(Controls c, float dt)
         {
+            if (c.use && Target == null && Load is { kind: ItemKind.Toy }) SqueezeRpc();
             bool can = Target != null && Reason == null; if (held != null && (Target != held || !c.useHeld || !can)) { if (held.KeepHeld && held.IsSpawned) HoldRpc(held, false); held = null; holdFor = 0; } bool busy = held != null && (held.KeepHeld || held.HoldTime(this) > 0.4f); if (Busy.Value != busy) Busy.Value = busy;
             if (c.use && Target != null && !can) Sfx.Here("no", 0.6f); if (!can || !c.useHeld || holdDone) return;
             if (held == null) { if (!c.use) return; held = Target; holdFor = 0; if (held.KeepHeld) HoldRpc(held, true); else if (held.HoldTime(this) > 0) BeginRpc(held); }
@@ -315,7 +338,7 @@ namespace MonsterSuit
             if (astray || !what.TryGet(out Interactable it) || !CanUse(it) || !uses.Take(7f, 8f)) return; float wait = it.HoldTime(this) * 0.88f - (begun == it ? Time.time - begunAt : 0f); begun = null; if (wait <= 0.02f) it.ServerUse(this); else StartCoroutine(Later(it, wait));
         }
         IEnumerator Later(Interactable it, float wait) { yield return new WaitForSeconds(wait); if (it != null && IsSpawned && !astray && CanUse(it)) it.ServerUse(this); }
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)] void DropRpc() { if (Big != null && !astray) Big.ServerDrop(transform.position + transform.forward * 0.55f); }
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)] void DropRpc() { var it = Load != null ? Load : Worn != null ? Worn : Spare; if (it != null && !astray) it.ServerDrop(transform.position + transform.forward * 0.55f, transform.position); }
         /// <summary>A figure got hold of you: no running for a while.</summary>
         [Rpc(SendTo.Owner)] public void GrabbedRpc(Vector3 from) { Stamina = 0; winded = true; jolt = 2.5f; Keys.Rumble(0.8f, 0.8f, 0.5f); var to = from - transform.position; yaw = Quaternion.LookRotation(new Vector3(to.x, 0, to.z)).eulerAngles.y; }
         [Rpc(SendTo.Owner)] public void MoveRpc(Vector3 to, float facing) => Teleport(to, facing);
@@ -331,7 +354,7 @@ namespace MonsterSuit
 
         public void ServerCatch(Blame why = Blame.Seen, Monster by = null)
         {
-            if (Gone) return; Why.Value = why; foreach (var i in Item.All) if (i.Holder.Value == NetworkObjectId) i.ServerDrop(transform.position); var h = HiddenIn; if (h != null) h.ServerClear(); if (Van.Instance != null) Van.Instance.ServerEmpty(this);
+            if (Gone) return; Why.Value = why; foreach (var i in Item.All) if (i.Holder.Value == NetworkObjectId) i.ServerDrop(Feet); var h = HiddenIn; if (h != null) h.ServerClear(); if (Van.Instance != null) Van.Instance.ServerEmpty(this);
             Suit.Value = false; Inspected.Value = false; HungFrom.Value = Map.RailNear(transform.position); HungSince.Value = GameDirector.Instance.Now + 2.9; State.Value = Fate.Rail; CaughtRpc(by != null ? by : GameDirector.Instance.hush); GameDirector.Instance.ServerCaught(this);
         }
         /// <summary>Told to you the moment you are hidden: did he watch you do it?</summary>
@@ -377,7 +400,9 @@ namespace MonsterSuit
             if (State.Value != Fate.Hook || GameDirector.Instance.Now - HungSince.Value - RailSeconds < 1.3) return; Stitches.Value++; if (Left <= 0) { State.Value = Fate.Out; GameDirector.Instance.ServerLost(this); return; } ServerFree();
         }
         void ServerFree() { bool rail = State.Value == Fate.Rail; var to = rail ? Map.Ground(transform.position) : GameDirector.Instance.HookSpot(Number.Value).position + Vector3.forward * -0.9f; to.y = 0.05f; State.Value = Fate.Free; SafeUntil = Time.time + 7f; ServerMove(to, 180f); GameDirector.Instance.ServerNoise(to, 7f); }
-        public void ServerDropAll() { foreach (var i in Item.All) if (i.big && i.Holder.Value == NetworkObjectId) i.ServerDrop(transform.position); }
+        public void ServerDropAll() { foreach (var i in Item.All) if (i.big && i.Holder.Value == NetworkObjectId) i.ServerDrop(Feet); }
+        /// <summary>Where things fall that this player loses. Whoever is inside a locker loses them in front of it.</summary>
+        Vector3 Feet => HiddenIn is { } h && h.outside != null ? h.outside.position : transform.position;
         public void ServerSafe() { if (State.Value == Fate.Free) State.Value = Fate.Safe; }
 
         // A friend holds the key on you to cut you down.
@@ -395,10 +420,10 @@ namespace MonsterSuit
         void Look(float dt, bool run, float speed)
         {
             var box = HiddenIn; var lean = box != null && !box.hook ? box.inside.forward * 0.32f : Vector3.zero;
-            var o = Options.Now; bool hanging = State.Value != Fate.Free; eye = Mathf.MoveTowards(eye, Crouched.Value ? 0.88f : Suit.Value ? 1.7f : 1.62f, dt * 3.6f); jolt = Mathf.MoveTowards(jolt, 0, dt * 5f); if (!hanging) tilt = Mathf.Lerp(tilt, 0, dt * 4f);
+            var o = Options.Now; bool hanging = State.Value != Fate.Free; eye = Mathf.MoveTowards(eye, Down ? 0.32f : Crouched.Value ? 0.88f : Suit.Value ? 1.7f : 1.62f, dt * (Down ? 6f : 3.6f)); if (Down) tilt = Mathf.Lerp(tilt, 34f, dt * 9f); jolt = Mathf.MoveTowards(jolt, 0, dt * 5f); if (!hanging) tilt = Mathf.Lerp(tilt, 0, dt * 4f);
             bobAt += speed * dt * (run ? 2.1f : 2.7f); float amount = Mathf.Clamp01(speed / 3f) * o.bob * (Suit.Value ? 1.7f : 1f); var bob = new Vector3(Mathf.Sin(bobAt) * 0.022f, -Mathf.Abs(Mathf.Cos(bobAt)) * (run ? 0.05f : 0.028f), 0) * amount; var jitter = Random.insideUnitSphere * shake * o.shake;
-            var turn = Quaternion.Euler(pitch + jitter.y + jolt * 1.6f * o.shake, yaw + jitter.x, jitter.z + tilt + Mathf.Sin(bobAt) * 0.35f * amount); Cam.transform.SetPositionAndRotation(transform.position + lean + Vector3.up * (eye - 0.05f * jolt * o.shake) + Quaternion.Euler(0, yaw, 0) * bob + jitter * 0.012f, turn); torchPivot.SetPositionAndRotation(Cam.transform.TransformPoint(0.22f, -0.2f, 0.1f), Quaternion.Slerp(torchPivot.rotation, turn, 1f - Mathf.Exp(-14f * dt)));
-            view = Mathf.Lerp(view, o.view + (run ? 6f : 0f) - (Suit.Value ? 4f : 0f), dt * 5f); Cam.fieldOfView = view;
+            var turn = Quaternion.Euler(pitch + jitter.y + jolt * 1.6f * o.shake, yaw + jitter.x, jitter.z + tilt + Mathf.Sin(bobAt) * 0.35f * amount); Cam.transform.SetPositionAndRotation(transform.position + lean + Vector3.up * (eye - 0.05f * jolt * o.shake + Nonsense.Lift * 0.34f) + Quaternion.Euler(0, yaw, 0) * bob + jitter * 0.012f, turn); torchPivot.SetPositionAndRotation(Cam.transform.TransformPoint(0.22f, -0.2f, 0.1f), Quaternion.Slerp(torchPivot.rotation, turn, 1f - Mathf.Exp(-14f * dt)));
+            view = Mathf.Lerp(view, o.view + (run ? 6f : 0f) - (Suit.Value ? 4f : Worn != null ? 9f : 0f), dt * 5f); Cam.fieldOfView = view;
             if (Picture.Instance != null) { Picture.Instance.fear = Mathf.Lerp(Picture.Instance.fear, Closeness(), dt * 2f); Picture.Instance.choke = Mathf.Lerp(Picture.Instance.choke, Suit.Value ? Mathf.Clamp01(1f - Air.Value * 4f) : 0f, dt * 2f); }
         }
 

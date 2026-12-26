@@ -30,6 +30,8 @@ namespace MonsterSuit
                 for (int i = 0; i < k.meshes.Length; i++) { k.now[i] = new List<Matrix4x4>(256); k.use[i] = new Material[k.meshes[i].subMeshCount]; for (int s = 0; s < k.use[i].Length; s++) k.use[i][s] = k.skins[i * 2 + Mathf.Min(s, 1)] != null ? k.skins[i * 2 + Mathf.Min(s, 1)] : k.skins[i * 2]; }
             }
             along = float.NaN;
+            // Plants are drawn without an object of their own, so the loader of pictures never learns that someone looks at them and keeps the coarse ones. Ask for the sharp ones by name.
+            foreach (var k in kinds) foreach (var m in k.skins) if (m != null) foreach (int id in m.GetTexturePropertyNameIDs()) if (m.GetTexture(id) is Texture2D t && t.streamingMipmaps) t.requestedMipmapLevel = 0;
         }
 
         void LateUpdate() { if (!SystemInfo.supportsInstancing) return; /* a copy without a graphics card draws nothing */ var cam = Camera.main; if (cam != null) Draw(cam); }

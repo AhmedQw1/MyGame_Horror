@@ -88,7 +88,7 @@ namespace MonsterSuit
         public override void ServerHear(Vector3 at, float range)
         {
             if (State.Value == Mood.Away || State.Value == Mood.Ride || State.Value == Mood.Leave || State.Value == Mood.Chase || State.Value == Mood.Grab || State.Value == Mood.Inspect || State.Value == Mood.Approach) return;
-            float d = Map.Far(at, transform.position); if (d > range) return; area = Map.Ground(at + Fuzz(d * 0.12f)); areaSize = 5f; goal = area; boost = Time.time + 6f; Set(Mood.Check); Go(goal);
+            if (MonsterSuit.Show.Seat != null) return; float d = Map.Far(at, transform.position); if (d > range) return; area = Map.Ground(at + Fuzz(d * 0.12f)); areaSize = 5f; goal = area; boost = Time.time + 6f; Set(Mood.Check); Go(goal);
         }
         static Vector3 Fuzz(float r) { var o = Random.insideUnitCircle * r; return new Vector3(o.x, 0, o.y); }
 
@@ -112,7 +112,7 @@ namespace MonsterSuit
             since += dt; var s = State.Value; if (G.State.Value != Phase.Night && G.State.Value != Phase.Escape) { if (s != Mood.Away) Vanish(); return; }
             if (s != Mood.Away && s != Mood.Grab) Sense(dt); s = State.Value; if (s != Mood.Inspect && s != Mood.Approach) ClearInspected();
             if (agent.enabled) agent.speed = s == Mood.Chase ? Mathf.Lerp(4.35f, 4.95f, G.Pressure) + (raged ? 0.3f : 0f) : s == Mood.Search ? 2.7f : s == Mood.Check ? (Time.time < boost ? 3.1f : 2.3f) : s == Mood.Approach ? 1.9f : s == Mood.Leave ? 2.4f : 1.7f; if (agent.enabled) agent.speed *= G.Rules.Pace;
-            if (staring != null) return; if (agent.enabled && s != Mood.Inspect && s != Mood.Grab && Doors()) return;
+            if (staring != null) return; if (agent.enabled && s != Mood.Inspect && s != Mood.Grab && Doors()) return; if (Watching(s)) return;
             switch (s)
             {
                 case Mood.Ride: Riding(dt); break;
@@ -125,6 +125,12 @@ namespace MonsterSuit
                 case Mood.Leave: Leave(dt); break;
                 case Mood.Grab: if (since > 2.9f) { transform.position = Map.Rail(0, out _) + Vector3.down * 2.9f; Vanish(); } break;
             }
+        }
+
+        /// <summary>During the show he stands in the back row. He never sits.</summary>
+        bool Watching(Mood s)
+        {
+            var seat = MonsterSuit.Show.Seat; if (seat == null || s != Mood.Patrol && s != Mood.Check && s != Mood.Search && s != Mood.Leave) return false; if (s != Mood.Patrol) Set(Mood.Patrol); area = seat.position; areaSize = 3f; if (Vector3.Distance(transform.position, seat.position) > 0.8f) { if ((goal - seat.position).sqrMagnitude > 0.01f || !agent.hasPath) { goal = seat.position; Go(goal); } return true; } if (agent.enabled) agent.isStopped = true; Face(seat.position + seat.forward * 5f, 120f); return true;
         }
 
         /// <summary>The director sends him somewhere. He comes along the rail, so you hear the hooks before you see him.</summary>
@@ -180,9 +186,9 @@ namespace MonsterSuit
         {
             if (!There()) return; wait += dt; if (wait < 1.1f) return; wait = 0; points++;
             // He stops in front of your locker and smells at the door. He never opens it, because he did not see you go in.
-            foreach (var h in Hide.All) if (h.Inside != null && h != sniffed && Map.Far(h.outside.position, transform.position) < 2.2f) { sniffed = h; agent.isStopped = true; transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(h.inside.position - transform.position, Vector3.up)); wait = -2.6f; SniffRpc(); return; }
+            foreach (var h in Hide.All) if (h is not Strap && h.Inside != null && h != sniffed && Map.Far(h.outside.position, transform.position) < 2.2f) { sniffed = h; agent.isStopped = true; transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(h.inside.position - transform.position, Vector3.up)); wait = -2.6f; SniffRpc(); return; }
             if (points > 6 || since > 26f) { points = 0; Set(Mood.Patrol); return; }
-            Vector3 to = area + Fuzz(areaSize); if (points % 3 == 1) foreach (var h in Hide.All) if (Map.Far(h.outside.position, area) < areaSize + 2f && Random.value < 0.5f) to = h.outside.position; goal = Map.Ground(to); Go(goal);
+            Vector3 to = area + Fuzz(areaSize); if (points % 3 == 1) foreach (var h in Hide.All) if (h is not Strap && Map.Far(h.outside.position, area) < areaSize + 2f && Random.value < 0.5f) to = h.outside.position; goal = Map.Ground(to); Go(goal);
         }
 
         void Approach()
