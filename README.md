@@ -75,6 +75,8 @@ Open the folder in Unity Hub. The first start takes a while because Unity import
 
 To export the game, use **Monster Suit > Build the game for Windows**.
 
+To make a new version for players, raise the version in **Edit > Project Settings > Player** and use **Monster Suit > Make the game and its installer**. It puts the game into `Builds/Monster Suit <version>` and one file, `MonsterSuitSetup-<version>.exe`, beside it. `Installer/Make installer.bat` packs the newest game that is already in `Builds`. Both need [Inno Setup](https://jrsoftware.org/inno-setup/downloads), which is free.
+
 > **Careful:** **Monster Suit > Rebuild the Costume Works** builds the map again from the scripts and overwrites everything that was moved by hand. **Monster Suit > Check the Costume Works** lists what floats, overlaps, blocks a way or has the wrong size.
 
 ## Where things are
@@ -83,6 +85,7 @@ To export the game, use **Monster Suit > Build the game for Windows**.
 |---|---|
 | `Assets/MonsterSuit/Scenes` | The menu and the map |
 | `Assets/MonsterSuit/Scripts` | The game code |
+| `Installer` | The script that packs the game into one file |
 | `Assets/MonsterSuit/Editor` | The code that builds the map |
 | `Assets/MonsterSuit/Art`, `Audio` | Models, textures, signs and sounds |
 | `Assets/MonsterSuit/Settings` | Graphics levels and baked light |

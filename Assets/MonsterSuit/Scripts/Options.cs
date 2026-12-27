@@ -55,11 +55,17 @@ namespace MonsterSuit
             get
             {
                 if (now != null) return now;
-                now = new OptionData();
+                now = new OptionData(); if (!Untouched) Adopt();
                 try { if (!Untouched && System.IO.File.Exists(File)) JsonUtility.FromJsonOverwrite(System.IO.File.ReadAllText(File), now); else Preset(now, Guess()); }
                 catch (Exception e) { Debug.LogWarning("Settings could not be read, starting fresh. " + e.Message); now = new OptionData(); }
                 return now;
             }
+        }
+
+        /// <summary>Up to 0.4.0 the game had no name of its own, and Windows kept the settings in another folder. They are copied once.</summary>
+        static void Adopt()
+        {
+            try { string old = Path.Combine(Application.persistentDataPath, "..", "..", "DefaultCompany", "My project", "settings.json"); if (!System.IO.File.Exists(File) && System.IO.File.Exists(old)) System.IO.File.Copy(old, File); } catch (Exception e) { Debug.LogWarning("The old settings could not be copied. " + e.Message); }
         }
 
         public static void Save()

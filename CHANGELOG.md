@@ -1,5 +1,13 @@
 # Changes
 
+## 0.4.1 - 2026-12-27
+
+One file to install the game.
+
+- The game now comes as one file, MonsterSuitSetup. It installs for the current user only, adds shortcuts and an entry to uninstall it, and replaces an older version without touching settings or progress.
+- The game has its own name and icon in Windows. Settings and progress from older versions are taken over on the first start.
+- For developers: Monster Suit > Make the game and its installer does both in one step. Installer/Make installer.bat packs a game that is already in Builds.
+
 ## 0.4.0 - 2026-12-27
 
 Something is wrong with Mr. Hush.

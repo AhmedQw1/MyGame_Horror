@@ -89,12 +89,14 @@ namespace MonsterSuit.EditorTools
         }
 
         [MenuItem("Monster Suit/Build the game for Windows")]
-        public static void Export()
+        public static void Export() { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-out"); Export(i >= 0 ? a[i + 1] : "Builds/MonsterSuit/MonsterSuit.exe"); }
+        /// <summary>True when the game was made.</summary>
+        public static bool Export(string to)
         {
-            var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-out"); string to = i >= 0 ? a[i + 1] : "Builds/MonsterSuit/MonsterSuit.exe"; Setup.Layers(); if (System.Array.IndexOf(a, "-testmap") >= 0) NewMap.Test(); var scenes = AllScenes(); foreach (var s in scenes) if (!File.Exists(s)) { Debug.LogError("[MonsterSuit] scene is missing: " + s); return; }
-            EditorSceneManager.OpenScene(Factory.ScenePath); if (!Factory.HasBounce()) { Debug.LogError("[MonsterSuit] error: the map does not know its bounced light. No game was made."); return; }
+            var a = System.Environment.GetCommandLineArgs(); Release.Identity(); Setup.Layers(); if (System.Array.IndexOf(a, "-testmap") >= 0) NewMap.Test(); var scenes = AllScenes(); foreach (var s in scenes) if (!File.Exists(s)) { Debug.LogError("[MonsterSuit] scene is missing: " + s); return false; }
+            EditorSceneManager.OpenScene(Factory.ScenePath); if (!Factory.HasBounce()) { Debug.LogError("[MonsterSuit] error: the map does not know its bounced light. No game was made."); return false; }
             Factory.Sharp();
-            var watch = System.Diagnostics.Stopwatch.StartNew(); var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = scenes, locationPathName = to, target = BuildTarget.StandaloneWindows64, options = System.Array.IndexOf(a, "-clean") >= 0 ? BuildOptions.CleanBuildCache : System.Array.IndexOf(a, "-dev") >= 0 ? BuildOptions.Development : BuildOptions.None }); Debug.Log("[MonsterSuit] game " + r.summary.result + ", errors " + r.summary.totalErrors + ", MB " + r.summary.totalSize / 1048576 + ", seconds " + watch.ElapsedMilliseconds / 1000 + "\n" + string.Join("\n", r.steps.Where(q => q.duration.TotalSeconds > 4).Select(q => "  " + new string(' ', q.depth * 2) + q.name + " " + (int)q.duration.TotalSeconds + " s")));
+            var watch = System.Diagnostics.Stopwatch.StartNew(); var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = scenes, locationPathName = to, target = BuildTarget.StandaloneWindows64, options = System.Array.IndexOf(a, "-clean") >= 0 ? BuildOptions.CleanBuildCache : System.Array.IndexOf(a, "-dev") >= 0 ? BuildOptions.Development : BuildOptions.None }); Debug.Log("[MonsterSuit] game " + r.summary.result + ", errors " + r.summary.totalErrors + ", MB " + r.summary.totalSize / 1048576 + ", seconds " + watch.ElapsedMilliseconds / 1000 + "\n" + string.Join("\n", r.steps.Where(q => q.duration.TotalSeconds > 4).Select(q => "  " + new string(' ', q.depth * 2) + q.name + " " + (int)q.duration.TotalSeconds + " s"))); return r.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded;
         }
     }
 }
