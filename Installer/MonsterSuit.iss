@@ -31,6 +31,8 @@ WizardStyle=modern dark
 ; A running game is closed before its files are replaced.
 CloseApplications=yes
 RestartApplications=no
+; Windows remembers icons by path. This makes it look again, so an update with a new icon shows it at once.
+ChangesAssociations=yes
 Compression=lzma2/max
 LZMADictionarySize=65536
 LZMANumBlockThreads=4
