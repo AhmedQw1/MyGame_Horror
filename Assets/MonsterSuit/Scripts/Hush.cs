@@ -51,7 +51,7 @@ namespace MonsterSuit
         /// <summary>He looks at everyone. Being seen without a suit takes him a moment to believe, less the closer you are.</summary>
         void Sense(float dt)
         {
-            PlayerAvatar odd = null; float most = 0.22f;
+            if (Absorbed(dt)) return; PlayerAvatar odd = null; float most = 0.22f;
             foreach (var p in PlayerAvatar.Players)
             {
                 var m = Of(p); if (p.Gone || Time.time < p.SafeUntil) { m.notice = m.doubt = 0; m.dressedInSight = false; continue; }
@@ -86,19 +86,19 @@ namespace MonsterSuit
 
         /// <summary>He hangs on the rail and goes where it goes.</summary>
         public bool Rides => State.Value == Mood.Ride;
-        float startled; bool held; Vector3 opened; int snip = 2;
+        float startled; bool held, opening; Vector3 opened; int snip = 2;
         /// <summary>The door in front of him flies open. For a moment he only looks, and that moment belongs to whoever opened it.</summary>
-        public override void ServerDoor(Vector3 at) { if (Away || Angry || Rides || State.Value == Mood.Inspect || (at - transform.position).sqrMagnitude > 16f) return; startled = Time.time + G.Rules.Startle; opened = at; }
+        public override void ServerDoor(Vector3 at) { if (opening || Away || Angry || Rides || State.Value == Mood.Inspect || (at - transform.position).sqrMagnitude > 16f) return; EndOdd(); startled = Time.time + G.Rules.Startle; opened = at; }
         /// <summary>He never waits right behind a door. Whoever opens it should have a chance.</summary>
         static bool Behind(Vector3 at) { foreach (var d in Door.All) { var to = d.transform.position - at; if (d.Shut && Mathf.Abs(to.y) < 1.6f && new Vector2(to.x, to.z).sqrMagnitude < 5.3f) return true; } return false; }
         /// <summary>For tests: stand here and look around, and do not go home.</summary>
-        public void ServerStand(Vector3 at, float yaw) { G.KeepHim = true; transform.rotation = Quaternion.Euler(0, yaw, 0); transform.position = at; Land(); minds.Clear(); staring = null; area = goal = transform.position; areaSize = 0.1f; lookIn = 99f; points = 0; Set(Mood.Patrol); }
+        public void ServerStand(Vector3 at, float yaw) { G.KeepHim = true; transform.rotation = Quaternion.Euler(0, yaw, 0); transform.position = at; Land(); minds.Clear(); staring = null; EndOdd(); area = goal = transform.position; areaSize = 0.1f; lookIn = 99f; points = 0; Set(Mood.Patrol); }
 
         /// <summary>A sound somewhere. Walls and floors are already counted in the distance.</summary>
         public override void ServerHear(Vector3 at, float range)
         {
-            if (State.Value == Mood.Away || State.Value == Mood.Ride || State.Value == Mood.Leave || State.Value == Mood.Chase || State.Value == Mood.Grab || State.Value == Mood.Inspect || State.Value == Mood.Approach) return;
-            if (MonsterSuit.Show.Seat != null) return; float d = Map.Far(at, transform.position); if (d > range) return; area = Map.Ground(at + Fuzz(d * 0.12f)); areaSize = 5f; goal = area; boost = Time.time + 6f; Set(Mood.Check); Go(goal);
+            if (opening || State.Value == Mood.Away || State.Value == Mood.Ride || State.Value == Mood.Leave || State.Value == Mood.Chase || State.Value == Mood.Grab || State.Value == Mood.Inspect || State.Value == Mood.Approach) return;
+            if (MonsterSuit.Show.Seat != null) return; float d = Map.Far(at, transform.position); if (d > range || HeardOdd(at, d)) return; area = Map.Ground(at + Fuzz(d * 0.12f)); areaSize = 5f; goal = area; boost = Time.time + 6f; Set(Mood.Check); if (Strange != Odd.Listen) Go(goal);
         }
         static Vector3 Fuzz(float r) { var o = Random.insideUnitCircle * r; return new Vector3(o.x, 0, o.y); }
 
@@ -108,7 +108,7 @@ namespace MonsterSuit
         public override void ServerWatchedHiding(PlayerAvatar p) { bool saw = State.Value == Mood.Chase && prey == p && Time.time - Of(p).lastSeen < 1.6f; if (saw) watched = p.HiddenIn; if (!Away && Map.Far(p.transform.position, transform.position) < 28f) p.HidRpc(saw); }
 
         [Rpc(SendTo.Everyone)] void NoticeRpc() => Sfx.At("hush_notice", Head.position);
-        void Spot(PlayerAvatar p) { staring = null; Stare.Value = ulong.MaxValue; reason = p.Suit.Value ? (Of(p).dressedInSight ? Blame.Dressed : Blame.Pattern) : Blame.Seen; prey = p; Prey.Value = p.NetworkObjectId; watched = null; if (State.Value == Mood.Ride) Land(); Set(Mood.Chase); SpotRpc(); G.ServerSpotted(p); }
+        void Spot(PlayerAvatar p) { staring = null; EndOdd(); truce = 0; Stare.Value = ulong.MaxValue; reason = p.Suit.Value ? (Of(p).dressedInSight ? Blame.Dressed : Blame.Pattern) : Blame.Seen; prey = p; Prey.Value = p.NetworkObjectId; watched = null; if (State.Value == Mood.Ride) Land(); Set(Mood.Chase); SpotRpc(); G.ServerSpotted(p); }
         [Rpc(SendTo.Everyone)] void SpotRpc() { Sfx.At("hush_spot", Head.position); puppet.Act("zombie-yell", 1.6f, 0.9f); }
 
         // ---------- choices ----------
@@ -120,10 +120,10 @@ namespace MonsterSuit
         void Think(float dt)
         {
             since += dt; var s = State.Value; if (G.State.Value != Phase.Night && G.State.Value != Phase.Escape) { if (s != Mood.Away) Vanish(); return; }
-            if (s != Mood.Away && s != Mood.Grab) Sense(dt); s = State.Value; if (s != Mood.Inspect && s != Mood.Approach) ClearInspected();
-            if (agent.enabled) agent.speed = s == Mood.Chase ? Mathf.Lerp(4.35f, 4.95f, G.Pressure) + (raged ? 0.3f : 0f) : s == Mood.Search ? 2.7f : s == Mood.Check ? (Time.time < boost ? 3.1f : 2.3f) : s == Mood.Approach ? 1.9f : s == Mood.Leave ? 2.4f : 1.7f; if (agent.enabled) agent.speed *= G.Rules.Pace;
+            if (s != Mood.Away && s != Mood.Grab) Sense(dt); GuardOdd(dt); s = State.Value; if (s != Mood.Inspect && s != Mood.Approach) ClearInspected();
+            if (agent.enabled) agent.speed = s == Mood.Chase ? Mathf.Lerp(4.35f, 4.95f, G.Pressure) + (raged ? 0.3f : 0f) : s == Mood.Search ? 2.7f : s == Mood.Check ? (Time.time < boost ? 3.1f : 2.3f) : s == Mood.Approach ? 1.9f : s == Mood.Leave ? 2.4f : Strange == Odd.Watch ? 0.7f : IsWalk(Strange) ? WalkPace(Strange) : 1.7f; if (agent.enabled && Strange == Odd.None) agent.speed *= G.Rules.Pace;
             bool wait_ = Time.time < startled && s != Mood.Chase && s != Mood.Grab && s != Mood.Ride; if (wait_ != held) { held = wait_; if (agent.enabled) agent.isStopped = held; } if (held) { Face(opened, 120f); return; }
-            if (staring != null) return; if (agent.enabled && s != Mood.Inspect && s != Mood.Grab && Doors()) return; if (Watching(s)) return;
+            if (staring != null) return; if (agent.enabled && s != Mood.Inspect && s != Mood.Grab && Doors()) return; if (Watching(s)) return; if (RunOdd(dt)) return; s = State.Value;
             switch (s)
             {
                 case Mood.Ride: Riding(dt); break;
@@ -160,20 +160,20 @@ namespace MonsterSuit
             if (drop > 0) { Land(); goal = Map.Ground(area + Fuzz(areaSize * 0.5f)); points = 0; Set(Mood.Patrol); Go(goal); }
         }
         /// <summary>Off the rail and onto his feet. Without this he cannot walk.</summary>
-        void Land() { var g = Map.Ground(transform.position); transform.position = g; net.Teleport(g, transform.rotation, transform.localScale); agent.enabled = true; agent.Warp(g); landed = Time.time; LandRpc(); }
+        void Land() { var g = Map.Ground(transform.position); transform.position = g; net.Teleport(g, transform.rotation, transform.localScale); agent.enabled = true; agent.Warp(g); landed = Time.time; oddAfter = Mathf.Max(oddAfter, landed + Random.Range(6f, 18f)); LandRpc(); }
         float landed = -9;
         [Rpc(SendTo.Everyone)] void LandRpc() { Sfx.At("hush_land", transform.position); if (PlayerAvatar.Local != null) PlayerAvatar.Local.FeelStep(transform.position, true); }
 
-        void Vanish() { agent.enabled = false; prey = null; Prey.Value = ulong.MaxValue; raged = false; ClearInspected(); Set(Mood.Away); G.ServerLeft(this); }
+        void Vanish() { EndOdd(); truce = 0; agent.enabled = false; prey = null; Prey.Value = ulong.MaxValue; raged = false; ClearInspected(); Set(Mood.Away); G.ServerLeft(this); }
         /// <summary>A new rough area to walk around in.</summary>
         public override void ServerArea(Vector3 at, float size) { if (State.Value == Mood.Patrol || State.Value == Mood.Search) { area = at; areaSize = size; } }
         /// <summary>The director has had enough of him, or the players have.</summary>
-        public override void ServerSendAway() { if (State.Value == Mood.Patrol || State.Value == Mood.Check || State.Value == Mood.Search) { goal = Map.Ground(Map.Rail(Map.RailNear(transform.position), out _)); Set(Mood.Leave); Go(goal); } }
+        public override void ServerSendAway() { if (Strange != Odd.None) return; if (State.Value == Mood.Patrol || State.Value == Mood.Check || State.Value == Mood.Search) { goal = Map.Ground(Map.Rail(Map.RailNear(transform.position), out _)); Set(Mood.Leave); Go(goal); } }
         void Leave(float dt) { if (!There(0.9f) && since < 25f) return; wait += dt; if (wait < 0.7f) return; railAt = Map.RailNear(transform.position); railTo = -999f; ridden = 0; agent.enabled = false; Set(Mood.Ride); }
 
         void Patrol(float dt)
         {
-            if (!There()) return; wait += dt; if (wait < lookIn) return; wait = 0; lookIn = Random.Range(0.6f, 3f); points++;
+            if (SeekWatch() || OnTheWay()) return; if (!There()) return; wait += dt; if (wait < lookIn) return; wait = 0; lookIn = Random.Range(0.6f, 3f); points++; if (StartOdd()) return;
             // Mostly around the area he was told about, now and then a look into the next room.
             var to = points % 4 == 3 ? Map.Somewhere + Fuzz(3f) : area + Fuzz(areaSize); goal = Map.Ground(to); for (int k = 0; k < 6 && Behind(goal); k++) goal = Map.Ground(area + Fuzz(areaSize)); Go(goal);
         }
@@ -230,7 +230,7 @@ namespace MonsterSuit
         {
             if (door != null)
             {
-                doorWait -= Time.deltaTime; agent.isStopped = true; Face(door.transform.position, 240f); if (door.Shut && doorWait > 0) return true; if (door.Shut) door.ServerOpen(transform.position, (byte)(State.Value == Mood.Chase ? 2 : 0)); door = null; agent.isStopped = false; return false;
+                doorWait -= Time.deltaTime; agent.isStopped = true; Face(door.transform.position, 240f); if (door.Shut && doorWait > 0) return true; if (door.Shut) { opening = true; door.ServerOpen(transform.position, (byte)(State.Value == Mood.Chase ? 2 : 0)); opening = false; } door = null; agent.isStopped = false; return false;
             }
             if (!agent.hasPath) return false; var v = agent.desiredVelocity; v.y = 0; if (v.sqrMagnitude < 0.04f) return false; v.Normalize();
             foreach (var d in Door.All) { if (!d.Shut) continue; var to = d.transform.position - transform.position; to.y = 0; if (Mathf.Abs(d.transform.position.y - transform.position.y) < 1.5f && to.magnitude < 1.35f && Vector3.Dot(to.normalized, v) > 0.45f) { door = d; bool chase = State.Value == Mood.Chase; doorWait = chase ? 1.05f : 0.5f; if (chase) d.PoundRpc(); return true; } }
@@ -241,20 +241,21 @@ namespace MonsterSuit
 
         void Show()
         {
-            var s = State.Value; bool visible = s != Mood.Away; if (skin[0].enabled != visible) foreach (var r in skin) r.enabled = visible; if (lantern != null) lantern.enabled = visible;
+            var s = State.Value; bool visible = s != Mood.Away; if (skin[0].enabled != visible) { foreach (var r in skin) r.enabled = visible; puppet.heard = visible; } if (lantern != null) lantern.enabled = visible;
             if (s != shown)
             {
                 shown = s; if (s == Mood.Ride) puppet.Hold("rope-hang", 0.7f); else if (s == Mood.Inspect) puppet.Hold("tired-hunched", 0.35f, 2.5f); else if (s == Mood.Grab) { puppet.Hold("zombie-idle"); } else puppet.Release();
-                puppet.idle = s == Mood.Search || s == Mood.Check ? "idle-listening" : "idle-subtle"; puppet.walk = Angry ? "walk-large" : "walk-formal"; puppet.run = "sprint";
+                puppet.walk = Angry ? "walk-large" : "walk-formal"; puppet.run = "sprint";
             }
+            puppet.idle = (s == Mood.Search || s == Mood.Check) && Strange == Odd.None && puppet.GaitWeight <= 0 ? "idle-listening" : "idle-subtle";
             // The threads hold while he only looks. In a chase they do not.
             if (visible && !puppet.stare.HasValue) puppet.mouth = Mathf.MoveTowards(puppet.mouth, s == Mood.Chase ? 0.62f + 0.3f * Mathf.PerlinNoise(Time.time * 5f, 0) : s == Mood.Inspect ? 0.14f * Mathf.PerlinNoise(Time.time * 9f, 3f) : 0f, Time.deltaTime * 4f);
-            Sfx.Fade(hooks, s == Mood.Ride ? 1f : 0f); Sfx.Fade(breath, visible ? (s == Mood.Inspect ? 1f : 0.55f) : 0f);
-            var me = PlayerAvatar.Local; PlayerAvatar face = null; float best = 7f; foreach (var p in PlayerAvatar.Players) { if (p.Gone || p.HiddenIn != null) continue; float d = Vector3.Distance(p.transform.position, transform.position); if (d < best && (Angry || s == Mood.Inspect || s == Mood.Approach)) { best = d; face = p; } } if (Stare.Value != ulong.MaxValue) foreach (var p in PlayerAvatar.Players) if (p.NetworkObjectId == Stare.Value) face = p; puppet.watch = face != null ? face.Chest + Vector3.up * 0.35f : null; puppet.neck = s == Mood.Inspect ? 80f : 65f;
-            var step = transform.position - lastPos; step.y = 0; lastPos = transform.position; if (s == Mood.Ride || !visible || step.magnitude > 1f) return; stride += step.magnitude; bool runs = puppet.Speed > 3.4f; if (stride < (runs ? 1.7f : 1.05f)) return; stride = 0;
+            Sfx.Fade(hooks, s == Mood.Ride ? 1f : 0f); Sfx.Fade(breath, visible && !Hushed ? (s == Mood.Inspect ? 1f : 0.55f) : 0f);
+            var me = PlayerAvatar.Local; PlayerAvatar face = null; float best = 7f; foreach (var p in PlayerAvatar.Players) { if (p.Gone || p.HiddenIn != null) continue; float d = Vector3.Distance(p.transform.position, transform.position); if (d < best && (Angry || s == Mood.Inspect || s == Mood.Approach)) { best = d; face = p; } } if (Stare.Value != ulong.MaxValue) foreach (var p in PlayerAvatar.Players) if (p.NetworkObjectId == Stare.Value) face = p; puppet.neck = s == Mood.Inspect ? 80f : 65f; Hear(); var see = ShowOdd(face); puppet.watch = Strange != Odd.None ? see : face != null ? face.Chest + Vector3.up * 0.35f : null;
+            var step = transform.position - lastPos; step.y = 0; lastPos = transform.position; if (s == Mood.Ride || !visible || step.magnitude > 1f) return; stride += step.magnitude; bool runs = puppet.Speed > 3.4f; if (footfall && stride > 0.4f || stride > 2.2f) stride = 0; else { footfall = false; return; } footfall = false;
             // Loud means near. A step right above you, with a long way around, sounds like what it is.
-            float way = me != null ? me.Path : 99f, straight = me != null ? Vector3.Distance(me.transform.position, transform.position) : 99f; float around = way > straight * 1.6f + 4f ? 0.5f : 1f; Sfx.At("hush_step", transform.position + Vector3.up * 0.1f, (runs ? 1f : 0.85f) * around, runs ? 1.08f : 0.94f);
-            if (!Angry && way < 14f && --snip <= 0) { snip = Random.Range(2, 5); Sfx.At("hush_snip", transform.position + Vector3.up * 1.2f + transform.right * 0.4f, Mathf.InverseLerp(16f, 5f, way)); } if (me != null) me.FeelStep(transform.position, runs);
+            float way = me != null ? me.Path : 99f, straight = me != null ? Vector3.Distance(me.transform.position, transform.position) : 99f; float around = way > straight * 1.6f + 4f ? 0.5f : 1f; bool own = puppet.gait == Puppet.Gait.None; if (own) Sfx.At("hush_step", transform.position + Vector3.up * 0.1f, (runs ? 1f : 0.85f) * around, runs ? 1.08f : 0.94f);
+            if (!Angry && Strange != Odd.Watch && way < 14f && --snip <= 0) { snip = Random.Range(2, 5); Sfx.At("hush_snip", transform.position + Vector3.up * 1.2f + transform.right * 0.4f, Mathf.InverseLerp(16f, 5f, way)); } if (own && me != null) me.FeelStep(transform.position, runs);
         }
     }
 }

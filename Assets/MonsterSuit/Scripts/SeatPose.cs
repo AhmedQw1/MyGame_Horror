@@ -18,7 +18,7 @@ namespace MonsterSuit
         /// <summary>How far the worse of the two hands is from where it should hold, in meters. For the tests.</summary>
         public float Gap { get; private set; }
 
-        class Limb
+        internal class Limb
         {
             public Transform top, low, end; public Quaternion topRest, lowRest, endRest; public Vector3 topDir, lowDir; public float a, b;
             public Limb(Animator body, HumanBodyBones t, HumanBodyBones l, HumanBodyBones e, Quaternion into) { top = body.GetBoneTransform(t); low = body.GetBoneTransform(l); end = body.GetBoneTransform(e); a = Vector3.Distance(top.position, low.position); b = Vector3.Distance(low.position, end.position); topRest = into * top.rotation; lowRest = into * low.rotation; endRest = into * end.rotation; topDir = into * (low.position - top.position).normalized; lowDir = into * (end.position - low.position).normalized; }

@@ -58,6 +58,10 @@ hush_sniff|M|1|14|Sniffing
 hush_land|M|1|34|Something heavy lands
 hush_step|M|1|36|Heavy steps
 hush_snip|M|.8|18|Scissors
+hush_drag|M|1|34|A foot is dragged
+hush_patter|M|.8|26|Tiny steps
+hush_shuffle|M|.85|26|Shuffling feet
+hush_thread|M|.8|20|Thread through cloth
 cue|U|.55|0|
 rail|E|.6|26|
 sewing|E|.8|28|

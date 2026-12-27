@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd3ea0412dde4d34a91aea48ae66b0c2, type: 3}
+  m_Name: HushHabits
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterSuit.HushHabits
+  chance: 0.7
+  restMin: 14
+  restMax: 34
+  restAfterChase: 20
+  still: 9
+  tilt: 9
+  sideways: 8
+  tinySteps: 8
+  dragFoot: 10
+  freeze: 9
+  watch: 28
+  costume: 8
+  stage: 6
+  lamp: 7
+  sew: 7
+  listen: 0.75
+  listenAgain: 12
+  stillFor: {x: 4, y: 8}
+  tiltFor: {x: 5, y: 8}
+  freezeFor: {x: 1.6, y: 3.8}
+  watchFor: {x: 8, y: 15}
+  ritualFor: {x: 9, y: 14}
+  watchFrom: {x: 9, y: 19}
+  tooClose: 5.5
+  elsewhere: 0.6
+  elsewhereFrom: 14

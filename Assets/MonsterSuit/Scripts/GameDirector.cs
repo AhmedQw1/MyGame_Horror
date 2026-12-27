@@ -48,6 +48,8 @@ namespace MonsterSuit
 
         /// <summary>The network clock runs on while you are alone and paused, so that time is taken off again.</summary>
         double paused;
+        /// <summary>For filming in a test: the clock then follows the pictures.</summary>
+        public void SetClock(double now) => paused += Now - now;
         public double Now => (NetworkManager != null && NetworkManager.IsListening ? NetworkManager.ServerTime.Time : Time.timeAsDouble) - paused;
         /// <summary>The clock on the wall, from 0 to 6.</summary>
         public float Hour => State.Value == Phase.Lobby ? 0f : Mathf.Clamp((float)((EndedAt.Value > 0 ? EndedAt.Value : Now) - StartedAt.Value) / Length.Value * 6f, 0f, 6f);

@@ -457,6 +457,47 @@ MonoBehaviour:
     range: 18
     wobble: 0.05
     caption: Scissors
+  - name: hush_drag
+    clips:
+    - {fileID: 8300000, guid: a43d3d111c34a4742bf1572429ca780e, type: 3}
+    - {fileID: 8300000, guid: 8b206aecd1a2bcb44877e463620a8048, type: 3}
+    - {fileID: 8300000, guid: 62fe0ae2ff50a2147b0e3776a7889316, type: 3}
+    bus: 1
+    volume: 1
+    range: 34
+    wobble: 0.05
+    caption: A foot is dragged
+  - name: hush_patter
+    clips:
+    - {fileID: 8300000, guid: 50a0a026fb7e12348b6a40d51d8bc600, type: 3}
+    - {fileID: 8300000, guid: 4edc60006d06456438caf8713c304e8b, type: 3}
+    - {fileID: 8300000, guid: ccbc90ea6d3e1124ba37828060659059, type: 3}
+    - {fileID: 8300000, guid: 85c9b5b4ea13c154585bfc2441cb0937, type: 3}
+    bus: 1
+    volume: 0.8
+    range: 26
+    wobble: 0.05
+    caption: Tiny steps
+  - name: hush_shuffle
+    clips:
+    - {fileID: 8300000, guid: 20f34cada15598b41af8bc9e428de450, type: 3}
+    - {fileID: 8300000, guid: cbb037edb09165e4a9aa3ca5e0b2bd2f, type: 3}
+    - {fileID: 8300000, guid: 4dfcb7ed3c3696b459166596bb5ea770, type: 3}
+    bus: 1
+    volume: 0.85
+    range: 26
+    wobble: 0.05
+    caption: Shuffling feet
+  - name: hush_thread
+    clips:
+    - {fileID: 8300000, guid: 9824a15391592bb4882cd15ee9c5df92, type: 3}
+    - {fileID: 8300000, guid: e0bcc46153acdc04ab74d13db4d0a8a1, type: 3}
+    - {fileID: 8300000, guid: 1032931cd57644141af66cc6d30dfa43, type: 3}
+    bus: 1
+    volume: 0.8
+    range: 20
+    wobble: 0.05
+    caption: Thread through cloth
   - name: cue
     clips:
     - {fileID: 8300000, guid: 81ad0e3ab5e73a043a37977135811368, type: 3}

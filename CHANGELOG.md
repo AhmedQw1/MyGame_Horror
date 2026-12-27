@@ -1,5 +1,22 @@
 # Changes
 
+## 0.4.0 - 2026-12-27
+
+Something is wrong with Mr. Hush.
+
+### When he is not hunting
+- Now and then he stands perfectly still, or leans his head over much too far and holds it.
+- When he hears something, his head turns first and his body follows slowly. Then he comes.
+- Some of his walks are wrong: sideways, in tiny steps, with one foot dragging, or he stops in the middle of a step and goes on as if nothing had happened. Each walk has its own sound.
+- He watches somebody who works from far away, half hidden, and does not attack. When you look at him he holds still, then backs away behind something. He may be somewhere else next, but never where anybody can see him appear, never near anybody and never behind a locked door. If you walk up to him while he watches, he does not play any more.
+- When he thinks he is alone: he crouches and strokes a costume, stares at the empty stage, looks up into a hanging lamp, or sews with empty hands. If he notices you, everything stops, and then only his head turns.
+- All of it is rare, never the same twice in a row, and ends the moment he hunts somebody. Everybody online sees the same at the same time.
+- How often each of them happens is in one place: in Unity, Monster Suit > Mr. Hush's habits.
+
+### Also
+- His feet no longer slide when he walks, and you hear a step exactly when his foot comes down.
+- He is no longer startled by doors that he opened himself.
+
 ## 0.3.3 - 2026-12-27
 
 The main menu without music.

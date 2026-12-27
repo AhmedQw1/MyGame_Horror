@@ -17,7 +17,7 @@ You are a small crew that takes jobs in places nobody else wants to enter. The f
 1. **The drive.** One player drives through the forest, picked at random when you play with friends. The others look around, lean and use their flashlights.
 2. **The factory.** Everybody takes a monster suit from the car. Merry is blind, and as long as he is, the house stays dark. So the first job is always to give him his eyes and his nose back. After that you get random jobs out of ten: copy poses on the stage in the dress rehearsal, find a customer's head in the hill of heads, wake up the last parade float, bring lost coats to the counter, and more. All of them can be done alone.
 3. **The show.** Once a night Merry calls everybody to the stage. Follow your light, freeze when the music stops and bow at the end, and he mends one of your stitches. Or stay away and work while the building is empty.
-4. **Mr. Hush.** He arrives on the rail, so you hear his hooks first. In your suit he thinks you belong there, but your air runs out and you cannot work or run. Stand completely still when he inspects you, or hide in a locker before he sees you.
+4. **Mr. Hush.** He arrives on the rail, so you hear his hooks first. In your suit he thinks you belong there, but your air runs out and you cannot work or run. Stand completely still when he inspects you, or hide in a locker before he sees you. When he is not hunting he is not quite right either: he may stand too still, drag a foot, watch you from far away, or stroke a costume when he thinks he is alone.
 5. **Getting caught.** He hangs you on a hook. A friend can cut you down, or you tear yourself loose. After three tears you are out of the night.
 6. **The way out.** Open the big door, get everybody into the car, start the engine and drive. The night is won if at least one player gets out.
 
@@ -90,7 +90,7 @@ To export the game, use **Monster Suit > Build the game for Windows**.
 
 **Your own map:** use **Monster Suit > Make a new map...** and read [Docs/NEW-MAP.md](Docs/NEW-MAP.md). A new map or quest works online by itself.
 
-Good files to start with: `GameDirector.cs` runs the night, `Hush.cs` is the monster, `PlayerAvatar.cs` is the player, `Arrival.cs` with `Van.cs` is the drive, and the folder `Online` holds the room, the connection, the voice and the rules for each crew size.
+Good files to start with: `GameDirector.cs` runs the night, `Hush.cs` is the monster, `Hush.Odd.cs` is what is wrong with him (how often it happens: in Unity, Monster Suit > Mr. Hush's habits), `PlayerAvatar.cs` is the player, `Arrival.cs` with `Van.cs` is the drive, and the folder `Online` holds the room, the connection, the voice and the rules for each crew size.
 
 ## Speed
 
