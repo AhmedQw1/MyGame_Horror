@@ -47,8 +47,21 @@ namespace MonsterSuit
 
         // ---------- pictures of every screen ----------
 
+        /// <summary>Mr. Hush in the main menu, at every place where he can stand: do his legs and his apron keep apart?</summary>
+        IEnumerator MenuHush()
+        {
+            var show = FindAnyObjectByType<MenuShow>(); if (show == null) { Log("APRON menu: nobody there"); yield break; } var h = show.hush; Apron.Always = true; h.Body.cullingMode = AnimatorCullingMode.AlwaysAnimate; var check = new ApronCheck(h.transform); int hits = 0, sunk = 0, seen = 0; float high = 0, deep = 0;
+            var eye = new GameObject("Eye").AddComponent<Camera>(); eye.fieldOfView = 34; eye.enabled = false; var rt = new RenderTexture(800, 800, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); eye.targetTexture = rt; var tex = new Texture2D(800, 800, TextureFormat.RGB24, false);
+            for (int i = 0; i < 480; i++)
+            {
+                yield return null; if (!h.gameObject.activeInHierarchy || i < 30) continue; if (i % 4 == 0) { var (n, far, _) = check.Look(); var (m, d, _) = check.Sunk(); seen++; if (n > 0) hits++; if (m > 0) sunk++; high = Mathf.Max(high, far); deep = Mathf.Max(deep, d); }
+                if (i % 60 == 0) { var t = h.transform; var at = t.position + Quaternion.AngleAxis(i / 60 % 2 == 0 ? 0 : 35, Vector3.up) * t.forward * 2.6f + Vector3.up; eye.transform.SetPositionAndRotation(at, Quaternion.LookRotation(t.position + Vector3.up * 0.9f - at)); eye.Render(); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 800, 800), 0, 0); RenderTexture.active = null; File.WriteAllBytes(Path.Combine(dir, "hush_" + i.ToString("000") + ".jpg"), tex.EncodeToJPG(88)); }
+            }
+            Log("APRON menu: legs through it in " + hits + " of " + seen + ", " + (high * 100).ToString("0.0") + " cm, leather in a leg in " + sunk + ", " + (deep * 100).ToString("0.0") + " cm"); Destroy(eye.gameObject);
+        }
         IEnumerator Menus()
         {
+            if (Arg("-mshush") != null) { yield return MenuHush(); yield break; }
             var s = Screens.Instance; yield return new WaitForSecondsRealtime(2f); Picture("menu"); yield return new WaitForSecondsRealtime(0.5f); foreach (var p in new[] { "alone", "friends", "how", "credits", "settings0", "settings1", "settings2", "settings3", "settings4" }) { s.ShowForPicture(p); yield return new WaitForSecondsRealtime(0.7f); Picture(p); yield return new WaitForSecondsRealtime(0.4f); }
             s.ShowForPicture("main"); Session.Host(true); yield return new WaitForSecondsRealtime(0.4f); Picture("loading"); yield return In(60); Controls c = default; me.Bot = () => { var q = c; c.look = default; return q; }; yield return new WaitForSecondsRealtime(2f); Picture("lesson1"); yield return new WaitForSecondsRealtime(0.4f);
             c.move = new Vector2(0, 1); yield return new WaitForSecondsRealtime(1.6f); c.move = default; yield return new WaitForSecondsRealtime(0.5f); Picture("lesson2"); yield return new WaitForSecondsRealtime(0.3f); c.suit = true; yield return new WaitForSecondsRealtime(0.9f); Picture("dressing"); yield return new WaitForSecondsRealtime(1.2f); c.suit = false; yield return new WaitForSecondsRealtime(1f); Picture("suit"); yield return new WaitForSecondsRealtime(2.5f); c.suit = true; yield return new WaitForSecondsRealtime(1.8f); c.suit = false; yield return new WaitForSecondsRealtime(0.7f); Picture("lesson4"); yield return new WaitForSecondsRealtime(0.4f);

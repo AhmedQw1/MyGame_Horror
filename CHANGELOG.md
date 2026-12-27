@@ -1,5 +1,14 @@
 # Changes
 
+## 0.4.2 - 2026-12-28
+
+Mr. Hush and his apron.
+
+- His legs no longer come through the apron when he chases, inspects or grabs somebody, or crouches.
+- The side edge of the apron no longer disappears in his thigh, which you could see best in the main menu.
+- Closing the last page of a menu with Esc no longer skips a picture.
+- Installing a newer version shows its icon at once.
+
 ## 0.4.1 - 2026-12-27
 
 One file to install the game.

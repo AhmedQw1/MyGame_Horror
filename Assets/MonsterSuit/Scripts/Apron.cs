@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Jobs;
@@ -18,11 +19,15 @@ namespace MonsterSuit
         const int Cols = 9, Rows = 9, All = Cols * Rows; const float Gap = 0.022f;
         /// <summary>How much of a movement the leather misses at first. That is what one sees swing.</summary>
         const float Late = 0.42f;
+        /// <summary>Where the net begins, above the hips: a thigh that is lifted pushes the leather up to there.</summary>
+        const float Up = 0.1f;
+        /// <summary>How much of the places where the made apron touches a leg may stay, and how much looser the leather hangs when he is down on his knees.</summary>
+        const float Give = 0.4f, Loose = 0.5f;
 
         readonly SkinnedMeshRenderer skin; readonly Transform root, hips; readonly Mesh mesh; readonly Matrix4x4 rig; readonly Transform[] knots = new Transform[All]; readonly Transform[] joints = new Transform[6]; readonly List<(int joint, Vector3 local)> toes = new List<(int, Vector3)>();
-        readonly Vector3[] rest = new Vector3[All], lie = new Vector3[All]; readonly Quaternion[] flat = new Quaternion[All];
+        readonly (Transform bone, Matrix4x4 rig, float share)[] tie; readonly Vector3[] sewn = new Vector3[Cols], rest = new Vector3[All], lie = new Vector3[All]; readonly Quaternion[] flat = new Quaternion[All];
         // His own room: x to his right, y up, z to the front. The knots live in it, so running through the factory is nothing but a small wind to them.
-        NativeArray<float3> p, v, aim, made, old, legs; NativeArray<float> thick, spare; Vector3 was; float turned, high; bool awake;
+        NativeArray<float3> p, v, aim, made, old, legs; NativeArray<float> thick, spare; Vector3 was; float turned, high, broad; bool awake;
 
         /// <summary>For the tests: work even if no camera looks, and how far the lower edge is from where it would hang in still air.</summary>
         public static bool Always; public float Swing { get; private set; } public float Quick { get; private set; }
@@ -47,7 +52,7 @@ namespace MonsterSuit
             Vector3 Joint(int k) => bind[at[k]].inverse.MultiplyPoint3x4(Vector3.zero); Vector3 right = (Joint(3) - Joint(2)).normalized, up = Joint(1) - Joint(0); up = (up - right * Vector3.Dot(up, right)).normalized; var ahead = Vector3.Cross(right, up); float scale = (hips.localToWorldMatrix * bind[at[0]]).MultiplyVector(right).magnitude;
             var body = Matrix4x4.identity; body.SetRow(0, right * scale); body.SetRow(1, up * scale); body.SetRow(2, ahead * scale); rig = bind[at[0]] * body.inverse;
 
-            var mine = new HashSet<int>(mesh.GetTriangles(part)); float top = body.MultiplyPoint3x4(Joint(0)).y - 0.02f, low = top, back = 9f; high = top - Mathf.Min(body.MultiplyPoint3x4(Joint(6)).y, body.MultiplyPoint3x4(Joint(7)).y) + 0.09f; foreach (int i in mine) { var q = body.MultiplyPoint3x4(points[i]); if (q.y > top) continue; low = Mathf.Min(low, q.y); back = Mathf.Min(back, q.z); }
+            var mine = new HashSet<int>(mesh.GetTriangles(part)); float hip = body.MultiplyPoint3x4(Joint(0)).y - 0.02f, top = hip + Up, low = top, back = 9f; high = hip - Mathf.Min(body.MultiplyPoint3x4(Joint(6)).y, body.MultiplyPoint3x4(Joint(7)).y) + 0.09f; foreach (int i in mine) { var q = body.MultiplyPoint3x4(points[i]); if (q.y > top) continue; low = Mathf.Min(low, q.y); back = Mathf.Min(back, q.z); }
             back -= 0.02f; float wide = 0; foreach (int i in mine) { var q = body.MultiplyPoint3x4(points[i]); if (q.y <= top) wide = Mathf.Max(wide, Mathf.Abs(Mathf.Atan2(q.x, q.z - back))); }
             Vector2 Place(Vector3 q) => new Vector2((Mathf.Atan2(q.x, q.z - back) / wide * 0.5f + 0.5f) * (Cols - 1), (top - q.y) / (top - low) * (Rows - 1));
             var sum = new float[All];
@@ -58,13 +63,15 @@ namespace MonsterSuit
             }
             for (int n = 0; n < All; n++) { rest[n] /= Mathf.Max(sum[n], 1e-12f); rest[n].y = top - n / Cols * (top - low) / (Rows - 1); }
 
-            // Every knot is a bone of the leather. The upper row belongs to the hips.
+            // The upper row is sewn to the body, so it goes where the body goes at that place.
+            tie = new (Transform, Matrix4x4, float)[Cols * 2]; for (int n = 0; n < Cols; n++) { int near = mine.OrderBy(i => (body.MultiplyPoint3x4(points[i]) - rest[n]).sqrMagnitude).First(); var (a, b, k) = Two(weights[near]); tie[n * 2] = (bones[a], bind[a] * body.inverse, k); tie[n * 2 + 1] = (bones[b], bind[b] * body.inverse, 1 - k); }
+            // Every knot is a bone of the leather.
             var holder = new GameObject("Apron").transform; holder.SetParent(root, false); var s = root.lossyScale; holder.localScale = new Vector3(1f / s.x, 1f / s.y, 1f / s.z); int first = bones.Length; Array.Resize(ref bones, first + All - Cols); Array.Resize(ref bind, bones.Length);
             for (int n = 0; n < All; n++) { flat[n] = Quaternion.Inverse(Lie(rest, n)); if (n < Cols) continue; var t = new GameObject("Knot").transform; t.SetParent(holder, false); knots[n] = bones[first + n - Cols] = t; bind[first + n - Cols] = Matrix4x4.Translate(-rest[n]) * body; }
             foreach (int i in mine)
             {
-                var q = body.MultiplyPoint3x4(points[i]); if (q.y > top) continue; var k = Place(q); int c = Mathf.Clamp((int)k.x, 0, Cols - 2), r = Mathf.Clamp((int)k.y, 0, Rows - 2); float x = Mathf.Clamp01(k.x - c), y = Mathf.Clamp01(k.y - r); int Bone(int row, int col) => row == 0 ? at[0] : first + (row - 1) * Cols + col;
-                var w = new[] { (Bone(r, c), (1 - x) * (1 - y)), (Bone(r, c + 1), x * (1 - y)), (Bone(r + 1, c), (1 - x) * y), (Bone(r + 1, c + 1), x * y) }; if (r == 0) { w[0].Item2 += w[1].Item2; w[1].Item2 = 0; } Array.Sort(w, (a, b) => b.Item2.CompareTo(a.Item2));
+                var q = body.MultiplyPoint3x4(points[i]); if (q.y > top) continue; var k = Place(q); int c = Mathf.Clamp((int)k.x, 0, Cols - 2), r = Mathf.Clamp((int)k.y, 0, Rows - 2); float x = Mathf.Clamp01(k.x - c), y = Mathf.Clamp01(k.y - r); int Bone(int row, int col) => first + (row - 1) * Cols + col; var (ta, tb, tk) = Two(weights[i]);
+                var w = new[] { (r == 0 ? ta : Bone(r, c), r == 0 ? tk * (1 - y) : (1 - x) * (1 - y)), (r == 0 ? tb : Bone(r, c + 1), r == 0 ? (1 - tk) * (1 - y) : x * (1 - y)), (Bone(r + 1, c), (1 - x) * y), (Bone(r + 1, c + 1), x * y) }; Array.Sort(w, (a, b) => b.Item2.CompareTo(a.Item2));
                 weights[i] = new BoneWeight { boneIndex0 = w[0].Item1, weight0 = w[0].Item2, boneIndex1 = w[1].Item1, weight1 = w[1].Item2, boneIndex2 = w[2].Item1, weight2 = w[2].Item2, boneIndex3 = w[3].Item1, weight3 = w[3].Item2 };
             }
 
@@ -80,10 +87,13 @@ namespace MonsterSuit
 
             p = new NativeArray<float3>(All, Allocator.Persistent); v = new NativeArray<float3>(All, Allocator.Persistent); aim = new NativeArray<float3>(All, Allocator.Persistent); made = new NativeArray<float3>(All, Allocator.Persistent); old = new NativeArray<float3>(All, Allocator.Persistent); legs = new NativeArray<float3>(12, Allocator.Persistent); for (int n = 0; n < All; n++) made[n] = rest[n];
             // As the apron was made it touches the legs here and there. That is meant to be, so nothing pushes there.
-            spare = new NativeArray<float>(All, Allocator.Persistent); for (int j = 0; j < 6; j++) legs[j] = body.MultiplyPoint3x4(Joint(2 + j)); for (int k = 0; k < 6; k++) legs[6 + k] = legs[4 + k / 3] + new float3(0, -0.03f - 0.02f * (k % 3), 0.09f * (k % 3)); var hang = new Hang { made = made, legs = legs, thick = thick, spare = spare }; for (int n = Cols; n < All; n++) { float lack = 0; for (int e = 0; e < 12; e++) { var q = made[n]; q.z += lack; if (math.lengthsq(hang.Way(q, 0)) < 1e-8f) break; lack += 0.01f; } spare[n] = Mathf.Min(lack, Mathf.Lerp(0.09f, 0f, (n / Cols - 1) / 5f)); }
+            spare = new NativeArray<float>(All, Allocator.Persistent); for (int j = 0; j < 6; j++) legs[j] = body.MultiplyPoint3x4(Joint(2 + j)); for (int k = 0; k < 6; k++) legs[6 + k] = legs[4 + k / 3] + new float3(0, -0.03f - 0.02f * (k % 3), 0.09f * (k % 3)); var hang = new Hang { made = made, legs = legs, thick = thick, spare = spare, wide = broad = Enumerable.Range(1, Rows - 1).Max(r => Mathf.Max(rest[r * Cols + Cols - 1].x, -rest[r * Cols].x)) }; for (int n = Cols; n < All; n++) { float lack = 0; for (int e = 0; e < 12; e++) { var q = made[n]; q.z += lack; if (math.lengthsq(hang.Way(q, 0)) < 1e-8f) break; lack += 0.01f; } spare[n] = Give * Mathf.Min(lack, Mathf.Lerp(0.09f, 0f, (n / Cols - 1) / 5f)); }
             mesh.boneWeights = weights; mesh.bindposes = bind; var box = skin.localBounds; skin.sharedMesh = mesh; skin.bones = bones; skin.quality = SkinQuality.Bone4; box.Expand(0.5f / Mathf.Max(0.001f, scale)); skin.localBounds = box;
         }
         public void Drop() { if (mesh != null) { if (Application.isPlaying) UnityEngine.Object.Destroy(mesh); else UnityEngine.Object.DestroyImmediate(mesh); } if (p.IsCreated) { p.Dispose(); v.Dispose(); aim.Dispose(); made.Dispose(); old.Dispose(); legs.Dispose(); thick.Dispose(); spare.Dispose(); } }
+
+        /// <summary>The two bones that move a point most.</summary>
+        static (int a, int b, float k) Two(BoneWeight w) { float all = w.weight0 + w.weight1; return all <= 0 ? (w.boneIndex0, w.boneIndex0, 1) : (w.boneIndex0, w.boneIndex1, w.weight0 / all); }
 
         /// <summary>How the leather lies at a knot.</summary>
         static Quaternion Lie(Vector3[] q, int n)
@@ -95,14 +105,15 @@ namespace MonsterSuit
         public void Follow(float dt)
         {
             if (dt <= 0) return; if (!skin.enabled || !Always && !skin.isVisible) { awake = false; return; }
+            for (int n = 0; n < Cols; n++) { var (ba, ma, ka) = tie[n * 2]; var (bb, mb, kb) = tie[n * 2 + 1]; sewn[n] = ba.TransformPoint(ma.MultiplyPoint3x4(rest[n])) * ka + bb.TransformPoint(mb.MultiplyPoint3x4(rest[n])) * kb; }
             var m = hips.localToWorldMatrix * rig; var front = Vector3.Cross(m.MultiplyVector(Vector3.right), Vector3.up); if (front.sqrMagnitude < 0.04f) front = root.forward; // Taken from his side, because when he bends down his front looks at the floor.
-            float yaw = Mathf.Atan2(front.x, front.z) * Mathf.Rad2Deg; var middle = m.MultiplyPoint3x4(rest[Cols / 2]); var look = Quaternion.Euler(0, yaw, 0); var home = Matrix4x4.TRS(middle, look, Vector3.one).inverse;
-            float floor = root.position.y + 0.03f - middle.y; m = home * m; for (int n = 0; n < All; n++) aim[n] = n < Cols ? (float3)m.MultiplyPoint3x4(rest[n]) : Hang.Fall(aim[n - Cols], made[n] - made[n - Cols], floor);
+            float yaw = Mathf.Atan2(front.x, front.z) * Mathf.Rad2Deg; var middle = sewn[Cols / 2]; float hipHigh = m.MultiplyPoint3x4(rest[Cols / 2] + Vector3.down * Up).y; var look = Quaternion.Euler(0, yaw, 0); var home = Matrix4x4.TRS(middle, look, Vector3.one).inverse;
+            float floor = root.position.y + 0.03f - middle.y; for (int n = 0; n < All; n++) aim[n] = n < Cols ? (float3)home.MultiplyPoint3x4(sewn[n]) : Hang.Fall(aim[n - Cols], made[n] - made[n - Cols], floor);
             for (int j = 0; j < 6; j++) legs[j] = home.MultiplyPoint3x4(joints[j].position); for (int k = 0; k < 6; k++) legs[6 + k] = home.MultiplyPoint3x4(joints[toes[k].joint].TransformPoint(toes[k].local));
 
             var gone = Quaternion.Inverse(look) * (middle - was); float round = Mathf.DeltaAngle(turned, yaw), h; int steps; bool fresh = !awake || gone.sqrMagnitude > 1f; awake = true; was = middle; turned = yaw;
             if (fresh) { for (int n = 0; n < All; n++) { p[n] = aim[n]; v[n] = 0; } steps = 12; h = 1f / 60f; } else { steps = Mathf.Clamp(Mathf.CeilToInt(dt / 0.0125f), 1, 4); h = Mathf.Min(dt, 0.05f) / steps; }
-            new Hang { p = p, v = v, aim = aim, made = made, old = old, legs = legs, thick = thick, spare = spare, h = h, steps = steps, floor = floor, firm = Mathf.InverseLerp(0.51f, 0.64f, (middle.y - root.position.y) / high), // Down on his knees the legs stick out to all sides, and the leather simply hangs between them.
+            new Hang { p = p, v = v, aim = aim, made = made, old = old, legs = legs, thick = thick, spare = spare, h = h, wide = broad, steps = steps, floor = floor, firm = Mathf.Lerp(1f, Mathf.InverseLerp(0.51f, 0.64f, (hipHigh - root.position.y) / high), Loose), // Down on his knees the legs stick out to all sides, and the leather simply hangs between them.
                 wind = fresh ? float3.zero : (float3)gone * (-Late * Mathf.Min(1f, 2.2f * dt / Mathf.Max(1e-5f, gone.magnitude))), round = fresh ? 0 : math.radians(-round * Late) }.Run();
             float most = 0, quick = 0; for (int n = 0; n < All; n++) { if (!fresh) quick = Mathf.Max(quick, math.distance(lie[n], p[n])); lie[n] = p[n]; if (n >= All - Cols) most = Mathf.Max(most, math.distance(p[n], aim[n])); } Swing = most; Quick = quick;
             for (int n = Cols; n < All; n++) knots[n].SetPositionAndRotation(middle + look * lie[n], look * Lie(lie, n) * flat[n]);
@@ -117,7 +128,7 @@ namespace MonsterSuit
         [BurstCompile]
         struct Hang : IJob
         {
-            public NativeArray<float3> p, v, old; [ReadOnly] public NativeArray<float3> aim, made, legs; [ReadOnly] public NativeArray<float> thick, spare; public float h, floor, round, firm; public int steps; public float3 wind;
+            public NativeArray<float3> p, v, old; [ReadOnly] public NativeArray<float3> aim, made, legs; [ReadOnly] public NativeArray<float> thick, spare; public float h, floor, round, firm, wide; public int steps; public float3 wind;
 
             public void Execute()
             {
@@ -146,6 +157,8 @@ namespace MonsterSuit
                     for (int n = Cols; n < All - Cols; n++) { var l = p[n]; l.yz += ((p[n - Cols].yz + p[n + Cols].yz - made[n - Cols].yz - made[n + Cols].yz) * 0.5f + made[n].yz - l.yz) * 0.2f; p[n] = l; }
                     for (int n = Cols; n < All; n++) { int c = n % Cols; if (c == 0 || c == Cols - 1) continue; var l = p[n]; l.yz += ((p[n - 1].yz + p[n + 1].yz - made[n - 1].yz - made[n + 1].yz) * 0.5f + made[n].yz - l.yz) * 0.1f; p[n] = l; }
                     hit = hit2 = 0; for (int n = Cols; n < All; n++) if (Push(n, n)) { if (n < 64) hit |= 1ul << n; else hit2 |= 1ul << (n - 64); }
+                    // The leather goes on a little past the last knot, and that strip may not end in a leg either.
+                    for (int n = Cols; n < All; n += Cols) { Brim(n, n + 1); Brim(n + Cols - 1, n + Cols - 2); }
                     // Between two knots the leather is straight, and a knee is not.
                     if (k >= 5) for (int n = Cols; n < All; n++) { bool right = n % Cols < Cols - 1; if (right) Push(n, n + 1); Push(n, n - Cols); if (right) Push(n, n - Cols + 1); }
                 }
@@ -156,6 +169,8 @@ namespace MonsterSuit
                 }
             }
             static bool Hit(int n, ulong hit, ulong hit2) => ((n < 64 ? hit >> n : hit2 >> (n - 64)) & 1) != 0;
+
+            void Brim(int n, int inner) { var way = Way(p[n] + (p[n] - p[inner]) * 0.7f, 0) * firm * (n / Cols == 1 ? 0.5f : 1f); if (math.lengthsq(way) > 1e-10f) p[n] += way; }
 
             bool Push(int a, int b)
             {
@@ -186,7 +201,7 @@ namespace MonsterSuit
                 float2 Normal(int s) { float3 u = s == 0 ? top : s == 1 ? hip : s == 2 ? knee : foot, w = s == 0 ? hip : s == 1 ? knee : s == 2 ? foot : end; return math.normalizesafe(new float2(w.z - u.z, u.y - w.y)); }
                 var n = Normal(part); if (where >= 1f && part < 3) n = math.normalizesafe(n + Normal(part + 1), n); else if (where <= 0f && part > 0) n = math.normalizesafe(n + Normal(part - 1), n);
                 float sign = math.dot(qs - near, n) >= 0 ? 1f : -1f, r, x; if (part == 0) { x = hip.x; r = thick[leg * 9]; } else if (part == 3) { x = foot.x; r = thick[(2 + leg) * 9 + 8]; } else { float k = where * 8; int i = math.min(7, (int)k), row = (part == 1 ? leg : 2 + leg) * 9; r = math.lerp(thick[row + i], thick[row + i + 1], k - i); x = part == 1 ? math.lerp(hip.x, knee.x, where) : math.lerp(knee.x, foot.x, where); }
-                float edge = made[Cols - 1].x, past = math.abs(x) - edge; if (past > 0) x = math.sign(x) * (edge + math.max(0, past - 0.1f)); // A leg that swings a little past the edge still finds the edge in front of it.
+                float edge = wide, past = math.abs(x) - edge; if (past > 0) x = math.sign(x) * (edge + math.max(0, past - 0.1f)); // A leg that swings a little past the edge still finds the edge in front of it.
                 float lack = Bulge(math.abs(q.x - x), r) + Gap - give - sign * best; if (lack <= 0) return 0; var g = best > 1e-4f ? (qs - near) / best * sign : n; return new float3(0, g.x * lack, g.y * lack);
             }
         }
