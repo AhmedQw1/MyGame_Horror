@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Last matinee
   m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.VolumeProfile
   components:
-  - {fileID: 818068604116261237}
-  - {fileID: 4847748087703423285}
---- !u!114 &818068604116261237
+  - {fileID: 1004469991806258745}
+  - {fileID: 7908989325948656130}
+--- !u!114 &1004469991806258745
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -49,7 +49,7 @@ MonoBehaviour:
   night:
     m_OverrideState: 1
     m_Value: 0.04
---- !u!114 &4847748087703423285
+--- !u!114 &7908989325948656130
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}

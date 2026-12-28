@@ -31,7 +31,7 @@ namespace MonsterSuit.EditorTools
             Z("gate", 12, 11, 2.4f, 3.6f), X("door", 20, -3), Z("gate", 2, 14, 2.4f, 3.6f), Z("door", 12, -13), Z("door", 2, -15), X("shutter", -9, -21, 3.4f, 3.4f),
             Z("door", -12, -1.2f, 1.2f, 2.2f, 4), Z("door", -12, 4, 1.2f, 2.2f, 4), X("door", -18, 0, 1.2f, 2.2f, 4), Z("window", -12, -5.8f, 4f, 1.5f, 5f),
             // The way in from the yard, and the gate the car drives through.
-            X("door", -21, -9, 1.2f), X("staff", -21, -21, 1.2f), X("open", -9, -36, 5f, 4.2f),
+            X("door", -21, -9, 1.2f), X("staff", -21, -21, 1.2f), X("open", -9, -36, 9.2f, 4.2f),
             // North of the old rooms: the foyer, the theater and everything around it. The rail runs through the five gates.
             X("gate", -7, 23, 2.4f, 3.4f), X("gate", -7, 29, 2.4f, 3.4f), X("gate", 7, 19, 2.4f, 3.6f), X("gate", 7, 23, 2.4f, 3.4f), X("gate", 7, 29, 2.4f, 3.4f),
             X("door", -13.4f, 9, 1.2f), Z("door", -12, 25), X("gate", 22.8f, 13, 2f, 3f), X("window", 19.75f, 13, 2.8f, 1.2f, 1.2f), X("gate", 16, 29, 2.4f, 3.2f), Z("door", 12, 26), Z("gate", 12, 45.5f, 2.4f, 3f, 1),

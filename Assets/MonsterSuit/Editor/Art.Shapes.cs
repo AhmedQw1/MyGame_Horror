@@ -32,6 +32,13 @@ namespace MonsterSuit.EditorTools
             var q = In(Mat(look), (a + c) / 2, shadows); int s = q.v.Count; var n = Vector3.Cross(b - a, d - a).normalized; bool flip = Vector3.Dot(n, front) < 0; if (flip) n = -n; var r = (b - a).normalized; float w = (b - a).magnitude, h = (d - a).magnitude; foreach (var (p, uv) in new[] { (a, new Vector2(0, h)), (b, new Vector2(w, h)), (c, new Vector2(w, 0)), (d, Vector2.zero) }) { q.v.Add(p); q.n.Add(n); q.t.Add(new Vector4(r.x, r.y, r.z, -1)); q.uv.Add(uv); } q.tri.AddRange(flip ? new[] { s, s + 2, s + 1, s, s + 3, s + 2 } : new[] { s, s + 1, s + 2, s, s + 2, s + 3 });
         }
 
+        /// <summary>One tile of a picture on a card, both sides. The light sees it as if it looked along n, so that leaves on a wall do not each get a brightness of their own.</summary>
+        public static void Card(string look, Vector3 c, Vector3 right, Vector3 up, Rect tile, Vector3 n, int shadows = 0)
+        { using var track_ = Track("card " + look);
+            var b = In(Mat(look), c + n * 0.2f, shadows); int k = b.v.Count; var r = right.normalized; foreach (var (x, y) in new[] { (-1, -1), (-1, 1), (1, 1), (1, -1) }) { b.v.Add(c + right * 0.5f * x + up * 0.5f * y); b.n.Add(n); b.t.Add(new Vector4(r.x, r.y, r.z, -1)); b.uv.Add(new Vector2(x < 0 ? tile.xMin : tile.xMax, y < 0 ? tile.yMin : tile.yMax)); }
+            bool front = Vector3.Dot(Vector3.Cross(up, right), n) > 0; b.tri.AddRange(front ? new[] { k, k + 1, k + 2, k, k + 2, k + 3 } : new[] { k, k + 2, k + 1, k, k + 3, k + 2 });
+        }
+
         /// <summary>A flat board sawn to a shape. Its front looks along z of the turn. The outline goes once around, either way. Both sides are painted, the edge stays bare.</summary>
         public static void Board(string front, string edge, Vector3 at, Quaternion turn, IList<Vector2> outline, float thick, int shadows = 1)
         { using var track_ = Track("board " + front);

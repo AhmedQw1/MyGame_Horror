@@ -29,6 +29,15 @@ namespace MonsterSuit
         public static void Use(MapPlan p, MapPlan only = null) { if (only != null && plan != only) return; plan = p; path = null; }
         /// <summary>Roof windows: room, from and to on z, from and to on x.</summary>
         public static readonly (string, float, float, float, float)[] Skylights = { ("Hall", -6.6f, -4.6f, -9.6f, 9.6f), ("Hall", 0.4f, 2.4f, -9.6f, 9.6f), ("Dye", 4f, 6.4f, 14f, 24f), ("Store", 15f, 17f, -9.6f, -0.4f) };
+        /// <summary>Boxes that lie completely inside of the building, from corner to corner. Nobody sees through them, see <see cref="Behind"/>.</summary>
+        public static (Vector3, Vector3)[] Blocks => plan != null ? System.Array.Empty<(Vector3, Vector3)>() : blocks;
+        static (Vector3, Vector3) B(float x0, float z0, float x1, float z1, float h) => (new Vector3(x0, -0.5f, z0), new Vector3(x1, h, z1));
+        static readonly (Vector3, Vector3)[] blocks =
+        {
+            B(-21.9f, -8.9f, 25.9f, 26.9f, 3.3f), B(-11.9f, -20.9f, 11.9f, 48.9f, 3.5f), B(-19.9f, -20.9f, 11.9f, 8.9f, 4.1f), B(-21.9f, -8.9f, 11.9f, 8.9f, 7.1f), B(-11.9f, -8.9f, 25.9f, 22.9f, 4.5f), B(12.1f, -16.9f, 25.9f, 28.9f, 4.9f), B(-11.9f, 29.1f, 11.9f, 48.9f, 7.9f), B(-11.9f, 29.1f, 21.9f, 48.9f, 5.9f),
+            // The front wall above the yard.
+            B(-21.9f, -21.2f, 13.2f, -20.8f, 10.2f),
+        };
         public static Room[] rooms => plan != null ? plan.rooms : works;
         public static Vector3 Fitting => plan != null ? plan.fitting : new Vector3(7f, 0, 13.4f);
         public static Vector3 WatchFrom => plan != null ? plan.watchFrom : new Vector3(-9f, 3.2f, -30f); public static Vector3 WatchTurn => plan != null ? plan.watchTurn : new Vector3(4f, 0, 0);

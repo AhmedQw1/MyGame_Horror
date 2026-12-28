@@ -28,7 +28,7 @@ namespace MonsterSuit
                     if (q[0] == "player" || q[0] == "hush") { yield return Portrait(q[0], cam, power); continue; }
                     bool open = q[0].StartsWith("out"); if (Arrival.Instance != null) Arrival.Instance.enabled = !open; if (OpenAir.On != open) { OpenAir.Show(open); yield return new WaitForSecondsRealtime(0.5f); } OpenAir.Set(cam, open);
                     cam.transform.SetPositionAndRotation(new Vector3(F(q[1]), F(q[2]), F(q[3])), Quaternion.Euler(F(q[4]), F(q[5]), 0)); yield return new WaitForSecondsRealtime(1.1f);
-                    int n = 0; float t = 0; while (t < 1.2f) { t += Time.unscaledDeltaTime; n++; yield return null; } Log("VIEW " + q[0] + " " + power + " fps " + N(n / t)); Picture(q[0] + "_" + power); yield return new WaitForSecondsRealtime(0.35f);
+                    int n = 0; float t = 0; while (t < 1.2f) { t += Time.unscaledDeltaTime; n++; yield return null; } Log("VIEW " + q[0] + " " + power + " fps " + N(n / t)); Picture(q[0] + "_" + power); yield return new WaitForSecondsRealtime(0.35f); if (Arg("-mscost") != null) yield return Cost(q[0]);
                 }
             }
         }
