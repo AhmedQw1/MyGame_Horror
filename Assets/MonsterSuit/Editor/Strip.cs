@@ -34,7 +34,7 @@ namespace MonsterSuit.EditorTools
             // Never take the last version away: some passes only exist with or without a feature.
             void Drop(LocalKeyword k, bool with) { int n0 = data.Count(d => d.shaderKeywordSet.IsEnabled(k) == with); if (n0 == 0) return; if (n0 == data.Count) { Debug.Log("[Shaders] kept " + shader.name + " | " + pass.passName + " | " + pass.shaderType + " although " + k.name + (with ? " is on" : " is off")); return; } for (int i = data.Count - 1; i >= 0; i--) if (data[i].shaderKeywordSet.IsEnabled(k) == with) data.RemoveAt(i); }
             // Only the forest is drawn in bulk, and it uses nothing but plain lit surfaces.
-            var bulk = Known(new[] { "INSTANCING_ON" }); if (shader.name != "Universal Render Pipeline/Lit") { foreach (var k in bulk) Drop(k, true); }
+            var bulk = Known(new[] { "INSTANCING_ON" }); if (shader.name == "Monster Suit/Leaves") { } else if (shader.name != "Universal Render Pipeline/Lit") { foreach (var k in bulk) Drop(k, true); }
             else if (bulk.Length > 0) { var no = Known(new[] { "_EMISSION", "_SURFACE_TYPE_TRANSPARENT", "_PARALLAXMAP", "_DETAIL_MULX2", "_DETAIL_SCALED", "_SPECULAR_SETUP" }); for (int i = data.Count - 1; i >= 0; i--) if (data[i].shaderKeywordSet.IsEnabled(bulk[0]) && no.Any(q => data[i].shaderKeywordSet.IsEnabled(q))) data.RemoveAt(i); }
             foreach (var k in off) Drop(k, true); foreach (var k in on) Drop(k, false);
             string key = shader.name + " | " + pass.passName + " | " + pass.shaderType + " | " + platform; left.TryGetValue(key, out int n); left[key] = n + data.Count;

@@ -15,7 +15,8 @@ namespace MonsterSuit.EditorTools
         /// <summary>Where nothing may grow: from, to, side from, side to, and if the grass stays away as well.</summary>
         static readonly (float s0, float s1, float a, float b, bool all)[] clear =
         {
-            (96, 125, 5, 13, false), (229, 264, 3.5f, 24, true), (206, 231, 5, 14, false), (292, 321, -13, -5, false), (352, 380, -14.2f, -5, false), (450, 479, 5, 13, false), (565, 594, 5, 13, false), (650, 689, -60, 60, true)
+            (96, 125, 5, 13, false), (229, 264, 3.5f, 24, true), (206, 231, 5, 14, false), (292, 321, -13, -5, false), (352, 380, -14.2f, -5, false), (450, 479, 5, 13, false), (565, 594, 5, 13, false), (650, 689, -60, 60, true),
+            (-36, -4, 7.0f, 9.1f, false), (18, 64, 7.1f, 9.2f, false), (62, 96, -10.7f, -8.6f, false), (139, 173, 7.2f, 9.3f, false), (400, 443, 7.1f, 9.2f, false), (414, 449, -10.8f, -8.7f, false), (601, 636, 7.1f, 9.2f, false) // the old fences
         };
         static bool Clear(float s, float side, bool plant) { foreach (var c in clear) if (s > c.s0 && s < c.s1 && side > c.a && side < c.b && (c.all || !plant)) return true; return false; }
 
@@ -57,16 +58,6 @@ namespace MonsterSuit.EditorTools
 
         // ---------- billboards ----------
 
-        static void Turned(float s, float side, out Vector3 p, out Quaternion r) { p = Road.At(s, side, out var t); r = t * Quaternion.Euler(0, side > 0 ? 14 : -14, 0); }
-        static void Bill(string sign, float s, float side)
-        {
-            Turned(s, side, out var p, out var r); const float w = 6, h = 3, up = 3.5f; Vector3 P(float x, float y, float z) => p + r * V(x, y, z); var c = P(0, up, 0);
-            foreach (var x in new[] { -2.1f, 0f, 2.1f }) { Beam("wood", P(x, 2.1f, 0.2f), V(0.2f, 6.0f, 0.2f), r); Tube("wood", new[] { P(x, 3.4f, 0.28f), P(x, -0.7f, 2.0f) }, 0.07f, 6, 0); }
-            Beam("board", P(0, up, 0.05f), V(w + 0.1f, h + 0.1f, 0.08f), r); Face(Mat(sign), P(0, up, -0.004f), r * V(w, 0, 0), r * V(0, h, 0), c, 0, true); foreach (var y in new[] { -1, 1 }) Beam("whitepaint", P(0, up + y * (h / 2 + 0.08f), 0), V(w + 0.34f, 0.16f, 0.16f), r); foreach (var x in new[] { -1, 1 }) Beam("whitepaint", P(x * (w / 2 + 0.08f), up, 0), V(0.16f, h + 0.3f, 0.16f), r);
-            // A plank to stand on for whoever changes the words, and three lamps over the picture.
-            Beam("board", P(0, up - 1.86f, -0.42f), V(w - 0.4f, 0.05f, 0.5f), r); foreach (var x in new[] { -2.3f, 0f, 2.3f }) { Beam("iron", P(x, up - 1.92f, -0.3f), V(0.05f, 0.06f, 0.8f), r, 0); Tube("iron", new[] { P(x, up + 1.62f, 0), P(x, up + 2.0f, -0.5f), P(x, up + 1.95f, -1.0f) }, 0.025f, 6, 0.2f, 0); Lathe("iron", P(x, up + 1.96f, -1.0f), r * V(0, -1, 0.45f), Line(0, 0.03f, 0.05f, 0.09f, 0.16f, 0.17f), 12, 0); }
-            foreach (var x in new[] { -2.1f, 2.1f }) { var q = P(x, 0, 0.2f); posts.Add(V(q.x, 0.2f, q.z)); }
-        }
         static void BillLamp(string sign, float s, float side, float broken)
         {
             Turned(s, side, out var p, out var r); Vector3 P(float x, float y, float z) => p + r * V(x, y, z); Out(Shell.Make("Lamp " + sign, P(0.1f, 5.34f, -1.16f), r * V(0, -1.75f, 1f), Lamp.Kind.Always, Styles.Lamp, 22, 9, 134, false, broken, V(0, -0.01f, 0), V(0.2f, 0.03f, 0.2f), "lamp on", false));
@@ -188,7 +179,7 @@ namespace MonsterSuit.EditorTools
         static void Alive()
         {
             loose = 0; var on = Body("Sights", world); var was = Shell.lamps; Shell.lamps = Body("Drive lamps", world); BillLamp("else", 122, 8.4f, 0.2f); BillLamp("face", 318, -8.6f, 1.2f); BillLamp("kids", 476, 8.4f, 0); BillLamp("size", 591, 8.6f, 0.4f);
-            Bunting(on); Bar(on); Weather_();
+            Bunting(on); Bar(on); Weather_(); Living(on);
             MerryLives(on); GateDoors_(on);
             // Half of its lamps still burn.
             var fl = Body("Float lamps", on); var bl = fl.gameObject.AddComponent<Blinker>(); bl.groups = Enumerable.Range(0, 3).Select(g => (Renderer)Loose("Bulbs " + g, fl, () => { for (int i = 0; i < StuckLamps; i++) if (i * 7 % 6 == g) Ball(g == 1 ? "lamp red" : "lamp on", StuckLamp(i), V(0.12f, 0.12f, 0.12f), 8, 6, null, null, false, 0); }).GetComponentInChildren<MeshRenderer>()).ToArray();

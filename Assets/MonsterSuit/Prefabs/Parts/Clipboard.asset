@@ -1,24 +1,24 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!43 &-2697245919700992995
+--- !u!43 &4300000
 Mesh:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Hall 33 wood 1
+  m_Name: Clipboard
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2
     firstByte: 0
-    indexCount: 36
+    indexCount: 0
     topology: 0
     baseVertex: 0
     firstVertex: 0
-    vertexCount: 24
+    vertexCount: 0
     localAABB:
       m_Center: {x: 0, y: 0, z: 0}
-      m_Extent: {x: 0.115, y: 0.16, z: 0.003}
+      m_Extent: {x: 0, y: 0, z: 0}
   m_Shapes:
     vertices: []
     shapes: []
@@ -35,31 +35,23 @@ Mesh:
   m_KeepVertices: 0
   m_KeepIndices: 0
   m_IndexFormat: 0
-  m_IndexBuffer: 000001000200000002000300040005000600040006000700080009000a0008000a000b000c000d000e000c000e000f00100011001200100012001300140015001600140016001700y
+  m_IndexBuffer: 
   m_VertexData:
     serializedVersion: 3
-    m_VertexCount: 24
+    m_VertexCount: 0
     m_Channels:
     - stream: 0
       offset: 0
       format: 0
-      dimension: 3
-    - stream: 0
-      offset: 12
-      format: 0
-      dimension: 3
-    - stream: 0
-      offset: 24
-      format: 0
-      dimension: 4
+      dimension: 0
     - stream: 0
       offset: 0
       format: 0
       dimension: 0
     - stream: 0
-      offset: 40
+      offset: 0
       format: 0
-      dimension: 2
+      dimension: 0
     - stream: 0
       offset: 0
       format: 0
@@ -96,8 +88,16 @@ Mesh:
       offset: 0
       format: 0
       dimension: 0
-    m_DataSize: 1152
-    _typelessdata: 1f85ebbd0ad723bea69b443b000080bf00000000000000000000008000000080000080bf000080bfa69b44bb0ad723be1f85ebbd0ad7233ea69b443b000080bf00000000000000000000008000000080000080bf000080bfa69b44bb0ad7233e1f85ebbd0ad7233ea69b44bb000080bf00000000000000000000008000000080000080bf000080bfa69b443b0ad7233e1f85ebbd0ad723bea69b44bb000080bf00000000000000000000008000000080000080bf000080bfa69b443b0ad723be1f85eb3d0ad723bea69b44bb0000803f000000000000000000000000000000000000803f000080bfa69b44bb0ad723be1f85eb3d0ad7233ea69b44bb0000803f000000000000000000000000000000000000803f000080bfa69b44bb0ad7233e1f85eb3d0ad7233ea69b443b0000803f000000000000000000000000000000000000803f000080bfa69b443b0ad7233e1f85eb3d0ad723bea69b443b0000803f000000000000000000000000000000000000803f000080bfa69b443b0ad723be1f85ebbd0ad723bea69b443b00000000000080bf000000000000803f0000000000000000000080bf1f85ebbda69b44bb1f85ebbd0ad723bea69b44bb00000000000080bf000000000000803f0000000000000000000080bf1f85ebbda69b443b1f85eb3d0ad723bea69b44bb00000000000080bf000000000000803f0000000000000000000080bf1f85eb3da69b443b1f85eb3d0ad723bea69b443b00000000000080bf000000000000803f0000000000000000000080bf1f85eb3da69b44bb1f85ebbd0ad7233ea69b44bb000000000000803f000000000000803f0000000000000000000080bf1f85ebbda69b44bb1f85ebbd0ad7233ea69b443b000000000000803f000000000000803f0000000000000000000080bf1f85ebbda69b443b1f85eb3d0ad7233ea69b443b000000000000803f000000000000803f0000000000000000000080bf1f85eb3da69b443b1f85eb3d0ad7233ea69b44bb000000000000803f000000000000803f0000000000000000000080bf1f85eb3da69b44bb1f85ebbd0ad723bea69b44bb0000000000000000000080bf0000803f0000000000000000000080bf1f85ebbd0ad723be1f85ebbd0ad7233ea69b44bb0000000000000000000080bf0000803f0000000000000000000080bf1f85ebbd0ad7233e1f85eb3d0ad7233ea69b44bb0000000000000000000080bf0000803f0000000000000000000080bf1f85eb3d0ad7233e1f85eb3d0ad723bea69b44bb0000000000000000000080bf0000803f0000000000000000000080bf1f85eb3d0ad723be1f85eb3d0ad723bea69b443b00000000000000000000803f000080bf0000000000000000000080bf1f85ebbd0ad723be1f85eb3d0ad7233ea69b443b00000000000000000000803f000080bf0000000000000000000080bf1f85ebbd0ad7233e1f85ebbd0ad7233ea69b443b00000000000000000000803f000080bf0000000000000000000080bf1f85eb3d0ad7233e1f85ebbd0ad723bea69b443b00000000000000000000803f000080bf0000000000000000000080bf1f85eb3d0ad723be
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    m_DataSize: 0
+    _typelessdata: 
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -152,7 +152,7 @@ Mesh:
     m_UVInfo: 0
   m_LocalAABB:
     m_Center: {x: 0, y: 0, z: 0}
-    m_Extent: {x: 0.115, y: 0.16, z: 0.003}
+    m_Extent: {x: 0, y: 0, z: 0}
   m_CookingOptions: 30
   m_PreBakeConvexCollisionMesh: 0
   m_PreBakeTriangleCollisionMesh: 0
@@ -179,7 +179,7 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
---- !u!43 &-264416690625182992
+--- !u!43 &4099939007200135499
 Mesh:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -358,25 +358,25 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
---- !u!43 &4300000
+--- !u!43 &6131652367199855120
 Mesh:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Clipboard
+  m_Name: Hall 33 wood 1
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2
     firstByte: 0
-    indexCount: 0
+    indexCount: 36
     topology: 0
     baseVertex: 0
     firstVertex: 0
-    vertexCount: 0
+    vertexCount: 24
     localAABB:
       m_Center: {x: 0, y: 0, z: 0}
-      m_Extent: {x: 0, y: 0, z: 0}
+      m_Extent: {x: 0.115, y: 0.16, z: 0.003}
   m_Shapes:
     vertices: []
     shapes: []
@@ -393,15 +393,31 @@ Mesh:
   m_KeepVertices: 0
   m_KeepIndices: 0
   m_IndexFormat: 0
-  m_IndexBuffer: 
+  m_IndexBuffer: 000001000200000002000300040005000600040006000700080009000a0008000a000b000c000d000e000c000e000f00100011001200100012001300140015001600140016001700y
   m_VertexData:
     serializedVersion: 3
-    m_VertexCount: 0
+    m_VertexCount: 24
     m_Channels:
     - stream: 0
       offset: 0
       format: 0
+      dimension: 3
+    - stream: 0
+      offset: 12
+      format: 0
+      dimension: 3
+    - stream: 0
+      offset: 24
+      format: 0
+      dimension: 4
+    - stream: 0
+      offset: 0
+      format: 0
       dimension: 0
+    - stream: 0
+      offset: 40
+      format: 0
+      dimension: 2
     - stream: 0
       offset: 0
       format: 0
@@ -438,24 +454,8 @@ Mesh:
       offset: 0
       format: 0
       dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    m_DataSize: 0
-    _typelessdata: 
+    m_DataSize: 1152
+    _typelessdata: 1f85ebbd0ad723bea69b443b000080bf00000000000000000000008000000080000080bf000080bfa69b44bb0ad723be1f85ebbd0ad7233ea69b443b000080bf00000000000000000000008000000080000080bf000080bfa69b44bb0ad7233e1f85ebbd0ad7233ea69b44bb000080bf00000000000000000000008000000080000080bf000080bfa69b443b0ad7233e1f85ebbd0ad723bea69b44bb000080bf00000000000000000000008000000080000080bf000080bfa69b443b0ad723be1f85eb3d0ad723bea69b44bb0000803f000000000000000000000000000000000000803f000080bfa69b44bb0ad723be1f85eb3d0ad7233ea69b44bb0000803f000000000000000000000000000000000000803f000080bfa69b44bb0ad7233e1f85eb3d0ad7233ea69b443b0000803f000000000000000000000000000000000000803f000080bfa69b443b0ad7233e1f85eb3d0ad723bea69b443b0000803f000000000000000000000000000000000000803f000080bfa69b443b0ad723be1f85ebbd0ad723bea69b443b00000000000080bf000000000000803f0000000000000000000080bf1f85ebbda69b44bb1f85ebbd0ad723bea69b44bb00000000000080bf000000000000803f0000000000000000000080bf1f85ebbda69b443b1f85eb3d0ad723bea69b44bb00000000000080bf000000000000803f0000000000000000000080bf1f85eb3da69b443b1f85eb3d0ad723bea69b443b00000000000080bf000000000000803f0000000000000000000080bf1f85eb3da69b44bb1f85ebbd0ad7233ea69b44bb000000000000803f000000000000803f0000000000000000000080bf1f85ebbda69b44bb1f85ebbd0ad7233ea69b443b000000000000803f000000000000803f0000000000000000000080bf1f85ebbda69b443b1f85eb3d0ad7233ea69b443b000000000000803f000000000000803f0000000000000000000080bf1f85eb3da69b443b1f85eb3d0ad7233ea69b44bb000000000000803f000000000000803f0000000000000000000080bf1f85eb3da69b44bb1f85ebbd0ad723bea69b44bb0000000000000000000080bf0000803f0000000000000000000080bf1f85ebbd0ad723be1f85ebbd0ad7233ea69b44bb0000000000000000000080bf0000803f0000000000000000000080bf1f85ebbd0ad7233e1f85eb3d0ad7233ea69b44bb0000000000000000000080bf0000803f0000000000000000000080bf1f85eb3d0ad7233e1f85eb3d0ad723bea69b44bb0000000000000000000080bf0000803f0000000000000000000080bf1f85eb3d0ad723be1f85eb3d0ad723bea69b443b00000000000000000000803f000080bf0000000000000000000080bf1f85ebbd0ad723be1f85eb3d0ad7233ea69b443b00000000000000000000803f000080bf0000000000000000000080bf1f85ebbd0ad7233e1f85ebbd0ad7233ea69b443b00000000000000000000803f000080bf0000000000000000000080bf1f85eb3d0ad7233e1f85ebbd0ad723bea69b443b00000000000000000000803f000080bf0000000000000000000080bf1f85eb3d0ad723be
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -510,7 +510,7 @@ Mesh:
     m_UVInfo: 0
   m_LocalAABB:
     m_Center: {x: 0, y: 0, z: 0}
-    m_Extent: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0.115, y: 0.16, z: 0.003}
   m_CookingOptions: 30
   m_PreBakeConvexCollisionMesh: 0
   m_PreBakeTriangleCollisionMesh: 0

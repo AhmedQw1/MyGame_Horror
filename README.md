@@ -8,7 +8,7 @@ You are a small crew that takes jobs in places nobody else wants to enter. The f
 
 | | |
 |---|---|
-| ![The car on the forest road](Docs/Pictures/car.jpg) | ![Driving to the factory](Docs/Pictures/drive.jpg) |
+| ![Merry Gas, the closed station on the forest road](Docs/Pictures/car.jpg) | ![Driving to the factory](Docs/Pictures/drive.jpg) |
 | ![Merry in the sewing hall](Docs/Pictures/merry.jpg) | ![The show on the stage](Docs/Pictures/show.jpg) |
 | ![A parade of empty suits](Docs/Pictures/parade.jpg) | ![The audience in the theater](Docs/Pictures/theater.jpg) |
 

@@ -63,10 +63,10 @@ namespace MonsterSuit.EditorTools
         }
 
         /// <summary>Weeds and grass that found a crack, along a line. Little ones, nobody trips over them.</summary>
-        static void Weeds(Vector3 a, Vector3 b, int n, int seed, float wide = 0.25f, float size = 1f, float sink = 0.04f)
+        static void Weeds(Vector3 a, Vector3 b, int n, int seed, float wide = 0.25f, float size = 1f, float sink = 0.04f, bool follow = false)
         {
-            worn = new System.Random(seed); var side = Vector3.Cross(Vector3.up, (b - a).normalized); string[] kinds = { "Tuft0", "Grass0", "Weed0", "Grass1", "Herb0", "Tuft0", "Weed1", "Fern0" };
-            for (int i = 0; i < n; i++) { var p = Vector3.Lerp(a, b, (i + O(0.1f, 0.9f)) / n) + side * O(-wide, wide); string k = kinds[worn.Next(kinds.Length)]; float s = O(0.55f, 1.1f) * size; if (k == "Fern0") s *= 0.6f; Put(k, p + Vector3.down * sink, Quaternion.Euler(0, O(0, 360), 0), Vector3.one * s, false); }
+            worn = new System.Random(seed); var side = Vector3.Cross(Vector3.up, (b - a).normalized); string[] kinds = { "Sward1", "Sward0", "Weed0", "Sward2", "Herb0", "Sward1", "Weed1", "Fern0" };
+            for (int i = 0; i < n; i++) { var p = Vector3.Lerp(a, b, (i + O(0.1f, 0.9f)) / n) + side * O(-wide, wide); if (follow) p.y = Under(p); string k = kinds[worn.Next(kinds.Length)]; float s = O(0.55f, 1.1f) * size; if (k == "Fern0") s *= 0.6f; if (k.StartsWith("Sward")) s *= 0.7f; Put(k, p + Vector3.down * sink, Quaternion.Euler(0, O(0, 360), 0), Vector3.one * s, false); }
         }
 
         /// <summary>Roots that came over the top of a wall and look for the ground.</summary>
