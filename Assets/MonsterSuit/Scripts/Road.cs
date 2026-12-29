@@ -42,6 +42,13 @@ namespace MonsterSuit
             int best = a; float d = float.MaxValue; for (int i = a; i <= b; i++) { float x = at[i].x - p.x, z = at[i].z - p.z, q = x * x + z * z; if (q < d) { d = q; best = i; } }
             float s = Before + best * Step; var c = At(s, out var t); return s + Vector3.Dot(p - c, t * Vector3.forward);
         }
+        /// <summary>How much of a roof is over a point outside: 1 in the tunnel, under the canopy of Merry Gas and in the shelter of the bus, 0 under the open sky.</summary>
+        public static float Shelter(Vector3 p)
+        {
+            float bus = Mathf.Max(Mathf.Abs(p.x + 16.75f) - 0.95f, Mathf.Abs(p.z + 46.2f) - 2.3f); if (p.y < 2.6f && bus < 0) return Mathf.Clamp01(-bus * 3f); if (p.z > -60f) return 0f; float s = Near(p), side = Side(p, s), deep = TunnelDeep - Mathf.Abs(s - Tunnel); if (deep > -1f && Mathf.Abs(side) < 5.5f) return Mathf.Clamp01((deep + 0.3f) * 0.6f);
+            float roof = Mathf.Min(2.6f - Mathf.Abs(side - 9.4f), 4.8f - Mathf.Abs(s - 246f)); return roof > 0 && p.y - At(s, out _).y < 3.8f ? Mathf.Clamp01(roof * 1.6f) : 0f;
+        }
+
         /// <summary>How far beside the middle a point is.</summary>
         public static float Side(Vector3 p, float s) { var c = At(s, out var t); return Vector3.Dot(p - c, t * Vector3.right); }
 

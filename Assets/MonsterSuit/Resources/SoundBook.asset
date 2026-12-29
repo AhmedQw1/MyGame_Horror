@@ -1241,3 +1241,123 @@ MonoBehaviour:
     range: 0
     wobble: 0.05
     caption: 
+  - name: pines
+    clips:
+    - {fileID: 8300000, guid: a567557c359de1240bb4322940de6ab2, type: 3}
+    bus: 2
+    volume: 0.5
+    range: 0
+    wobble: 0.05
+    caption: 
+  - name: tunnel_air
+    clips:
+    - {fileID: 8300000, guid: 78b1816c8190a6445afa85640b06eae1, type: 3}
+    bus: 2
+    volume: 0.6
+    range: 0
+    wobble: 0.05
+    caption: 
+  - name: lamp_buzz
+    clips:
+    - {fileID: 8300000, guid: 16c8228f463059e4f9ceb4f7e7c93bb7, type: 3}
+    bus: 2
+    volume: 0.5
+    range: 9
+    wobble: 0.05
+    caption: 
+  - name: sign_creak
+    clips:
+    - {fileID: 8300000, guid: 71846ed3703723a4880a97632bbec922, type: 3}
+    - {fileID: 8300000, guid: abdd58722dbc173489bb6c80301aeb5c, type: 3}
+    - {fileID: 8300000, guid: 791b48bb9d13b0a43bffd17190e9189a, type: 3}
+    bus: 2
+    volume: 0.6
+    range: 24
+    wobble: 0.05
+    caption: 
+  - name: iron_loose
+    clips:
+    - {fileID: 8300000, guid: 6232f99ac57438d44a344ca4a8035ba3, type: 3}
+    - {fileID: 8300000, guid: ca669333d68605740879140f97da2bd9, type: 3}
+    - {fileID: 8300000, guid: b326e545ee16cdb45a9944267cfc15af, type: 3}
+    bus: 2
+    volume: 0.6
+    range: 46
+    wobble: 0.05
+    caption: 
+  - name: tunnel_drip
+    clips:
+    - {fileID: 8300000, guid: a27164f74e5c3c4429305bbc84462c9b, type: 3}
+    - {fileID: 8300000, guid: 8e740ae895a938c4bbc3257595443f2d, type: 3}
+    - {fileID: 8300000, guid: 4538dfed8d99b2b4dba0175eddc044c4, type: 3}
+    - {fileID: 8300000, guid: f9a9438d595175048bd97cc64ca73898, type: 3}
+    bus: 2
+    volume: 0.7
+    range: 34
+    wobble: 0.05
+    caption: 
+  - name: cloth_flap
+    clips:
+    - {fileID: 8300000, guid: 9da463f4dcdc4604684754a712d6d8b7, type: 3}
+    - {fileID: 8300000, guid: 2a30d43d5013d2f48971e665d0453b53, type: 3}
+    - {fileID: 8300000, guid: e2e04bcf1675ec742ad48a5484fd210a, type: 3}
+    bus: 2
+    volume: 0.6
+    range: 20
+    wobble: 0.05
+    caption: 
+  - name: chain_wind
+    clips:
+    - {fileID: 8300000, guid: e51885f424db91544935d727c8c32980, type: 3}
+    - {fileID: 8300000, guid: 74f0d15033113594a8f722fb0de318df, type: 3}
+    bus: 2
+    volume: 0.5
+    range: 18
+    wobble: 0.05
+    caption: 
+  - name: owl
+    clips:
+    - {fileID: 8300000, guid: 4377ebf406aa5804ca37fb50516e874f, type: 3}
+    - {fileID: 8300000, guid: ee0734b66e0244e428131ce03ae03f4b, type: 3}
+    bus: 2
+    volume: 0.5
+    range: 110
+    wobble: 0.05
+    caption: 
+  - name: dog_far
+    clips:
+    - {fileID: 8300000, guid: 0adf2ff5559332e46b10100f69ae5a66, type: 3}
+    - {fileID: 8300000, guid: 969fa5a73db572b4d96c1d17dda7e889, type: 3}
+    bus: 2
+    volume: 0.45
+    range: 110
+    wobble: 0.05
+    caption: 
+  - name: crow
+    clips:
+    - {fileID: 8300000, guid: 1402a41b76c962a4f95b8226d38a0f26, type: 3}
+    - {fileID: 8300000, guid: 867caa8d608ed6b4cb714b71ca9d5336, type: 3}
+    - {fileID: 8300000, guid: 396812c0e25f61c4583f9ae53ac4e4ae, type: 3}
+    bus: 2
+    volume: 0.7
+    range: 60
+    wobble: 0.05
+    caption: Crows
+  - name: wings
+    clips:
+    - {fileID: 8300000, guid: d1afe696bed539846a37d86b424e3708, type: 3}
+    - {fileID: 8300000, guid: 1b9e063b7da97324d85d794f3ca34345, type: 3}
+    bus: 2
+    volume: 0.8
+    range: 34
+    wobble: 0.05
+    caption: 
+  - name: rail_bump
+    clips:
+    - {fileID: 8300000, guid: b9198ed6b9c857046842efe19cfdb8f3, type: 3}
+    - {fileID: 8300000, guid: ef2a3454af7a2cc459c4ea5bc45357d1, type: 3}
+    bus: 0
+    volume: 0.7
+    range: 26
+    wobble: 0.05
+    caption: 

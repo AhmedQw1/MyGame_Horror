@@ -53,7 +53,7 @@ namespace MonsterSuit.EditorTools
             { "glass", new Look { tint = Hex("9fb4b4"), smooth = 0.92f, alpha = 0.12f, both = true } }, { "glass dirty", new Look { tex = "damaged_plaster", size = 3f, tint = Hex("5d6a66"), smooth = 0.7f, alpha = 0.42f, both = true } },
             { "hazard red", T("rusty_painted_metal", 1.3f, "9a1d12", 0.8f) }, { "door green", T("green_metal_rust", 1.9f, "42605a", 0.7f) }, { "door red", T("green_metal_rust", 1.9f, "74302c", 0.7f) }, { "door wood", T("wood_floor_worn", 1.7f, "5a3f29", 0.6f) }, { "felt red", T("curly_teddy_natural", 0.9f, "9a2a2c") }, { "Sheet", T("rough_linen", 0.6f, "a79d88", 0.2f) }, { "CoffeeCart_01_2", C("bdb5a2", 0.4f) },
             // Outside and the car.
-            { "pole", T("wood_peeling_paint_weathered", 1.4f, "3a3026", 0.4f) }, { "board", T("wood_floor_worn", 1.6f, "5a4a38", 0.5f) }, { "insulator", C("5a3a26", 0.5f) }, { "stall", T("green_metal_rust", 1.9f, "8f9c8c", 0.5f, 0.4f) }, { "paint red", T("green_metal_rust", 1.5f, "8e2a22", 0.9f, 0.6f) }, { "paint blue", T("green_metal_rust", 1.5f, "2d4c7c", 0.9f, 0.6f) }, { "paint yellow", T("green_metal_rust", 1.5f, "b8892a", 0.9f, 0.6f) }, { "paint green", T("green_metal_rust", 1.5f, "2f6b3a", 0.9f, 0.6f) }, { "card red", T("damaged_plaster", 0.7f, "8a2a26", 0.3f, 0.25f) }, { "card blue", T("damaged_plaster", 0.7f, "34517c", 0.3f, 0.25f) }, { "card yellow", T("damaged_plaster", 0.7f, "b8912e", 0.3f, 0.25f) }, { "reflector", G("e8c89a", "ff9a40", 0.35f) }, { "rail", T("green_metal_rust", 1.7f, "6a6c6a", 0.7f) }, { "roof felt", T("rubber_tiles", 1.6f, "1c1d1e", 0.3f) }, { "night glass", new Look { tex = "damaged_plaster", size = 2.6f, tint = Hex("141a1c"), smooth = 1.1f, bump = 0.2f } }, { "sign back", T("plywood", 1.8f, "1d1916", 0.6f) },
+            { "pole", T("wood_peeling_paint_weathered", 1.4f, "3a3026", 0.4f) }, { "wall stone", T("concrete_wall_008", 1.7f, "6f675a") }, { "Shroom", new Look { tint = Hex("6e4a30"), smooth = 0.3f } }, { "wall gate brick", T("factory_brick", 1.6f, "624536") }, { "wall works brick", T("factory_brick", 2.7f, "60392f") }, { "wall ground slab", T("hangar_concrete_floor", 3.1f, "4b4740", 0.5f) }, { "old enamel", T("green_metal_rust", 1.5f, "8f8a78", 0.6f, 0.6f) }, { "wall soot brick", T("worn_brick_wall", 2.2f, "46342b") }, { "rust sheet", T("rusty_metal_02", 1.9f, "4c3228", 0.8f) }, { "thread iron", T("rusty_metal_04", 0.9f, "6e241c", 0.8f) }, { "letter iron", T("rusty_metal_04", 1.3f, "5a4434", 0.8f) }, { "wood old", T("wood_floor_worn", 1.5f, "4e4437", 0.4f) }, { "board", T("wood_floor_worn", 1.6f, "5a4a38", 0.5f) }, { "insulator", C("5a3a26", 0.5f) }, { "paving", T("concrete_floor_worn_001", 3.4f, "3a3934", 0.4f) }, { "kerb", T("concrete_slab_wall", 3.6f, "45443e", 0.5f) }, { "old balloon", T("hessian_230", 1.1f, "6b5f3c", 0.8f) }, { "old paper", T("peeling_painted_wall", 1.3f, "7d705a", 0.35f) }, { "truck paint", T("green_metal_rust", 1.9f, "72786a", 0.55f, 0.4f) }, { "stall", T("green_metal_rust", 1.9f, "8f9c8c", 0.5f, 0.4f) }, { "paint red", T("green_metal_rust", 1.5f, "8e2a22", 0.9f, 0.6f) }, { "paint blue", T("green_metal_rust", 1.5f, "2d4c7c", 0.9f, 0.6f) }, { "paint yellow", T("green_metal_rust", 1.5f, "b8892a", 0.9f, 0.6f) }, { "paint green", T("green_metal_rust", 1.5f, "2f6b3a", 0.9f, 0.6f) }, { "card red", T("damaged_plaster", 0.7f, "8a2a26", 0.3f, 0.25f) }, { "card blue", T("damaged_plaster", 0.7f, "34517c", 0.3f, 0.25f) }, { "card yellow", T("damaged_plaster", 0.7f, "b8912e", 0.3f, 0.25f) }, { "reflector", G("e8c89a", "ff9a40", 0.35f) }, { "rail", T("green_metal_rust", 1.7f, "6a6c6a", 0.7f) }, { "roof felt", T("rubber_tiles", 1.6f, "1c1d1e", 0.3f) }, { "night glass", new Look { tex = "damaged_plaster", size = 2.6f, tint = Hex("141a1c"), smooth = 1.1f, bump = 0.2f } }, { "sign back", T("plywood", 1.8f, "1d1916", 0.6f) },
             { "VanGlass", new Look { tint = Hex("93a6a4"), smooth = 0.6f, alpha = 0.10f, both = true } }, { "VanHead", G("d8d2c0", "fff0cc", 3f) }, { "VanTail", G("4a0806", "ff1c10", 0.8f) }, { "panel", T("green_metal_rust", 1.6f, "5c665e", 0.6f) }, { "rope", T("hessian_230", 0.2f, "6f5534", 0.3f) }, { "coal", T("rebar_reinforced_concrete", 0.6f, "111113", 1.2f) }, { "soot", C("0d0a08", 0.05f) }, { "sky", G("05070c", "24405e", 0.5f) }, { "lamp on", G("fff2d8", "ffd9a0", 9f) }, { "lamp cold", G("eef6ff", "cfe6ff", 8f) }, { "lamp red", G("5a0c08", "ff2a14", 6f) }, { "ember", G("3a1206", "ff5a14", 1.6f) }, { "screen", G("081008", "3cff86", 1.6f) },
         };
 
@@ -92,9 +92,11 @@ namespace MonsterSuit.EditorTools
         {
             int dot = key.IndexOf('.'); if (dot > 0) key = key.Substring(0, dot);
             if (mats.TryGetValue(key, out var m) && m != null) return m;
+            // The same look for the simple version one sees from far away.
+            if (key.EndsWith(" far")) { var near = Mat(key.Substring(0, key.Length - 4)); m = Saved(key, near.shader.name); m.CopyPropertiesFromMaterial(near); Key(m, "_DETAIL_MULX2", false); EditorUtility.SetDirty(m); return mats[key] = m; }
             // Windows does not tell big from small letters: "merry" once wrote over the skin of "Merry".
             string small = key.ToLowerInvariant(); if (written.TryGetValue(small, out var other) && other != key) unknown.Add(key + " shares a file with " + other); else written[small] = key;
-            m = Saved(key, "Universal Render Pipeline/Lit");
+            bool leaf = Leafy(key), bark = key.EndsWith("Bark"); m = Saved(key, leaf ? "Monster Suit/Leaves" : "Universal Render Pipeline/Lit");
             bool thin = key.EndsWith(" thin"); looks.TryGetValue(thin ? key.Substring(0, key.Length - 5) : key, out var look);
             // "something lit red" is the picture of something, glowing red.
             int lit = key.IndexOf(" lit "); string pure = lit > 0 ? key.Substring(0, lit) : key;
@@ -102,11 +104,12 @@ namespace MonsterSuit.EditorTools
             string set = look != null ? "Surfaces/" + look.tex : Is("Signs/") ? "Signs/" + pure : Is("Characters/") ? "Characters/" + pure : "Props/" + pure;
             bool pic = look == null || look.tex != null; if (look == null && !Is("Signs/") && !Is("Characters/") && !Is("Props/")) unknown.Add(key);
             Texture2D color = pic ? Tex(set + "_color") : null, normal = pic ? Tex(set + "_normal") : null, mask = pic ? Tex(set + (look != null ? "_arm" : "_mask")) : null;
+            if (key == "MascotsOld") normal = Tex("Props/Mascots_normal"); /* the same heads, only the paint is older */
             var tint = look != null ? look.tint : color != null ? Color.white : Hex("8a8072");
             if (look != null && color != null && !look.raw) tint = Balance(set, look.tint);
             tint = Styles.Dye(key, tint);
             m.SetTexture("_BaseMap", color); m.SetTexture("_BumpMap", normal); m.SetTexture("_MetallicGlossMap", mask); m.SetTexture("_OcclusionMap", mask);
-            Key(m, "_NORMALMAP", normal != null); Key(m, "_METALLICSPECGLOSSMAP", mask != null); Key(m, "_OCCLUSIONMAP", mask != null);
+            Key(m, "_NORMALMAP", normal != null && (!leaf || bark)); Key(m, "_METALLICSPECGLOSSMAP", mask != null); Key(m, "_OCCLUSIONMAP", mask != null);
             m.SetTextureScale("_BaseMap", look != null && look.tex != null ? Vector2.one / look.size : Vector2.one);
             m.SetFloat("_Smoothness", mask != null ? (look != null ? look.smooth : 1f) : look != null ? Mathf.Min(look.smooth, 0.96f) : set.StartsWith("Characters/") ? 0.22f : 0.15f);
             if (key.StartsWith("wall ")) m.SetFloat("_Smoothness", m.GetFloat("_Smoothness") * 0.5f);
@@ -115,22 +118,27 @@ namespace MonsterSuit.EditorTools
             if (key == "Chainlink") m.SetTextureScale("_BaseMap", Vector2.one * 2.2f);
             if (key == "VanGauge") { m.SetTexture("_EmissionMap", color); }
             // Things as big as a car would look like plastic from close by, so the weave of the cloth is laid over their own picture.
-            bool heads = key == "Mascots", cloth = key == "Merry" || heads || key.StartsWith("Float_"), foam = key == "Foam_floor"; Key(m, "_DETAIL_MULX2", cloth || foam);
+            bool heads = key == "Mascots" || key == "MascotsOld", cloth = key == "Merry" || heads || key.StartsWith("Float_"), foam = key == "Foam_floor"; Key(m, "_DETAIL_MULX2", cloth || foam);
             if (foam) { m.SetTexture("_DetailAlbedoMap", Tex("Props/Foam_bubbles_detail")); m.SetTexture("_DetailNormalMap", Tex("Props/Foam_bubbles_normal")); m.SetTextureScale("_DetailAlbedoMap", new Vector2(18, 10.7f)); m.SetFloat("_DetailAlbedoMapScale", 1f); m.SetFloat("_DetailNormalMapScale", 1f); }
             if (cloth) { m.SetTexture("_DetailAlbedoMap", Tex("Surfaces/curly_teddy_natural_detail")); m.SetTexture("_DetailNormalMap", Tex("Surfaces/curly_teddy_natural_normal")); m.SetTextureScale("_DetailAlbedoMap", heads ? new Vector2(36, 18) : Vector2.one * (key == "Merry" ? 24 : 18)); m.SetFloat("_DetailAlbedoMapScale", heads ? 0.8f : 1f); m.SetFloat("_DetailNormalMapScale", heads ? 0.7f : 0.9f); }
             tint.a = look != null ? look.alpha : 1f;
-            if (key.StartsWith("Road_")) tint = new Color(0.42f, 0.42f, 0.42f); m.SetColor("_BaseColor", tint);
+            if (key.StartsWith("Merry_giant")) tint = new Color(0.7f, 0.68f, 0.66f);
+            if (key == "shrub_03") tint = new Color(0.58f, 0.60f, 0.56f); if (key.StartsWith("Barrel_0")) tint = new Color(0.60f, 0.56f, 0.52f); /* old paint, not toys */
+            if (key.StartsWith("Road_")) tint = new Color(0.6f, 0.6f, 0.6f); m.SetColor("_BaseColor", tint);
             if (key.StartsWith("Lit_") || lit > 0) m.SetTexture("_EmissionMap", color); Color? glow = lit > 0 ? (key.EndsWith("red") ? new Color(1f, 0.10f, 0.045f) * 4.2f : key.EndsWith("cold") ? new Color(0.72f, 0.90f, 1f) * 3f : new Color(1f, 0.70f, 0.38f) * 3f) : look != null ? look.glow : key == "VanGauge" ? new Color(0.9f, 0.75f, 0.5f) * 0.5f : key.StartsWith("Lit_") ? Color.white * 1.15f : null;
             Key(m, "_EMISSION", glow.HasValue);
             // Without this flag Unity turns the glow off as soon as somebody selects the material in the editor and saves.
             m.globalIlluminationFlags = glow.HasValue ? MaterialGlobalIlluminationFlags.RealtimeDirectEmission : MaterialGlobalIlluminationFlags.None; m.SetColor("_EmissionColor", glow ?? Color.black);
             if (tint.a < 1f) SeeThrough(m, key == "VanGlass");
-            bool cut = look == null && !set.StartsWith("Signs/") && File.Exists(ArtRoot + set + "_color.png");
+            bool plate = key == "Road_Bend" || key == "Road_Beast" || key == "Road_Speed", cut = look == null && (!set.StartsWith("Signs/") || plate) && File.Exists(ArtRoot + set + "_color.png");
             m.SetFloat("_AlphaClip", cut ? 1f : 0f); m.SetFloat("_Cutoff", 0.4f); Key(m, "_ALPHATEST_ON", cut);
-            m.SetFloat("_Cull", thin || cut || look != null && look.both || key == "HushApron" || key == "HushTape" ? 0f : 2f);
+            m.SetFloat("_Cull", thin || cut && !plate || look != null && look.both || key == "HushApron" || key == "HushTape" ? 0f : 2f);
             m.enableInstancing = true; EditorUtility.SetDirty(m);
             return mats[key] = m;
         }
+
+        /// <summary>What grows. It is drawn with a shader of its own that is cheaper and knows the wind.</summary>
+        static bool Leafy(string key) => key.StartsWith("Fir") || key == "Twigs" || key.StartsWith("shrub_") || key.StartsWith("fern_") || key.StartsWith("grass_") || key == "Bush";
 
         /// <summary>The tint that makes a photographed surface look like the wanted color from a few meters away.</summary>
         static Color Balance(string set, Color want)
@@ -499,7 +507,7 @@ namespace MonsterSuit.EditorTools
                 // Under the sky the light comes from the sky. The points of bounced light stand in the building, and those just outside of its walls are dark.
                 r.lightProbeUsage = Map.rooms.FirstOrDefault(q => q.index == b.room) is { open: false } ? LightProbeUsage.BlendProbes : LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.BlendProbes;
                 if (p.Key.Item3 != 3) saved.Add((r, b.room)); r.renderingLayerMask = b.layers; r.receiveGI = ReceiveGI.LightProbes;
-                GameObjectUtility.SetStaticEditorFlags(g, (light && solid && bounces ? StaticEditorFlags.ContributeGI : 0) | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ReflectionProbeStatic | (wall ? StaticEditorFlags.OccluderStatic : 0));
+                GameObjectUtility.SetStaticEditorFlags(g, (light && solid && bounces && !p.Key.Item1.name.EndsWith(" far") ? StaticEditorFlags.ContributeGI : 0) | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ReflectionProbeStatic | (wall ? StaticEditorFlags.OccluderStatic : 0));
                 tris += b.tri.Count / 3; count++;
             }
             Debug.Log("[MonsterSuit] " + name + ": " + count + " meshes, " + tris + " triangles"); batches.Clear();

@@ -138,6 +138,8 @@ namespace MonsterSuit
             for (int i = 0; i < 12; i++) { var s = stations[Random.Range(0, stations.Length)]; bool taken = false; foreach (var w in workers) if (w != who && w.Station == s) taken = true; if (!taken && Vector3.Distance(s.position, who.transform.position) > 2f && Vector3.Distance(s.position, who.transform.position) < 26f) return s; } return null;
         }
 
+        /// <summary>The house hums to itself. Outside one only hears that close to its walls, so the forest, the street and the yards sound like themselves.</summary>
+        static float Walls() { var c = Camera.main; if (c == null) return 0f; float near = 99f; var p = c.transform.position; foreach (var (a, b) in Map.Blocks) near = Mathf.Min(near, Vector3.Distance(p, Vector3.Min(Vector3.Max(p, a), b))); return Mathf.InverseLerp(16f, 3f, near); }
         void Update()
         {
             if (Time.timeScale == 0f && IsSpawned) { paused += Time.unscaledDeltaTime; return; }
@@ -147,7 +149,7 @@ namespace MonsterSuit
         /// <summary>The bounced light fades from the dark factory to the lit one, together with the lamps.</summary>
         void Light()
         {
-            float quiet = PlayerAvatar.Local != null ? 1f - 0.75f * PlayerAvatar.Local.Near : 1f; Sfx.Fade(hum, Power.Value && !OpenAir.On ? quiet : 0f); Sfx.Fade(air, Arrival.Instance != null && !Arrival.Instance.Over ? 0f : (OpenAir.On ? 0.4f : 1f) * quiet); float want = Power.Value ? 1f : 0f; if (blended && Mathf.Approximately(blend, want)) return; blend = Mathf.MoveTowards(blend, want, Time.deltaTime * 0.7f); blended = true; var v = ProbeReferenceVolume.instance; if (v == null || !v.isInitialized || v.currentBakingSet == null) return; if (v.lightingScenario != "Power off") v.lightingScenario = "Power off"; v.BlendLightingScenario("Power on", blend);
+            float quiet = PlayerAvatar.Local != null ? 1f - 0.75f * PlayerAvatar.Local.Near : 1f; Sfx.Fade(hum, Power.Value && !OpenAir.On ? quiet : 0f); Sfx.Fade(air, Arrival.Instance != null && !Arrival.Instance.Over ? 0f : (OpenAir.On ? 0.3f * Walls() : 1f) * quiet); float want = Power.Value ? 1f : 0f; if (blended && Mathf.Approximately(blend, want)) return; blend = Mathf.MoveTowards(blend, want, Time.deltaTime * 0.7f); blended = true; var v = ProbeReferenceVolume.instance; if (v == null || !v.isInitialized || v.currentBakingSet == null) return; if (v.lightingScenario != "Power off") v.lightingScenario = "Power off"; v.BlendLightingScenario("Power on", blend);
         }
 
         void Direct(float dt)

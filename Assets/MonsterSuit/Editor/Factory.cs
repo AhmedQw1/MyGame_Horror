@@ -223,17 +223,20 @@ namespace MonsterSuit.EditorTools
         static float F(string s) => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
         public static void Shots()
         {
-            clock.Restart(); Setup.Layers(); EditorSceneManager.OpenScene(ScenePath); string dir = Arg("-shotdir") ?? "Shots", only = Arg("-only"); int level = int.Parse(Arg("-level") ?? "2"); Directory.CreateDirectory(dir);
+            clock.Restart(); Setup.Layers(); EditorSceneManager.OpenScene(ScenePath);
+            // For trying things: only the outside is made again, in a few minutes, and the map itself is not saved.
+            if (Arg("-outside") != null) { foreach (var n in new[] { "Road world", "Grounds" }) { var old = GameObject.Find(n); if (old != null) Object.DestroyImmediate(old); } Art.Fresh(); Shell.lamps = new GameObject("Lab lamps").transform; Art.level = Shell.lamps; Outside.Build(); Say("outside made again"); }
+            string dir = Arg("-shotdir") ?? "Shots", only = Arg("-only"); int level = int.Parse(Arg("-level") ?? "2"); Directory.CreateDirectory(dir);
             QualitySettings.SetQualityLevel(System.Array.IndexOf(QualitySettings.names, Setup.names[level]), true); var book = Object.FindAnyObjectByType<LookBook>(); book.GetComponent<Volume>().sharedProfile = book.profiles[level];
             if (only != null && only.Contains("sew")) { var sew = Object.FindAnyObjectByType<SewOrder>(); foreach (var i in new[] { 1, 3, 8 }) sew.onTable[i].SetActive(true); } var cam = Camera.main; var rt = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32); var tex = new Texture2D(1600, 900, TextureFormat.RGB24, false); cam.targetTexture = rt;
             foreach (var on in (Arg("-power") ?? "off,on").Split(',').Select(q => q == "on"))
             {
                 Power(on); ProbeReferenceVolume.instance.lightingScenario = on ? PowerOn : PowerOff; bool settle = true, open = false; var air = Object.FindAnyObjectByType<OpenAir>(FindObjectsInactive.Include); var sun = RenderSettings.sun; float bright = sun.intensity; var high = sun.transform.rotation; if (air != null) air.gameObject.SetActive(false);
                 void Sky(bool show) { if (air == null) return; air.gameObject.SetActive(show); RenderSettings.skybox = show ? air.sky : null; OpenAir.Air(show, 0, 1); sun.intensity = show ? OpenAir.moonlight : bright; sun.transform.rotation = show ? OpenAir.moonTurn : high; }
-                foreach (var (name, at, turn) in Arg("-look") == null ? views : Arg("-look").Split(';').Select(q => q.Split(',')).Select(q => (q[0], new Vector3(F(q[1]), F(q[2]), F(q[3])), new Vector3(F(q[4]), F(q[5]), 0))).ToArray())
+                foreach (var (name, at, turn) in Arg("-look") == null ? views : Arg("-look").Split(';').Select(q => q.Split(',')).Select(q => q[1][0] == 'r' ? (q[0], Road.At(F(q[1].Substring(1)), F(q[2]), out var way) + Vector3.up * F(q[3]), new Vector3(F(q[4]), way.eulerAngles.y + F(q[5]), 0)) /* along the road: how far, how far beside it, how high */ : (q[0], new Vector3(F(q[1]), F(q[2]), F(q[3])), new Vector3(F(q[4]), F(q[5]), 0))).ToArray())
                 {
                     if (only != null && !only.Split(',').Contains(name)) continue;
-                    bool wide = name.StartsWith("out"); if (wide != open) { open = wide; settle = true; Sky(open); OpenAir.Set(cam, open); } cam.transform.SetPositionAndRotation(at, Quaternion.Euler(turn)); for (int i = 0; i < (open ? settle ? 20 : 5 : settle ? 90 : 14); i++) { if (open && air != null) air.woods.Draw(cam); cam.Render(); } settle = false;
+                    bool wide = name.StartsWith("out"); if (wide != open) { open = wide; settle = true; Sky(open); OpenAir.Set(cam, open); } cam.transform.SetPositionAndRotation(at, Quaternion.Euler(turn)); File.AppendAllText(dir + "/world.txt", string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0},{1:0.00},{2:0.00},{3:0.00},{4:0.00},{5:0.00}\n", name, at.x, at.y, at.z, turn.x, turn.y)); if (open && air != null) air.Breathe(at, true); for (int i = 0; i < (open ? settle ? 20 : 5 : settle ? 90 : 14); i++) { if (open && air != null) air.woods.Draw(cam); cam.Render(); } settle = false;
                     RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0); tex.Apply(); File.WriteAllBytes(dir + "/" + name + (on ? "_on" : "_off") + ".jpg", tex.EncodeToJPG(90));
                 }
             }

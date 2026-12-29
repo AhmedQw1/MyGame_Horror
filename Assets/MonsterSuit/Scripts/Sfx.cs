@@ -42,8 +42,12 @@ namespace MonsterSuit
         /// <summary>A sound only you hear, inside your head or in the menu.</summary>
         public static AudioSource Here(string name, float volume = 1f, float pitch = 1f) => Me.Play(name, null, volume, pitch, 0);
 
+        /// <summary>Tests listen here.</summary>
+        public static event Action<string> Played;
+
         AudioSource Play(string name, Vector3? at, float volume, float pitch, float range)
         {
+            Played?.Invoke(name);
             var e = Book != null ? Book.Get(name) : null; if (e == null || e.clips == null || e.clips.Length == 0) { if (Application.isEditor) Debug.LogWarning("No sound called " + name); return null; }
             AudioSource s = null; for (int i = 0; i < pool.Count; i++) { var q = pool[(turn + i) % pool.Count]; if (!q.isPlaying) { s = q; turn = (turn + i + 1) % pool.Count; break; } } if (s == null) { s = pool[turn]; turn = (turn + 1) % pool.Count; }
             float r = range > 0 ? range : e.range; s.clip = e.clips[UnityEngine.Random.Range(0, e.clips.Length)]; s.volume = e.volume * volume * Level(e.bus); s.pitch = pitch * UnityEngine.Random.Range(1f - e.wobble, 1f + e.wobble); s.loop = false; Shape(s, at.HasValue ? r : 0f);

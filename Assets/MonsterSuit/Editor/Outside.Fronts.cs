@@ -19,7 +19,7 @@ namespace MonsterSuit.EditorTools
             var head = at + o * reach; Vector3 up = Vector3.up; Lathe("iron", at, o, Line(0, 0.075f, 0.018f, 0.075f, 0.035f, 0.03f), 12, 0);
             Tube("iron", new[] { at, at + o * 0.14f + up * 0.02f, at + o * 0.26f + up * 0.34f, at + o * reach * 0.86f + up * 0.4f, head + up * 0.1f }, 0.017f, 8, 0.13f, 0);
             Lathe("black", head + up * 0.13f, Vector3.down, Line(0, 0, 0, 0.035f, 0.045f, 0.05f, 0.075f, 0.12f, 0.13f, 0.19f, 0.16f, 0.205f, 0.165f, 0.195f, 0.13f, 0.165f, 0.09f, 0.10f), 20, 0);
-            if (power <= 0) { Lathe("night glass", head + up * 0.03f, Vector3.down, Line(0, 0.04f, 0.05f, 0.045f, 0.08f, 0), 10, 0); return; }
+            if (power <= 0) { Lathe("night glass", head + up * 0.03f, Vector3.down, Line(-0.095f, 0.012f, 0, 0.02f, 0.05f, 0.045f, 0.08f, 0), 10, 0); return; }
             Out(Shell.Make("Wall lamp", head - up * 0.03f, Vector3.down + o * 0.12f, Lamp.Kind.Always, Styles.Lamp, power, range, 148, false, broken, V(0, 0.01f, 0), V(0.2f, 0.03f, 0.2f), "lamp on", fog));
         }
 
@@ -126,8 +126,6 @@ namespace MonsterSuit.EditorTools
                 const float x = -22f; var room = V(x + 3, 2, -172); Gutter(x, 1, -194, -150, 11.2f); foreach (int i in new[] { 0, 4, 8 }) Spout(V(x + 0.22f, 0, -194 + i * 4.889f + 0.36f), west, 11.2f, 0.02f); Goose(V(x, 4.4f, -162.2f), west, 15, 0.6f); Firm("Firm_Zip", V(x, 4.62f, -176.9f), west, 7.6f, 0.95f, room); Entrance(V(x, 0, -167.1f), west, "sign cream", room); Fire(V(x, 0, -159.77f), west, 2.5f, 11.4f); Fan(V(x, 4.55f, -186.7f), west, room); Pipes(V(x, 0, -157.3f), west, 3.2f, 4.5f, room);
                 Ghost("Ghost_Six", V(-28.5f, 6.4f, -194.05f), south, 6.5f, 6.5f, 0.7f); Cowl(V(-25, 11.15f, -170f)); Cowl(V(-27f, 11.15f, -171f)); Tank(V(-31f, 11.15f, -184f)); Spout(V(-23f, 0, -194f), south, 11f, 0.1f);
             }
-            // The gate: two lamps on its piers and one over the name, so the way in is the brightest thing in the street.
-            foreach (var s in new[] { -1, 1 }) Goose(V(-9 + s * 2.95f, 3.35f, -36.41f), south, s < 0 ? 17 : 15, s < 0 ? 0f : 0.45f, 0.6f); foreach (var s in new[] { -1, 1 }) Goose(V(-9 + s * 1.3f, 5.95f, -36.04f), south, 9, 0, 0.7f, false, 5); Louver(V(3.8f, 2.9f, -36.15f), south, 0.9f, 0.6f, V(3.8f, 2, -40)); Face(Mat("Poster_Sunday"), V(-4.35f, 1.8f, -36.17f), V(0.78f, 0, 0), V(0, 1.1f, 0), V(-4, 2, -40), 0, true); Face(Mat("Poster_Family"), V(-14.95f, 1.8f, -36.17f), V(0.78f, 0, 0), V(0, 1.1f, 0), V(-15, 2, -40), 0, true);
         }
         static void Gutter(float x, float q, float z0, float z1, float y) { Tube("rust", new[] { V(x + q * 0.3f, y, z0 - 0.1f), V(x + q * 0.3f, y, z1 + 0.1f) }, 0.075f, 8, 0); }
         /// <summary>A water tank on legs.</summary>

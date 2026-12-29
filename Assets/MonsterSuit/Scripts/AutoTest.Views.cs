@@ -28,9 +28,16 @@ namespace MonsterSuit
                     if (q[0] == "player" || q[0] == "hush") { yield return Portrait(q[0], cam, power); continue; }
                     bool open = q[0].StartsWith("out"); if (Arrival.Instance != null) Arrival.Instance.enabled = !open; if (OpenAir.On != open) { OpenAir.Show(open); yield return new WaitForSecondsRealtime(0.5f); } OpenAir.Set(cam, open);
                     cam.transform.SetPositionAndRotation(new Vector3(F(q[1]), F(q[2]), F(q[3])), Quaternion.Euler(F(q[4]), F(q[5]), 0)); yield return new WaitForSecondsRealtime(1.1f);
-                    int n = 0; float t = 0; while (t < 1.2f) { t += Time.unscaledDeltaTime; n++; yield return null; } Log("VIEW " + q[0] + " " + power + " fps " + N(n / t)); Picture(q[0] + "_" + power); yield return new WaitForSecondsRealtime(0.35f);
+                    int n = 0; float t = 0; while (t < 1.2f) { t += Time.unscaledDeltaTime; n++; yield return null; } Log("VIEW " + q[0] + " " + power + " fps " + N(n / t)); Picture(q[0] + "_" + power); yield return new WaitForSecondsRealtime(0.35f); if (Arg("-mscost") != null) yield return Cost(q[0]); if (Arg("-mshear") != null) yield return Hear(cam, q[0]);
                 }
             }
+        }
+
+        /// <summary>-mshear 40: stands there for so long, writes down what you hear and names every single sound.</summary>
+        IEnumerator Hear(Camera cam, string name)
+        {
+            var ear = cam.GetComponent<Ear>(); if (ear == null) { foreach (var l in FindObjectsByType<AudioListener>()) l.enabled = false; cam.gameObject.AddComponent<AudioListener>(); ear = cam.gameObject.AddComponent<Ear>(); } yield return new WaitForSecondsRealtime(2.5f); var said = new System.Collections.Generic.List<string>(); float secs = float.Parse(Arg("-mshear"), CultureInfo.InvariantCulture), began = Time.realtimeSinceStartup;
+            void Note(string n) => said.Add((Time.realtimeSinceStartup - began).ToString("0") + "s " + n); Sfx.Played += Note; Log("LOOPS " + name + ": " + string.Join(", ", FindObjectsByType<AudioSource>(FindObjectsInactive.Exclude).Where(a => a.isPlaying && a.volume > 0.005f && a.clip != null && !a.mute).Select(a => (a, d: Vector3.Distance(a.transform.position, cam.transform.position))).Where(q => q.a.spatialBlend < 0.5f || q.d < q.a.maxDistance).OrderByDescending(q => q.a.volume).Select(q => q.a.clip.name + " " + q.a.volume.ToString("0.00") + (q.a.spatialBlend < 0.5f ? "" : " at " + q.d.ToString("0") + " of " + q.a.maxDistance.ToString("0") + " m")))); ear.Listen(secs); while (ear.Heard < secs - 0.1f && Time.realtimeSinceStartup - began < secs + 15f) yield return null; Sfx.Played -= Note; ear.Save(Path.Combine(Arg("-msshots"), name + ".wav")); Log("HEAR " + name + ": " + (said.Count == 0 ? "no single sound" : string.Join(", ", said)));
         }
 
         /// <summary>The player or Mr. Hush from close by, in the light of the hall.</summary>

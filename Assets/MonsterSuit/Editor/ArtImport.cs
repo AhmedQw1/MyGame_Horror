@@ -82,6 +82,9 @@ namespace MonsterSuit.EditorTools
             t.anisoLevel = assetPath.Contains("/Surfaces/") ? 8 : 4;
             t.mipmapEnabled = true; t.streamingMipmaps = true;
             // A bough seen from its tip is a very flat picture. With less than this it falls apart into a lace of holes.
+            // Blades of grass are thinner than a point of the picture a few steps away. Without this they thin out to nothing.
+            if (Name.StartsWith("grass_") || Name.StartsWith("fern_") || Name.StartsWith("shrub_") || Name.StartsWith("Twigs")) { t.mipMapsPreserveCoverage = true; t.alphaTestReferenceValue = 0.4f; }
+            if (Name.StartsWith("Ivy")) { t.mipMapsPreserveCoverage = true; t.alphaTestReferenceValue = 0.4f; t.anisoLevel = 8; }
             if (Name.StartsWith("Fir_") || Name.StartsWith("FirFar_") || Name.StartsWith("Bush_")) { t.anisoLevel = 16; t.streamingMipmaps = false; }
             // The job is read on the screen, as large as the screen. There it has to be sharp at every setting, and keep its shape.
             if (Name.StartsWith("Contract_")) { t.npotScale = TextureImporterNPOTScale.None; t.streamingMipmaps = false; t.ignoreMipmapLimit = true; }

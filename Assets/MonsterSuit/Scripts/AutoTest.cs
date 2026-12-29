@@ -32,11 +32,15 @@ namespace MonsterSuit
         Hush Him => g != null ? g.hush as Hush : null; ExitOrder Way => g != null ? g.last as ExitOrder : null;
         static string N(float f) => f.ToString("0.0", CultureInfo.InvariantCulture);
         void Log(string s) => Debug.Log("[Test] " + N(Time.time - start) + " " + s);
-        void Picture(string name) { if (dir != null) ScreenCapture.CaptureScreenshot(Path.Combine(dir, name + ".png")); }
+        void Picture(string name)
+        {
+            if (dir == null) return; if (!Application.isBatchMode) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, name + ".png")); return; }
+            if (Arg("-mspics") != null) Drawn.Shoot(Path.Combine(dir, name + ".jpg"), Arg("-msres") ?? "1280x720"); // a hidden game has no screen to copy
+        }
 
         IEnumerator Start()
         {
-            start = Time.time; path = new NavMeshPath(); Application.wantsToQuit += () => { Log("the game is closing"); return true; }; dir = Arg("-msscout") ?? Arg("-msshots") ?? Arg("-mssight") ?? Arg("-mswalk") ?? Arg("-mspink") ?? Arg("-msmenu") ?? Arg("-msspeed"); if (dir != null) Directory.CreateDirectory(dir); Log("test on " + SystemInfo.graphicsDeviceName + ", " + Screen.width + "x" + Screen.height); StartCoroutine(Hitches()); if (Arg("-msear") != null) { yield return Listen(); Application.Quit(0); yield break; } yield return new WaitForSecondsRealtime(1.5f);
+            start = Time.time; path = new NavMeshPath(); Application.wantsToQuit += () => { Log("the game is closing"); return true; }; dir = Arg("-msscout") ?? Arg("-msshots") ?? Arg("-mssight") ?? Arg("-mswalk") ?? Arg("-mspink") ?? Arg("-msmenu") ?? Arg("-msspeed"); if (dir != null) Directory.CreateDirectory(dir); if (Arg("-msdraw") != null) Drawn.Always(Arg("-msres") ?? "1920x1080"); Log("test on " + SystemInfo.graphicsDeviceName + ", " + Screen.width + "x" + Screen.height); StartCoroutine(Hitches()); if (Arg("-msear") != null) { yield return Listen(); Application.Quit(0); yield break; } yield return new WaitForSecondsRealtime(1.5f);
             if (Arg("-msscout") != null) yield return Guard(Scouting()); else if (Arg("-mspink") != null) yield return Pink(); else if (Arg("-msviews") != null) yield return Views(); else if (Arg("-msfun") != null) yield return Funny(); else if (Arg("-mssight") != null) yield return SightTest(); else if (Arg("-mswalk") != null) yield return Tour(); else if (Arg("-msmenu") != null) yield return Menus(); else if (Arg("-msspeed") != null) yield return Speed(); else if (Arg("-msdo") != null) yield return Do(Arg("-msdo")); else yield return Play(); Log("end"); yield return new WaitForSecondsRealtime(1f); Application.Quit(0);
         }
 
@@ -139,10 +143,11 @@ namespace MonsterSuit
         /// <summary>Drives, looks around, gets out, takes the suit, reads the job and walks in. With a picture of every part.</summary>
         IEnumerator Arrive()
         {
-            var a = Arrival.Instance; var van = a.van; Trip was = (Trip)99; float next = 0, begin = Time.time, stage = 0; int k = 0, slow = 0, n = 0; float all = 0, top = 0; string who = "_p" + me.Number.Value;
+            var a = Arrival.Instance; var van = a.van; Trip was = (Trip)99; float next = 0, begin = Time.time, stage = 0; int k = 0, slow = 0, n = 0; float all = 0, top = 0; string who = "_p" + me.Number.Value; var marks = (Arg("-msat") ?? "").Split(new[] { ',' }, System.StringSplitOptions.RemoveEmptyEntries).Select(q => float.Parse(q, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); int mark = 0; // -msat 225,240: a picture each time the car gets that far
             while (a != null && !a.Over && Time.time - begin < 300f)
             {
                 if (a.Stage.Value != was) { if (n > 30) Log("TRIP " + was + " took " + N(Time.time - stage) + " s, fps " + Mathf.RoundToInt(n / Mathf.Max(0.01f, all)) + ", slow frames " + slow + ", top speed " + N(top * 3.6f) + " km/h"); was = a.Stage.Value; stage = Time.time; n = slow = 0; all = 0; next = Time.time + 0.6f; k = 0; Log("TRIP " + was + ", my seat " + me.Seat + ", the car at " + N(van.Along)); }
+                while (mark < marks.Length && van.Along > marks[mark] && was >= Trip.Road) Picture("at_" + marks[mark++].ToString("000") + who);
                 n++; all += Time.unscaledDeltaTime; if (Time.unscaledDeltaTime > 0.05f) slow++; top = Mathf.Max(top, van.Speed); float every = was == Trip.Road ? 5f : was == Trip.Intro ? 1.5f : was == Trip.Yard ? 2.5f : 2f; if (Time.time > next && k < 30) { next = Time.time + every; if (was == Trip.Road) { float gap = Arrival.FigureAt - van.Along; if (gap > 38f && gap < 38f + van.Speed * every) next = Time.time + (gap - 38f) / Mathf.Max(1f, van.Speed); } Picture("trip_" + (int)was + "_" + k++.ToString("00") + who); if (was == Trip.Road) Log("road " + N(van.Along) + " side " + N(Road.Side(van.transform.position, van.Along)) + " speed " + N(van.Speed) + " me at " + me.transform.position.ToString("0.0")); } yield return null;
             }
             Log(a != null && a.Over ? "ARRIVED after " + N(Time.time - begin) + " s at " + me.transform.position.ToString("0.0") : "ARRIVAL FAILED in " + was); Picture("trip_end" + who); yield return new WaitForSecondsRealtime(1f);

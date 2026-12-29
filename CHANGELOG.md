@@ -1,5 +1,31 @@
 # Changes
 
+## 0.5.0 - 2026-12-29
+
+The outside of the costume works.
+
+### The way there
+- The road is old asphalt now, with cracks, patches, puddles, faded lines, leaves and grass at its edge. Beside it stand leaning power poles, reflector posts, guard rails, old signs and broken fences.
+- The forest has pines with bare trunks, young, old, dead and fallen trees, roots, brambles, ferns, mushrooms and branches. No two trees have the same green.
+- Merry Gas is a real closed station: a shop you can look into, old pumps, a phone booth, an ice box and a price sign. Merry waves on a frame of rusty pipes. Something is wrong in the back room.
+- The tunnel lost its clown face. It is an old railway tunnel with rusty iron gates, wet walls and dripping water.
+- The industrial street has real buildings with a railway siding, a pipe bridge, tanks, a loading dock and faded painted names.
+
+### The factory
+- A new entrance: an old brick gatehouse with iron doors, a guard hut, a ticket window and a bus stop with a timetable. The doors creak open for the car, the drizzle stays behind, and it gets quiet.
+- The yard has the old company truck, bicycles, parking places for the family, costume carts, pipes, a fire ladder and barred windows.
+- The scrapyard is full of crushed and faded heads with plants growing through them. In the float graveyard the floats are falling apart in high grass.
+
+### Air, light and sound
+- Every area has its own mist instead of the same haze everywhere, so you can see Merry on the roof from far down the street.
+- Behind the forest there are hills, and the far fairground has a tent, a tower and what is left of a coaster.
+- Every area has its own sounds, and there are long moments with nothing at all.
+- A few rare small things: crows, moths, a sign in the wind, and one head that you should not turn your back on.
+
+### Also
+- Trees and small things are drawn in a smarter way. Although there is much more to see outside, the drive and the yards run a little faster than in 0.4.2.
+- The factory hums only near its walls now. Before, you heard it everywhere outside, even in the forest.
+
 ## 0.4.2 - 2026-12-28
 
 Mr. Hush and his apron.
