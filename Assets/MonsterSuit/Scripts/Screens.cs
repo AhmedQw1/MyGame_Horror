@@ -11,7 +11,7 @@ namespace MonsterSuit
     {
         public static Screens Instance { get; private set; }
         UIDocument doc; VisualElement root, main, alone, how, credits, pause, load, end, gone, goneRows, score; SettingsView settings; HudView hud; Label message, loadText, loadDoing, loadTip, endSmall, endBig, endWhy, endWait, goneSmall, goneBig, goneText; VisualElement loadFill, loadBar; Button again, toRoom, cancel, goBack; RoomView room; CrewList crew; NightCard soloCard; bool friendly; readonly Stack<VisualElement> open = new Stack<VisualElement>(); bool inGame, ended;
-        static readonly string[] loadTips = { "Mr. Hush never runs unless he sees you move.", "Noise carries. The sewing machine, the bellows and the big door can be heard everywhere.", "Lockers are safe, unless he saw you climb in.", "In your suit you can hang between the empty suits on a free hook. Hardly anyone looks there.", "Empty suits scream when they see a face. Yours looks better covered.", "He sneezes when the sum on his teeth is wrong. Do the math first.", "Nobody has to go on stage. But a good show mends a stitch.", "With a giant head on you have to bend down at every door.", "Foam is slippery. Do not run on it. Fine, run on it.", "The bus has not come since 1961. They still wait." };
+        static readonly string[] loadTips = { "Suit on and standing still: Mr. Hush believes you. Suit on and walking: he does not.", "The number on your work order is the number on the door sign.", "Hold up your work order whenever you are lost. It shows a map.", "Mr. Hush never runs unless he sees you move.", "Noise carries. The sewing machine, the bellows and the big door can be heard everywhere.", "Lockers are safe, unless he saw you climb in.", "In your suit you can hang between the empty suits on a free hook. Hardly anyone looks there.", "Empty suits scream when they see a face. Yours looks better covered.", "He sneezes when the sum on his teeth is wrong. Do the math first.", "Nobody has to go on stage. But a good show mends a stitch.", "With a giant head on you have to bend down at every door.", "Foam is slippery. Do not run on it. Fine, run on it.", "The bus has not come since 1961. They still wait." };
 
         void Awake()
         {
@@ -19,6 +19,8 @@ namespace MonsterSuit
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) root.style.display = DisplayStyle.None; // test copies without a screen cannot draw text
             Main(); Solo(); room = new RoomView(root, Back, () => { settings.Open(4); Open(settings.Root); settings.Focus(); }); How(); Credits(); Pause(); settings = new SettingsView(root, Back); End(); Gone(); Loading(); Session.Changed += Refresh; Refresh();
         }
+        /// <summary>Everything that is written on the screen of the game right now, for the tests.</summary>
+        internal string Words() { var s = new System.Text.StringBuilder(); void Go(VisualElement e) { if (e.resolvedStyle.display == DisplayStyle.None || e.resolvedStyle.opacity < 0.05f || e.resolvedStyle.visibility == Visibility.Hidden) return; if (e is Label { text: { Length: > 0 } } l) s.Append(l.text).Append(" | "); foreach (var c in e.Children()) Go(c); } Go(hud.Root); return s.ToString().Replace('\n', '/'); }
         void OnDestroy() { Session.Changed -= Refresh; hud.Close(); }
 
         // ---------- building ----------
@@ -38,11 +40,12 @@ namespace MonsterSuit
             gone = Page("end"); goneSmall = Ui.Text(gone, "", "callsmall"); goneBig = Ui.Text(gone, "", "callbig"); goneText = Ui.Text(gone, "", "callwhy"); goneRows = Ui.Box(gone, "score"); var r = Ui.Box(gone, "row"); r.style.marginTop = 34; Ui.Small(r, "Main menu", () => { Session.Ending = null; Home(); }, true);
         }
 
+        Button replay;
         void How()
         {
-            how = Page("page"); var h = Ui.Box(how, "pagehead"); Ui.Text(h, "How a night works", "h1"); Ui.Text(how, "Your crew takes jobs in places that nobody else wants to enter. Tonight it is a costume factory. Finish the work orders and get back to the car before six in the morning.", "para"); var c = Ui.Box(how, "cards");
+            how = Page("page"); var h = Ui.Box(how, "pagehead"); Ui.Text(h, "How a night works", "h1"); Ui.Text(how, "Your crew takes jobs in places that nobody else wants to enter. Tonight it is a costume factory. Finish all work orders and drive away before six in the morning.", "para"); var c = Ui.Box(how, "cards");
             void Card(int n, string t, string s) { var k = Ui.Box(c, "card"); var p = Ui.Box(k, "cardpic"); var tex = Resources.Load<Texture2D>("Pictures/How" + n); if (tex != null) p.style.backgroundImage = tex; var b = Ui.Box(k, "cardtext"); Ui.Text(b, n.ToString(), "cardnum"); Ui.Text(b, t, "h2"); Ui.Text(b, s, "para"); }
-            Card(1, "Work", "Hold up your order to see what to do and where. First Merry wants his face back, then he lights the place. The other jobs change every night."); Card(2, "Listen", "Work makes noise, and Mr. Hush hears it. When the lights shiver, he is close."); Card(3, "Wear the suit", "He leaves suits alone, as long as they stand still. You have a minute of air, and you cannot work in it."); Card(4, "Get out", "Caught means hanging in the fitting room. You can tear loose, but not every time. Start the big door at the dock, and run."); var f = Ui.Box(how, "foot"); Ui.Small(f, "Back", Back);
+            Card(1, "Do the jobs", "Your work order says what to do now, and where. The numbers are on the door signs. First you repair Merry, the giant head, and he turns on the lights."); Card(2, "Fool Mr. Hush", "He hunts people, not suits. When he is close: suit on, stand still, and he believes you. Move or run out of air, and he knows."); Card(3, "Or hide", "Get into a locker before he sees you, or run out of his sight. A flashing mark in the corner means he is coming."); Card(4, "If he catches you", "You hang in the fitting room, room 5. Break free, that costs one stitch. A friend can cut you down for free. No stitches left: you are out."); Card(5, "Get out", "After the last job, pull the lever at the loading dock, room 9. Hide while the big door opens. Then everybody into the car."); var f = Ui.Box(how, "foot"); Ui.Small(f, "Back", Back); replay = Ui.Small(f, "Show me the first lesson again", () => { Options.Now.Forget(); Options.Save(); replay.text = "The lesson comes on your next night"; });
         }
         void Credits()
         {

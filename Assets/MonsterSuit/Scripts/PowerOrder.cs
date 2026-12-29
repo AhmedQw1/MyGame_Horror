@@ -39,7 +39,16 @@ namespace MonsterSuit
 
         public override void Lines(List<Line> l)
         {
-            for (int i = 0; i < 3; i++) l.Add(new Line("Give Merry " + names[i] + " back", (Face.Value >> i & 1) != 0)); l.Add(new Line(In >= 3 ? "Push in the teeth that add up to exactly " + Need.Value : "Set his teeth", Done.Value)); l.Add(new Line("Honk his nose", Done.Value));
+            for (int i = 0; i < 3; i++) l.Add(new Line("Find " + names[i] + " and put it in", (Face.Value >> i & 1) != 0)); l.Add(new Line(In >= 3 ? "Push in teeth that add up to exactly " + Need.Value : "Set his teeth to the right number", Done.Value)); l.Add(new Line("Press his nose", Done.Value));
+        }
+        public override string Task => "Find Merry's two eyes and his nose, put them back, and the lights come on.";
+        public override void Next(PlayerAvatar me, Todo s)
+        {
+            string use = Keys.Show(Keys.Use); if (In >= 3) { if (Sum == Need.Value) s.Do("Press Merry's nose", "Hold " + use + " on his big nose.", "nose", "presses Merry's nose"); else s.Do("Push in teeth until they add up to " + Need.Value, "Press " + use + " on a tooth to push it in or pull it out. Some teeth stay out. A wrong sum makes him sneeze.", "teeth", "counts Merry's teeth"); if (Sum != Need.Value) s.live = "(now " + Sum + ")"; s.In("Hall"); return; }
+            var have = me.Has(ItemKind.Fuse); if (have != null) { s.Do("Bring " + names[have.variant] + " to Merry", "Merry is the giant head. Hold " + use + " at his face.", "merry", "carries " + names[have.variant]).In("Hall"); return; }
+            var open = new List<int>(); for (int i = 0; i < 3; i++) if ((Face.Value >> i & 1) == 0 && fuses[i].Holder.Value == ulong.MaxValue && !fuses[i].Gone.Value) open.Add(i); int k = Todo.Share(open, me);
+            if (k < 0) { s.Do("Meet your friends at Merry", "They carry the last parts of his face. Merry is the giant head.", "merry", "goes to Merry").In("Hall"); return; }
+            s.Do("Find Merry's " + (k == 0 ? "left eye" : k == 1 ? "right eye" : "nose") + "  (" + (In + 1) + " of 3)", "It lies in the open and glows a little. It is dark, so use your flashlight: " + Keys.Show(Keys.Light) + ".", k == 2 ? "nose" : "eye", "looks for " + names[k]).Search(fuses[k].transform.position, places, k + 1);
         }
         public override void Places(List<Vector3> into)
         {
@@ -50,7 +59,7 @@ namespace MonsterSuit
         public override string JobPrompt(int id, PlayerAvatar who)
         {
             if (id == 0) { if (In >= 3) return null; var f = who.Has(ItemKind.Fuse); return f != null ? "Give him " + names[f.variant] : "Look at Merry"; }
-            if (In < 3) return null; return id == 20 ? "Honk his nose" : (On.Value >> (id - 10) & 1) != 0 ? "Pull tooth " + Load(id - 10) + " out" : "Push tooth " + Load(id - 10) + " in";
+            if (In < 3) return null; return id == 20 ? "Press his nose" : (On.Value >> (id - 10) & 1) != 0 ? "Pull tooth " + Load(id - 10) + " out" : "Push tooth " + Load(id - 10) + " in";
         }
         public override string JobBlocked(int id, PlayerAvatar who) => id == 0 && who.Has(ItemKind.Fuse) == null ? "He wants his eyes and his nose" : null;
         public override float JobTime(int id) => id == 0 ? 0.8f : id == 20 ? 0.5f : 0f;

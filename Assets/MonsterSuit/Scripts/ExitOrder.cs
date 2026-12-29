@@ -39,11 +39,23 @@ namespace MonsterSuit
         }
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)] void CrankRpc(RpcParams from = default) { var who = van.At(Van.Driver); if (Cranked.Value >= 0 || who == null || who.OwnerClientId != from.Receive.SenderClientId || Rise <= 0.2f) return; Cranked.Value = G.Now; SoundRpc("van_crank", van.transform.position + van.transform.forward * 1.5f + Vector3.up, 1f); G.ServerNoise(van.transform.position, 90f); }
 
-        public override void Lines(List<Line> l) { l.Add(new Line("Start the main line at the loading dock", Since.Value >= 0)); l.Add(new Line("Wait for the big door" + (Rise > 0 && Rise < 1 ? "  " + Mathf.RoundToInt(Rise * 100) + "%" : ""), Rise >= 0.5f)); var me = PlayerAvatar.Local; bool sits = me != null && me.Riding; l.Add(new Line("Get to the car", sits || Done.Value)); l.Add(new Line(sits && me.Seat != Van.Driver ? van.At(Van.Driver) == null ? "Somebody has to drive" : "Hold on" : "Drive", Done.Value)); }
+        public override string Task => "Pull the lever at the big door, hide while it opens, get to the car and drive out of the gate.";
+        /// <summary>Everybody who still has to get to the car.</summary>
+        static string Missing(PlayerAvatar me) { string s = ""; foreach (var p in PlayerAvatar.Players) if (p != me && p.InPlay && !p.Riding) s += (s.Length > 0 ? ", " : "") + p.Called; return s; }
+        public override void Next(PlayerAvatar me, Todo s)
+        {
+            string use = Keys.Show(Keys.Use), miss = Missing(me); if (miss.Length > 0) s.note = "Not in the car yet: " + miss;
+            if (me.Riding) { if (Started) { s.Do(me.Seat == Van.Driver ? "Drive out of the gate" : "Hold on", me.Seat == Van.Driver ? Keys.Show(Keys.Move) + ": gas, brake and steering." : "The car drives out of the gate.", "car", me.Seat == Van.Driver ? "drives" : "sits in the car").In("Yard"); return; }
+                if (me.Seat == Van.Driver) s.Do("Start the engine", "Hold " + Keys.Show(Keys.Move, 1) + ". Whoever is not in the car stays here.", "car", "starts the car"); else if (van.At(Van.Driver) == null) s.Do("Somebody has to drive", "The wheel is free. " + use + " gets you out again, then take the front left door.", "car", "sits in the car"); else s.Do("Wait for the driver", "The car starts when the driver steps on the gas.", "car", "sits in the car"); s.In("Yard"); return; }
+            if (Since.Value < 0) { s.Do("Pull the big lever next to the door", "Hold " + use + ". The big door then opens slowly and very loudly, and he comes.", "lever", "goes to the lever").In("Dock"); return; }
+            if (Rise < 0.5f) { s.Do("Hide until the big door is open", "Stand still in your suit or get into a locker. Your car is right behind the door.", "door", "hides").In("Dock"); s.live = "(" + Mathf.RoundToInt(Rise * 200) + "%)"; return; }
+            s.Do("Get into the car", "Out through the big door. Hold " + use + " at a car door.", "car", "runs to the car").In("Yard");
+        }
+        public override void Lines(List<Line> l) { l.Add(new Line("Pull the big lever at the loading dock", Since.Value >= 0)); l.Add(new Line("Hide while the big door opens", Rise >= 0.5f)); var me = PlayerAvatar.Local; bool sits = me != null && me.Riding; l.Add(new Line("Get into the car", sits || Done.Value)); l.Add(new Line(sits && me.Seat != Van.Driver ? van.At(Van.Driver) == null ? "Somebody has to drive" : "Hold on" : "Drive out of the gate before 6 AM", Done.Value)); }
         public override void Places(List<Vector3> into) => into.Add(Since.Value < 0 ? lever.position : Rise < 0.5f ? gate.position + new Vector3(0, 1.2f, -2f) : van.transform.position + Vector3.up * 1.4f);
         public override string JobPrompt(int id, PlayerAvatar who)
         {
-            if (id == 0) return Since.Value < 0 ? "Start the main line" : null; if (Rise <= 0.2f || van.Mode.Value != Gear.Parked || who.Riding) return null;
+            if (id == 0) return Since.Value < 0 ? "Pull the lever: open the big door" : null; if (Rise <= 0.2f || van.Mode.Value != Gear.Parked || who.Riding) return null;
             return id == 1 ? van.At(0) == null ? "Take the wheel" : null : id == 2 ? van.At(1) == null ? "Get in" : null : van.At(2) == null || van.At(3) == null ? "Get in" : null;
         }
         public override float JobTime(int id) => id == 0 ? 2f : 0.35f;

@@ -54,7 +54,7 @@ namespace MonsterSuit
         void Begin()
         {
             Seed.Value = (byte)Random.Range(0, 200); Slips.Value = 0; On.Value = 0; bowed = 0; Limit.Value = (byte)(3 + (PlayerAvatar.Players.Count - 1) / 2); for (int i = 0; i < 4; i++) { outside[i] = 0; frozenSlip[i] = -1; } Set(Part.Call); var a = Audience.Instance; if (a != null) { seatsBefore = a.Seated.Value; a.ServerSeat(44, seatsBefore); a.Mood_.Value = 1; }
-            int k = 0; foreach (var w in G.workers) if (w.Up.Value && k < seats.Length) w.ServerShow(seats[k++]); foreach (var m in Monster.All) if (m.IsSpawned && m.Away) m.ServerCome(back.position, 2f); G.ServerSay("Places, everybody! Go on stage in your suit, or use the empty factory."); Intercom.Me?.ServerSay("Places, everybody! Places! Tonight on this stage, " + Cast() + "!");
+            int k = 0; foreach (var w in G.workers) if (w.Up.Value && k < seats.Length) w.ServerShow(seats[k++]); foreach (var m in Monster.All) if (m.IsSpawned && m.Away) m.ServerCome(back.position, 2f); G.ServerSay("SHOW|"); Intercom.Me?.ServerSay("Places, everybody! Places! Tonight on this stage, " + Cast() + "!");
         }
         static string Cast() { string s = ""; var l = PlayerAvatar.Players.FindAll(p => p.InPlay); for (int i = 0; i < l.Count; i++) s += (i == 0 ? "" : i == l.Count - 1 ? " and " : ", ") + l[i].Called; return s.Length > 0 ? s : "nobody"; }
         static bool OnStage(Vector3 p) => p.y > 0.6f && p.y < 2.5f && p.z > 40.9f && p.z < 48.6f && Mathf.Abs(p.x) < 11.8f;
@@ -94,13 +94,13 @@ namespace MonsterSuit
         void Turned(Part p)
         {
             if (p == Part.Call) { Sfx.Here("chime"); if (curtain != null) curtain.open = 0f; } else if (p == Part.On) { Sfx.At("fanfare", voice.position); if (curtain != null) curtain.open = 1f; cue = -1; }
-            else if (p == Part.End) { if (Good.Value) { Sfx.At("applause", voice.position + Vector3.back * 9f, 1f, 1f, 60f); if (confetti != null) confetti.Play(); var me = PlayerAvatar.Local; if (me != null && (On.Value >> me.Number.Value & 1) != 0) GameDirector.Tell("A good show. One stitch is mended.", 6f); } else if (On.Value != 0) { Sfx.At("speaker_off", voice.position); Sfx.At("boo", voice.position + Vector3.back * 8f); Lamp.Scare(voice.position, 22f, 2.5f); } if (Audience.Instance != null && !Good.Value && On.Value != 0) Audience.Instance.AlarmAll(4f); }
+            else if (p == Part.End) { if (Good.Value) { Sfx.At("applause", voice.position + Vector3.back * 9f, 1f, 1f, 60f); if (confetti != null) confetti.Play(); var me = PlayerAvatar.Local; if (me != null && (On.Value >> me.Number.Value & 1) != 0) GameDirector.Tell("A good show. One stitch is mended.", 6f); } else if (On.Value != 0) { if (PlayerAvatar.Local is { } who && (On.Value >> who.Number.Value & 1) != 0) GameDirector.Tell("The show failed. No stitch this time.", 5f); Sfx.At("speaker_off", voice.position); Sfx.At("boo", voice.position + Vector3.back * 8f); Lamp.Scare(voice.position, 22f, 2.5f); } if (Audience.Instance != null && !Good.Value && On.Value != 0) Audience.Instance.AlarmAll(4f); }
         }
 
         /// <summary>For the paper in your hand.</summary>
         public void Lines(List<Line> l)
         {
-            var me = PlayerAvatar.Local; if (me == null) return; float t = Time_; if (Now_.Value == Part.Call) l.Add(new Line("The show starts in " + Mathf.Max(0, Mathf.CeilToInt(Call - t)) + " seconds. Be on stage in your suit", false)); else if (Now_.Value == Part.On) { l.Add(new Line("The show  " + Mathf.Max(0, Mathf.CeilToInt(Long - t)) + " seconds left", false)); if (Performs(me)) l.Add(new Line("Mistakes  " + Slips.Value + " of " + Limit.Value, false)); }
+            var me = PlayerAvatar.Local; if (me == null) return; float t = Time_; if (Now_.Value == Part.Call) l.Add(new Line("The show starts in " + Mathf.Max(0, Mathf.CeilToInt(Call - t)) + " seconds, on the stage (16). A good show mends one stitch", false)); else if (Now_.Value == Part.On) { l.Add(new Line("The show on the stage (16)  " + Mathf.Max(0, Mathf.CeilToInt(Long - t)) + " seconds left", false)); if (Performs(me)) l.Add(new Line("Mistakes  " + Slips.Value + " of " + Limit.Value, false)); }
         }
 
         void Update()

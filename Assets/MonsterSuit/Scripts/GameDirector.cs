@@ -128,6 +128,21 @@ namespace MonsterSuit
         }
         [Rpc(SendTo.Everyone)] void BellRpc() => Sfx.Here("order_done");
 
+        // ---------- when nobody gets on ----------
+
+        /// <summary>How long the crew has been without progress: 0 they are fine, 1 somebody reminded them, 2 the line on the screen stays and says how, 3 a mark shows the place.</summary>
+        public readonly NetworkVariable<byte> Stuck = new NetworkVariable<byte>(); float idle; string lastState = ""; static readonly List<Line> state = new List<Line>(); static readonly Todo hintStep = new Todo();
+        /// <summary>The clock stands still while he hunts somebody, during the show, and while a friend hangs. They are busy then, not lost.</summary>
+        void Nudge(float dt)
+        {
+            var o = Order; if (o == null || State.Value != Phase.Night && State.Value != Phase.Escape) return; state.Clear(); o.Lines(state); string now_ = o.title; foreach (var l in state) now_ += l.done ? "*" : l.text; if (now_ != lastState) { lastState = now_; idle = 0; if (Stuck.Value != 0) Stuck.Value = 0; return; }
+            if (Show.Busy) return; PlayerAvatar who = null; foreach (var p in PlayerAvatar.Players) { if (Monster.Hunted(p) || p.Inspected.Value || p.State.Value == Fate.Rail || p.State.Value == Fate.Hook) return; if (who == null && p.State.Value == Fate.Free) who = p; } if (who == null || Rules.level == Level.Hard) return; idle += dt;
+            byte want = (byte)(idle > 230f ? 3 : idle > 150f ? 2 : idle > 80f ? 1 : 0); if (want == Stuck.Value || want == 1 && Power.Value && !Intercom.Quiet(16f) && idle < 140f) return; Stuck.Value = want; if (want != 1) return;
+            hintStep.Clear(); o.Next(who, hintStep); if (hintStep.Empty) return; if (Power.Value) Intercom.Me?.ServerSay("Dear night shift, a small reminder. " + hintStep.Said + "."); else RadioRpc("Lantern, are you still there? " + hintStep.Said + ".");
+        }
+        /// <summary>Before Merry has his eyes back, only the radio on your belt talks.</summary>
+        [Rpc(SendTo.Everyone)] void RadioRpc(string text) => Arrival.Radio(text, 7f);
+
         /// <summary>One more empty suit starts to work, somewhere nobody is looking.</summary>
         void Raise()
         {
@@ -143,7 +158,7 @@ namespace MonsterSuit
         void Update()
         {
             if (Time.timeScale == 0f && IsSpawned) { paused += Time.unscaledDeltaTime; return; }
-            if (!IsSpawned) return; Light(); if (!IsServer || Time.deltaTime <= 0) return; if (State.Value == Phase.Lobby && !together && Orders.Value != Count) Orders.Value = Count; if (State.Value == Phase.Night || State.Value == Phase.Escape) { Direct(Time.deltaTime); Judge(); }
+            if (!IsSpawned) return; Light(); if (!IsServer || Time.deltaTime <= 0) return; if (State.Value == Phase.Lobby && !together && Orders.Value != Count) Orders.Value = Count; if (State.Value == Phase.Night || State.Value == Phase.Escape) { Direct(Time.deltaTime); Nudge(Time.deltaTime); Judge(); }
         }
 
         /// <summary>The bounced light fades from the dark factory to the lit one, together with the lamps.</summary>

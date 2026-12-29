@@ -21,7 +21,9 @@ namespace MonsterSuit
         }
         void Update() { if (!IsSpawned) return; for (int i = 0; i < pins.Length; i++) { bool on = Active.Value && Has(i); if (pins[i].activeSelf != on) pins[i].SetActive(on); if (!on) continue; var seat = audience.guests[Seat(i)].transform; spots[i].SetPositionAndRotation(seat.TransformPoint(0.1f, 0.98f, 0.13f), seat.rotation); } }
 
-        public override void Lines(List<Line> l) { l.Add(new Line("Pull the red pins out of the audience  " + Got.Value + " of " + Pins.Value, Done.Value)); l.Add(new Line("Do not turn your back on the figures in the aisles", false)); }
+        public override string Task => "Some guests in the theater wear a red pin. Pull out all of them.";
+        public override void Next(PlayerAvatar me, Todo s) => s.Do("Pull out the red pins  (" + Mathf.Min(Pins.Value, Got.Value + 1) + " of " + Pins.Value + ")", "Look for a red pin on the chest of a guest and hold " + Keys.Show(Keys.Use) + ". Keep your eyes on the figures in the aisles: they come closer when nobody looks.", "pin", "looks for red pins").In("Theater");
+        public override void Lines(List<Line> l) { l.Add(new Line("Pull the red pins out of the audience  " + Got.Value + " of " + Pins.Value, Done.Value)); l.Add(new Line("Watch the figures in the aisles. They move when nobody looks", false)); }
         public override void Places(List<Vector3> into) { for (int i = 0; i < pins.Length; i++) if (Has(i)) into.Add(spots[i].position); }
         public override string JobPrompt(int id, PlayerAvatar who) => Has(id) ? "Pull out the pin" : null;
         public override float JobTime(int id) => 1.3f;

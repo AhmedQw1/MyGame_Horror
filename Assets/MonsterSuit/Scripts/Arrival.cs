@@ -47,12 +47,13 @@ namespace MonsterSuit
 
         static readonly (float at, string text)[] lines =
         {
-            (96, "Lantern, come in. You should be on the old forest road by now."),
-            (205, "Job one. Hollow & Sons, Costume Works. Closed for years, but somebody still pays the power bill."),
-            (330, "Finish the work orders you find there and bring everybody back. The client pays per order. No questions."),
+            (70, "Lantern, come in. Tonight it is Hollow & Sons, an old costume factory."),
+            (175, "Inside you get work orders. Finish all of them. Then the big door lets you out."),
+            (290, "You are not alone in there. The foreman still walks around. Mr. Hush. Do not let him catch you."),
             (515, "Say again? No. Nobody lives out there."),
-            (650, "One more thing. The crew before you never signed out. Probably just forgot."),
-            (800, "That is the place. The suits are in the back. Wear them when he..."),
+            (610, "Be back at the car before six in the morning. All of you. The last crew never signed out."),
+            (725, "He takes people. He does not take costumes. When he looks at you, wear your suit and stand still."),
+            (825, "That is the place. The suits are in the back. And if he ever..."),
         };
 
         public override Turn When => Turn.Side;
@@ -63,6 +64,11 @@ namespace MonsterSuit
             since = Time.time; Stage.OnValueChanged += (_, now) => { since = Time.time; timer = 0; if (now == Trip.Out) foreach (var g in gear) Sfx.At("cloth", g.position, 0.4f); Bodies(); }; Geared.OnValueChanged += (_, __) => Bodies(); forest = Sfx.Endless(gameObject, "night_forest", 0f, 0f); radio = Sfx.Endless(van.gameObject, "radio", 0f, 5f);
             if (!IsServer) return; if (!Skip) return; Skip = false; Stage.Value = Trip.Done; Geared.Value = 15; Read.Value = true; door.Locked.Value = true;
         }
+        /// <summary>What everybody has to know, for a crew that skipped the drive.</summary>
+        static readonly string[] brief = { "Lantern, listen. Finish all work orders in there, and be back at the car before six.", "Do not let Mr. Hush catch you. When he looks at you, wear your suit and stand still.", "Take your suits from the back of the car and read the job." };
+        int told; float tellAt = -1;
+        /// <summary>The radio on your belt. It works everywhere.</summary>
+        public static void Radio(string text, float seconds) { Sfx.Here("radio_talk", 0.5f); Talk?.Invoke("Radio", text, seconds); }
         static void Bodies() { foreach (var p in PlayerAvatar.Players) p.Refresh(); }
 
         public bool Has(PlayerAvatar p) => (Geared.Value >> p.Number.Value & 1) != 0;
@@ -127,6 +133,8 @@ namespace MonsterSuit
             for (int i = 0; i < gear.Length; i++) { bool there = (Geared.Value >> i & 1) == 0 && !Over; if (gear[i].gameObject.activeSelf != there) gear[i].gameObject.SetActive(there); if (!there) continue; var q = back[i]; gear[i].SetPositionAndRotation(q.position, q.rotation); }
             // The radio follows the road and not the clock. Whoever drives slowly hears everything in the right place.
             if (s == Trip.Road) { int now = line; while (now < lines.Length && van.Along > lines[now].at) now++; if (now > line) { Say("Radio", lines[now - 1].text, now == lines.Length ? 4.5f : 6.5f); line = now; if (now == lines.Length) Invoke(nameof(Cut), 3.6f); } }
+            // Whoever skipped the drive hears the short version in the yard.
+            if (s == Trip.Out && line < 5 && told < brief.Length && t > 1.2f && Time.time > tellAt && !Reading) { Radio(brief[told], 6.5f); told++; tellAt = Time.time + 7.2f; }
             Figure(s, last);
         }
         void Say(string who, string text, float seconds) { Sfx.At("radio_talk", van.transform.TransformPoint(0, 1.3f, 2f), 1f, 1f, 9f); Talk?.Invoke(who, text, seconds); }
@@ -154,6 +162,12 @@ namespace MonsterSuit
         public override void Lines(List<Line> l)
         {
             int n = PlayerAvatar.Players.Count, have = 0; foreach (var p in PlayerAvatar.Players) if (Has(p)) have++; l.Add(new Line("Take your suit from the back of the car" + (n > 1 ? "  " + have + " of " + n : ""), have >= n)); l.Add(new Line("Read the job on the back door of the car", Read.Value)); l.Add(new Line("Go in through the staff door", Done.Value));
+        }
+        public override string Task => "Take a suit, read the job, and go in through the staff door.";
+        public override void Next(PlayerAvatar me, Todo s)
+        {
+            string use = Keys.Show(Keys.Use); s.In("Yard"); if (!Has(me)) { s.Do("Take your suit from the back of the car", "Hold " + use + " at the open back doors.", "suit", "takes a suit"); return; } if (!Read.Value) { s.Do("Read the job on the back door of the car", "Look at the paper and press " + use + ".", "letter", "reads the job"); return; }
+            string wait = ""; foreach (var p in PlayerAvatar.Players) if (!Has(p)) wait += (wait.Length > 0 ? ", " : "") + p.Called; if (door.Locked.Value && wait.Length > 0) s.note = "No suit yet: " + wait; s.Do("Go in through the staff door", "It is on the left side of the building, with a lamp over it.", "staffdoor", "goes to the staff door");
         }
         public override void Places(List<Vector3> into) { var me = PlayerAvatar.Local; if (me == null) return; if (!Has(me)) into.Add(van.transform.TransformPoint(0, 1.2f, -2.4f)); else if (!Read.Value) into.Add(clip.position); else into.Add(door.Point); }
         public override string JobPrompt(int id, PlayerAvatar who) => Stage.Value != Trip.Out ? null : id == 0 ? Has(who) ? null : "Take your suit and tools" : Read.Value ? "Read the job again" : "Read the job";

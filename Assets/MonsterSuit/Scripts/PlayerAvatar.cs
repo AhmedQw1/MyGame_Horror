@@ -108,7 +108,7 @@ namespace MonsterSuit
         {
             Players.Add(this); Sight.Add(transform); if (IsServer) { if (prepared) Number.Value = number; if (kept != null) Restore(); } Crew.Changed += Repaint;
             Number.OnValueChanged += (_, __) => ShowBody(); Suit.OnValueChanged += (_, on) => { ShowBody(); Sfx.At(on ? "suit_on" : "suit_off", Chest); }; State.OnValueChanged += Changed; Stitches.OnValueChanged += (a, b) => { if (b > a) Sfx.At("stitch", Chest); };
-            ShowBody(); lastPos = lastServerPos = stood = transform.position; graceUntil = Time.time + 4f; body.enabled = IsOwner && State.Value == Fate.Free; breath = Sfx.Endless(gameObject, "breath_suit", 0f, IsOwner ? 0f : 9f); if (!IsOwner) return;
+            ShowBody(); lastPos = lastServerPos = stood = transform.position; graceUntil = Time.time + 4f; body.enabled = IsOwner && State.Value == Fate.Free; breath = Sfx.Endless(gameObject, "breath_suit", 0f, IsOwner ? 0f : 9f); if (!IsOwner) { if (Local != null) Local.StartCoroutine(Local.TellAgain()); return; }
             var beam = torch.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalLightData>(); beam.customShadowLayers = true; beam.shadowRenderingLayers = beam.renderingLayers & ~Map.Own;
             Local = this; Frozen = false; Cam = Camera.main; view = Options.Now.view; dread = Sfx.Endless(gameObject, "dread", 0f, 0f); heart = Sfx.Endless(gameObject, "winded", 0f, 0f);
             if (armsPrefab != null && Cam != null) { hands = Instantiate(armsPrefab, Cam.transform).GetComponent<Hands>(); hands.owner = this; }
@@ -174,7 +174,7 @@ namespace MonsterSuit
             if (!Honest(dt)) return; var went = transform.position - lastServerPos; float d = went.magnitude; if (d > 0.002f && d < 2f) ServerWay = Vector3.Lerp(ServerWay, went / d, 1f - Mathf.Exp(-9f * dt)); lastServerPos = transform.position; if (Crew.Me.Silent(OwnerClientId) && !Monster.Hunted(this)) SafeUntil = Mathf.Max(SafeUntil, Time.time + 1f); if (d < 2f) ServerSpeed = Mathf.Lerp(ServerSpeed, d / dt, 1f - Mathf.Exp(-7f * dt)); ServerFun(dt);
             var g = GameDirector.Instance; if (State.Value == Fate.Rail && g.Now - HungSince.Value > RailSeconds) State.Value = Fate.Hook;
             airSent += dt; if (airSent < 0.2f) return; float step = airSent; airSent = 0; bool night = g.State.Value == Phase.Night || g.State.Value == Phase.Escape;
-            float air = Mathf.Clamp01(Air.Value + (Suit.Value ? (night && !Gone && !Show.Breathes(this) ? -step / Rules.Air : 0f) : step / 16f)); if (!Mathf.Approximately(air, Air.Value)) Air.Value = air;
+            float air = Mathf.Clamp01(Air.Value + (Suit.Value ? (night && !Gone && !Show.Breathes(this) || g.State.Value == Phase.Lobby && Air.Value > 0.5f ? -step / Rules.Air : 0f) : step / 16f)); if (!Mathf.Approximately(air, Air.Value)) Air.Value = air;
             if (air > 0 || !Suit.Value || Gone) { coughIn = 0.8f; return; }
             coughIn -= step; if (coughIn > 0) return; coughIn = 2.7f; CoughRpc(); g.ServerNoise(Chest, 12f); foreach (var m in Monster.All) if (m.IsSpawned) m.ServerDoubt(this, 0.45f);
         }
@@ -384,6 +384,13 @@ namespace MonsterSuit
             Destroy(glow.gameObject); Black = 1f; if (Cam != null) Cam.fieldOfView = view; yield return new WaitForSeconds(1.3f); scared = false; pitch = 14f;
             while (Black > 0) { Black = Mathf.Max(0, Black - Time.deltaTime / 1.8f); yield return null; }
         }
+
+        /// <summary>Whoever joins late may have caught me halfway through a step. If I do not move, nobody would ever tell them the end of it.</summary>
+        System.Collections.IEnumerator TellAgain()
+        {
+            for (int i = 0; i < 2; i++) { yield return new WaitForSeconds(1.5f); if (IsSpawned && !Riding && !Moving) GetComponent<NetworkTransform>().Teleport(transform.position, transform.rotation, transform.localScale); }
+        }
+        bool Moving => State.Value == Fate.Rail || State.Value == Fate.Free && body.velocity.sqrMagnitude > 0.05f;
 
         /// <summary>Carried along the rail, then stuck on a hook. Pull left and right to tear yourself loose, or wait for a friend.</summary>
         void Hanging(Controls c, float dt)
