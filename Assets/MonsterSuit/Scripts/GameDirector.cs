@@ -35,6 +35,9 @@ namespace MonsterSuit
         public readonly NetworkVariable<int> Current = new NetworkVariable<int>(), Orders = new NetworkVariable<int>(4);
         public readonly NetworkVariable<int> Caught = new NetworkVariable<int>(), Fooled = new NetworkVariable<int>(), Failed = new NetworkVariable<int>(), Trips = new NetworkVariable<int>(), Alarms = new NetworkVariable<int>();
 
+        /// <summary>Everybody else is out or safe, but a friend dropped out and may come back: so many seconds the night still waits for them. 0 is not waiting.</summary>
+        public readonly NetworkVariable<byte> Holding = new NetworkVariable<byte>(); public const float Patience = 75f;
+
         // server only
         /// <summary>For tests: his visit never ends.</summary>
         [System.NonSerialized] public bool KeepHim;
@@ -191,7 +194,13 @@ namespace MonsterSuit
         void Judge()
         {
             int inside = 0, safe = 0, free = 0; foreach (var p in PlayerAvatar.Players) { if (p.State.Value == Fate.Safe) safe++; else if (p.State.Value != Fate.Out) { inside++; if (p.State.Value == Fate.Free) free++; } } if (PlayerAvatar.Players.Count == 0) return;
+            byte wait = (byte)(inside == 0 && Hour < 6f ? Kept() : 0); if (Holding.Value != wait) Holding.Value = wait; if (wait > 0) return;
             if (inside == 0) { if (last.Going) return; End(safe > 0 ? Phase.Won : Phase.Lost); return; } if (Hour >= 6f) End(safe > 0 ? Phase.Won : Phase.Lost);
+        }
+        /// <summary>Somebody whose line broke still has a place in this night. How many seconds it is kept for them, when nobody else is left. Whoever left on purpose is not waited for.</summary>
+        static int Kept()
+        {
+            float most = 0; foreach (var m in Crew.Me.State.mates) { if (m.kept == null || m.left || m.kept.state == Fate.Out || m.kept.state == Fate.Safe) continue; most = Mathf.Max(most, m.stay != Stay.Gone ? 1f /* on the way back in */ : Patience - (Time.realtimeSinceStartup - m.goneAt)); } return Mathf.CeilToInt(most);
         }
         void End(Phase how) { if (how == Phase.Won) last.Done.Value = true; EndedAt.Value = Now; State.Value = how; Crew.Me.Go(Together.Over); foreach (var w in workers) if (w.Up.Value) w.ServerFall(); Debug.Log("[MonsterSuit] the night ended: " + how + " at " + Hour.ToString("0.0")); }
 

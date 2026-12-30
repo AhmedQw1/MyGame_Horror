@@ -37,6 +37,8 @@ namespace MonsterSuit
         public readonly NetworkVariable<Blame> Why = new NetworkVariable<Blame>();
         public readonly NetworkVariable<bool> Inspected = new NetworkVariable<bool>();
         public readonly NetworkVariable<bool> Crouched = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        /// <summary>Bends down at the end of the show, in the suit. And: still in the first lesson, so the others know why the clock waits.</summary>
+        public readonly NetworkVariable<bool> Bowing = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner), Learning = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         public readonly NetworkVariable<bool> Torch = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         public readonly NetworkVariable<bool> Dressing = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         public readonly NetworkVariable<bool> Busy = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -62,7 +64,7 @@ namespace MonsterSuit
         public float SafeUntil { get; set; }
 
         CharacterController body; Puppet[] puppets; Puppet puppet; AudioSource breath, heart, dread; Hands hands;
-        float yaw, pitch, fall, stride, eye = 1.6f, beatIn, shake, jolt, holdFor, torchPower, torchReach = 0.5f, coughIn, tilt, lastStruggle, bobAt, torchFail, airSent, view;
+        float yaw, pitch, fall, stride, eye = 1.6f, beatIn, stepIn, nod, shake, jolt, holdFor, torchPower, torchReach = 0.5f, coughIn, tilt, lastStruggle, bobAt, torchFail, airSent, view;
         bool winded, scared, holdDone, runLatch, crouchLatch, lastSide; Interactable held; Vector3 lastPos, lastServerPos; Vector2 lag; int watching;
 
         // ---------- questions others ask ----------
@@ -87,6 +89,10 @@ namespace MonsterSuit
         public bool Marked => Has(ItemKind.Pattern) != null;
         public Vector3 Chest => transform.position + Vector3.up * (Crouched.Value ? 0.7f : 1.25f);
 
+        /// <summary>How far running carries. Tests can try another number.</summary>
+        public static readonly float RunNoise = float.TryParse(AutoTest.Arg("-msrunnoise"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var loud) ? loud : 14f;
+        /// <summary>You run right now. Only known on your own computer.</summary>
+        public bool Running { get; private set; }
         /// <summary>How far away you can be heard right now.</summary>
         public float NoiseRange
         {
@@ -94,7 +100,7 @@ namespace MonsterSuit
             {
                 if (Gone || HiddenIn != null || ServerSpeed < 0.35f) return 0f;
                 if (Suit.Value) return 3.5f;
-                return Low ? 1.2f : ServerSpeed < 3.7f ? 5f : 14f;
+                return Low ? 1.2f : ServerSpeed < 3.7f ? 5f : RunNoise;
             }
         }
 
@@ -134,7 +140,7 @@ namespace MonsterSuit
         void Keep()
         {
             var g = GameDirector.Instance; if (g == null || Crew.Me == null || OwnerClientId == NetworkManager.ServerClientId) return; g.ServerGone(OwnerClientId); var m = Crew.Me.Of(Number.Value); if (m == null || Crew.Me.State.phase != Together.Night || NetworkManager.ShutdownInProgress) return; bool hunted = State.Value == Fate.Free && !Riding && Monster.Hunted(this);
-            m.kept = new Keepsake { state = hunted ? Fate.Hook : State.Value, hunted = hunted, stitches = Stitches.Value, air = Air.Value, suit = Suit.Value, at = lastServerPos, yaw = transform.eulerAngles.y };
+            m.kept = new Keepsake { state = hunted ? Fate.Hook : State.Value, hunted = hunted, stitches = Stitches.Value, air = Air.Value, suit = Suit.Value, at = Riding && Seat >= 0 ? Van.Instance.exits[Seat].position : lastServerPos, yaw = transform.eulerAngles.y };
         }
         void Repaint() { if (IsSpawned && painted != Crew.TagOf(Number.Value)) ShowBody(); }
         int painted = -1; [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] static readonly Material[] paints = new Material[8];
@@ -172,7 +178,8 @@ namespace MonsterSuit
         void ServerUpdate(float dt)
         {
             if (!Honest(dt)) return; var went = transform.position - lastServerPos; float d = went.magnitude; if (d > 0.002f && d < 2f) ServerWay = Vector3.Lerp(ServerWay, went / d, 1f - Mathf.Exp(-9f * dt)); lastServerPos = transform.position; if (Crew.Me.Silent(OwnerClientId) && !Monster.Hunted(this)) SafeUntil = Mathf.Max(SafeUntil, Time.time + 1f); if (d < 2f) ServerSpeed = Mathf.Lerp(ServerSpeed, d / dt, 1f - Mathf.Exp(-7f * dt)); ServerFun(dt);
-            var g = GameDirector.Instance; if (State.Value == Fate.Rail && g.Now - HungSince.Value > RailSeconds) State.Value = Fate.Hook;
+            var g = GameDirector.Instance; stepIn -= dt; if (stepIn <= 0) { stepIn = 0.6f; float loud = NoiseRange; if (loud > 0 && Time.time > SafeUntil) g.ServerNoise(transform.position, loud); }
+            if (State.Value == Fate.Rail && g.Now - HungSince.Value > RailSeconds) State.Value = Fate.Hook;
             airSent += dt; if (airSent < 0.2f) return; float step = airSent; airSent = 0; bool night = g.State.Value == Phase.Night || g.State.Value == Phase.Escape;
             float air = Mathf.Clamp01(Air.Value + (Suit.Value ? (night && !Gone && !Show.Breathes(this) || g.State.Value == Phase.Lobby && Air.Value > 0.5f ? -step / Rules.Air : 0f) : step / 16f)); if (!Mathf.Approximately(air, Air.Value)) Air.Value = air;
             if (air > 0 || !Suit.Value || Gone) { coughIn = 0.8f; return; }
@@ -219,10 +226,10 @@ namespace MonsterSuit
 
         void Animate()
         {
-            puppet.crouch = Crouched.Value; var g = GameDirector.Instance; var arm = puppet.Arm; if (arm != null) { arm.lit = Torch.Value && !Gone; arm.free = Load == null && !Dressing.Value && Pose.Value == 0; arm.pitch = Pitch.Value; }
+            puppet.crouch = Crouched.Value; puppet.bend = Bowing.Value && Suit.Value && State.Value == Fate.Free ? 1f : 0f; var g = GameDirector.Instance; var arm = puppet.Arm; if (arm != null) { arm.lit = Torch.Value && !Gone; arm.free = Load == null && !Dressing.Value && Pose.Value == 0; arm.pitch = Pitch.Value; }
             string want = State.Value == Fate.Rail || State.Value == Fate.Hook ? "idle-hurt" : HiddenIn is Hide h && h.hook ? "idle-subtle" : Inspected.Value ? "idle-subtle" : Pose.Value > 0 ? PoseClips[(Pose.Value - 1) & 3] : Busy.Value ? "interact" : Dressing.Value ? "help-two-arms" : Load != null && puppet.Speed < 0.2f ? "idle-lantern" : null;
             if (want != puppet.Holding) { if (want == null) puppet.Release(); else puppet.Hold(want); }
-            puppet.walk = Load != null ? "walk-carry" : Suit.Value ? "walk-large" : "walk"; puppet.watch = State.Value == Fate.Free && !IsOwner ? transform.position + Vector3.up * 1.6f + Quaternion.Euler(Pitch.Value, transform.eulerAngles.y, 0) * Vector3.forward * 4f : null;
+            puppet.walk = Load != null ? "walk-carry" : Suit.Value ? "walk-large" : "walk"; puppet.watch = State.Value == Fate.Free && !IsOwner && !Bowing.Value ? transform.position + Vector3.up * 1.6f + Quaternion.Euler(Pitch.Value, transform.eulerAngles.y, 0) * Vector3.forward * 4f : null;
         }
 
         /// <summary>The flashlight goes where the hand is, after the body has moved. For friends the light itself shines from there too.</summary>
@@ -253,7 +260,7 @@ namespace MonsterSuit
 
         void OwnerUpdate(float dt)
         {
-            var c = Read(); if (scared) c = default; if (Cam == null) { Cam = Camera.main; if (Cam == null) return; }
+            var c = Read(); if (scared) c = default; bool bows = c.crouch && Suit.Value && State.Value == Fate.Free && HiddenIn == null && Show.Bows(this); if (Bowing.Value != bows) Bowing.Value = bows; nod = Mathf.MoveTowards(nod, bows ? 1f : 0f, dt * 2.4f); Running = false; if (Cam == null) { Cam = Camera.main; if (Cam == null) return; }
             if (!InPlay) { Watch(c, dt); return; }
             yaw += c.look.x; pitch = Mathf.Clamp(pitch - c.look.y, -82f, 80f); var box = HiddenIn; if (box != null && !box.hook) { float ahead = box.inside.eulerAngles.y, side = Mathf.Clamp(Mathf.DeltaAngle(ahead, yaw), -34f, 34f); yaw = ahead + side; pitch = Mathf.Clamp(pitch, -20f, 24f); LockerLook = new Vector2(side, pitch); } transform.rotation = Quaternion.Euler(0, yaw, 0); sbyte look = (sbyte)Mathf.RoundToInt(pitch); if (Mathf.Abs(look - Pitch.Value) > 3) Pitch.Value = look;
             lag = Vector2.Lerp(lag, new Vector2(Mathf.Clamp(-c.look.x, -9, 9), Mathf.Clamp(-c.look.y, -9, 9)), 1f - Mathf.Exp(-9f * dt)); HandSway = new Vector3(lag.x, lag.y, 0) * 0.005f; OrderUp = c.order;
@@ -263,7 +270,7 @@ namespace MonsterSuit
             Dress(c, dt); bool crouch = c.crouch && !suit && hide == null; if (!crouch && Crouched.Value && (Physics.CheckSphere(transform.position + Vector3.up * 1.4f, 0.24f, 1, QueryTriggerInteraction.Ignore) || Physics.Raycast(transform.position + Vector3.up * 0.9f, Vector3.up, 0.86f, 1 << 2, QueryTriggerInteraction.Ignore))) crouch = true; /* the second one is for ceilings */
             if (Crouched.Value != crouch) Crouched.Value = crouch; body.height = crouch ? 1f : 1.72f; body.center = Vector3.up * body.height * 0.5f; if (c.light) { Torch.Value = !Torch.Value; Sfx.Here("click", 0.7f); }
             if (Stamina <= 0) winded = true; else if (Stamina > 0.3f) winded = false; bool run = c.run && c.move.y > 0.1f && !crouch && !winded && !suit && !Dressing.Value && !Busy.Value && !Down && (Load == null || Load.Honks); Stamina = Mathf.Clamp01(Stamina + (run ? -dt / 8.5f : dt / 9f)); Sfx.Fade(heart, winded ? 0.9f : Stamina < 0.4f ? 0.45f : 0f);
-            float speed = suit ? WalkSuit : crouch ? Creep : run ? RunBare : winded ? 2.8f : WalkBare; if (Dressing.Value) speed *= 0.4f; if (Busy.Value) speed = 0; if (Load != null) speed *= 0.85f;
+            float speed = suit ? WalkSuit : crouch ? Creep : run ? RunBare : winded ? 2.8f : WalkBare; if (Dressing.Value) speed *= 0.4f; if (Busy.Value || bows) speed = 0; Running = run && speed > 0; if (Load != null) speed *= 0.85f;
             var move = transform.rotation * new Vector3(c.move.x, 0, c.move.y) * (c.move.y < -0.1f ? 0.8f : 1f);
             if (body.isGrounded) { if (fall < -7f) { jolt = 1.4f; Sfx.At("land", transform.position); NoiseRpc(10f); } fall = c.jump && !crouch && !suit ? 4.1f : -1.5f; } else fall -= 13f * dt;
             Strike(c); var go = Grip(move * speed, run, dt); if (body.enabled && hide == null) { body.Move((go + Vector3.up * fall) * dt); Bonk(); } if (body.isGrounded && transform.position.y > -3.6f) stood = transform.position; else if (transform.position.y < -6f) Teleport(stood, yaw); /* whoever slips out of the building stands where they last stood */ if (run && move.sqrMagnitude > 0.5f) Barge();
@@ -427,9 +434,9 @@ namespace MonsterSuit
         void Look(float dt, bool run, float speed)
         {
             var box = HiddenIn; var lean = box != null && !box.hook ? box.inside.forward * 0.32f : Vector3.zero;
-            var o = Options.Now; bool hanging = State.Value != Fate.Free; eye = Mathf.MoveTowards(eye, Down ? 0.32f : Crouched.Value ? 0.88f : Suit.Value ? 1.7f : 1.62f, dt * (Down ? 6f : 3.6f)); if (Down) tilt = Mathf.Lerp(tilt, 34f, dt * 9f); jolt = Mathf.MoveTowards(jolt, 0, dt * 5f); if (!hanging) tilt = Mathf.Lerp(tilt, 0, dt * 4f);
+            var o = Options.Now; bool hanging = State.Value != Fate.Free; eye = Mathf.MoveTowards(eye, Down ? 0.32f : Crouched.Value ? 0.88f : nod > 0.1f ? 1.3f : Suit.Value ? 1.7f : 1.62f, dt * (Down ? 6f : 3.6f)); if (Down) tilt = Mathf.Lerp(tilt, 34f, dt * 9f); jolt = Mathf.MoveTowards(jolt, 0, dt * 5f); if (!hanging) tilt = Mathf.Lerp(tilt, 0, dt * 4f);
             bobAt += speed * dt * (run ? 2.1f : 2.7f); float amount = Mathf.Clamp01(speed / 3f) * o.bob * (Suit.Value ? 1.7f : 1f); var bob = new Vector3(Mathf.Sin(bobAt) * 0.022f, -Mathf.Abs(Mathf.Cos(bobAt)) * (run ? 0.05f : 0.028f), 0) * amount; var jitter = Random.insideUnitSphere * shake * o.shake;
-            var turn = Quaternion.Euler(pitch + jitter.y + jolt * 1.6f * o.shake, yaw + jitter.x, jitter.z + tilt + Mathf.Sin(bobAt) * 0.35f * amount); Cam.transform.SetPositionAndRotation(transform.position + lean + Vector3.up * (eye - 0.05f * jolt * o.shake + Nonsense.Lift * 0.34f) + Quaternion.Euler(0, yaw, 0) * bob + jitter * 0.012f, turn); torchPivot.SetPositionAndRotation(Cam.transform.TransformPoint(0.22f, -0.2f, 0.1f), Quaternion.Slerp(torchPivot.rotation, turn, 1f - Mathf.Exp(-14f * dt)));
+            var turn = Quaternion.Euler(Mathf.Min(86f, pitch + Mathf.SmoothStep(0, 48f, nod)) + jitter.y + jolt * 1.6f * o.shake, yaw + jitter.x, jitter.z + tilt + Mathf.Sin(bobAt) * 0.35f * amount); Cam.transform.SetPositionAndRotation(transform.position + lean + Vector3.up * (eye - 0.05f * jolt * o.shake + Nonsense.Lift * 0.34f) + Quaternion.Euler(0, yaw, 0) * bob + jitter * 0.012f, turn); torchPivot.SetPositionAndRotation(Cam.transform.TransformPoint(0.22f, -0.2f, 0.1f), Quaternion.Slerp(torchPivot.rotation, turn, 1f - Mathf.Exp(-14f * dt)));
             view = Mathf.Lerp(view, o.view + (run ? 6f : 0f) - (Suit.Value ? 4f : Worn != null ? 9f : 0f), dt * 5f); Cam.fieldOfView = view;
             if (Picture.Instance != null) { Picture.Instance.fear = Mathf.Lerp(Picture.Instance.fear, Closeness(), dt * 2f); Picture.Instance.choke = Mathf.Lerp(Picture.Instance.choke, Suit.Value ? Mathf.Clamp01(1f - Air.Value * 4f) : 0f, dt * 2f); }
         }

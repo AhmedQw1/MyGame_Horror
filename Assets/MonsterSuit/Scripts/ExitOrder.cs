@@ -27,7 +27,9 @@ namespace MonsterSuit
 
         void Car(float dt)
         {
-            foreach (var p in PlayerAvatar.Players) if (p.State.Value == Fate.Free && p.Seat < 0 && p.transform.position.z < Free) p.ServerSafe();
+            // On foot only counts when the car is gone. Before that it is the way out.
+            if (Leaving) foreach (var p in PlayerAvatar.Players) if (p.State.Value == Fate.Free && p.Seat < 0 && p.transform.position.z < Free) p.ServerSafe();
+            if (Cranked.Value >= 0 && van.Riders == 0 && van.Mode.Value != Gear.Leave) { ParkAgain(); return; }
             if (van.Mode.Value == Gear.Parked)
             {
                 if (Cranked.Value >= 0 && G.Now - Cranked.Value > Crank) { van.ServerDoors(0); van.ServerLook(true, true, false); van.Mode.Value = Gear.Drive; G.ServerNoise(van.transform.position, 90f); }
@@ -37,6 +39,12 @@ namespace MonsterSuit
             }
             if (van.transform.position.z > Free) return; if (van.Mode.Value != Gear.Leave) { van.Mode.Value = Gear.Leave; for (int i = 0; i < 4; i++) van.At(i)?.ServerSafe(); }
         }
+        /// <summary>The only one in the car lost the line. It stands in its place again, and somebody else can take the wheel.</summary>
+        void ParkAgain()
+        {
+            Cranked.Value = -1; bangs = 0; van.ServerTake(); van.Mode.Value = Gear.Parked; van.ServerDoors(0); van.ServerLook(false, false, false); var at = Arrival.Turned; van.ServerPlace(at, 180, 0); Debug.Log("[MonsterSuit] nobody is in the car any more, it is parked again");
+            foreach (var p in PlayerAvatar.Players) { var d = p.transform.position - at; d.y = 0; if (p.State.Value == Fate.Free && p.HiddenIn == null && Mathf.Abs(d.x) < 1.5f && Mathf.Abs(d.z) < 3f) p.ServerMove(Map.Ground(at + new Vector3(3f, 0, d.z)), 270); }
+        }
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)] void CrankRpc(RpcParams from = default) { var who = van.At(Van.Driver); if (Cranked.Value >= 0 || who == null || who.OwnerClientId != from.Receive.SenderClientId || Rise <= 0.2f) return; Cranked.Value = G.Now; SoundRpc("van_crank", van.transform.position + van.transform.forward * 1.5f + Vector3.up, 1f); G.ServerNoise(van.transform.position, 90f); }
 
         public override string Task => "Pull the lever at the big door, hide while it opens, get to the car and drive out of the gate.";
@@ -44,15 +52,16 @@ namespace MonsterSuit
         static string Missing(PlayerAvatar me) { string s = ""; foreach (var p in PlayerAvatar.Players) if (p != me && p.InPlay && !p.Riding) s += (s.Length > 0 ? ", " : "") + p.Called; return s; }
         public override void Next(PlayerAvatar me, Todo s)
         {
-            string use = Keys.Show(Keys.Use), miss = Missing(me); if (miss.Length > 0) s.note = "Not in the car yet: " + miss;
+            string use = Keys.Show(Keys.Use), miss = Missing(me); bool parked = van.Mode.Value == Gear.Parked; if (miss.Length > 0 && parked) s.note = "Not in the car yet: " + miss;
             if (me.Riding) { if (Started) { s.Do(me.Seat == Van.Driver ? "Drive out of the gate" : "Hold on", me.Seat == Van.Driver ? Keys.Show(Keys.Move) + ": gas, brake and steering." : "The car drives out of the gate.", "car", me.Seat == Van.Driver ? "drives" : "sits in the car").In("Yard"); return; }
                 if (me.Seat == Van.Driver) s.Do("Start the engine", "Hold " + Keys.Show(Keys.Move, 1) + ". Whoever is not in the car stays here.", "car", "starts the car"); else if (van.At(Van.Driver) == null) s.Do("Somebody has to drive", "The wheel is free. " + use + " gets you out again, then take the front left door.", "car", "sits in the car"); else s.Do("Wait for the driver", "The car starts when the driver steps on the gas.", "car", "sits in the car"); s.In("Yard"); return; }
+            if (!parked) { s.Do("Run out of the gate", Leaving ? "The car has left without you. On foot you are out as soon as you are past the gate." : "The car is leaving. Follow it out of the gate.", "door", "runs to the gate").In("Yard"); return; }
             if (Since.Value < 0) { s.Do("Pull the big lever next to the door", "Hold " + use + ". The big door then opens slowly and very loudly, and he comes.", "lever", "goes to the lever").In("Dock"); return; }
             if (Rise < 0.5f) { s.Do("Hide until the big door is open", "Stand still in your suit or get into a locker. Your car is right behind the door.", "door", "hides").In("Dock"); s.live = "(" + Mathf.RoundToInt(Rise * 200) + "%)"; return; }
             s.Do("Get into the car", "Out through the big door. Hold " + use + " at a car door.", "car", "runs to the car").In("Yard");
         }
-        public override void Lines(List<Line> l) { l.Add(new Line("Pull the big lever at the loading dock", Since.Value >= 0)); l.Add(new Line("Hide while the big door opens", Rise >= 0.5f)); var me = PlayerAvatar.Local; bool sits = me != null && me.Riding; l.Add(new Line("Get into the car", sits || Done.Value)); l.Add(new Line(sits && me.Seat != Van.Driver ? van.At(Van.Driver) == null ? "Somebody has to drive" : "Hold on" : "Drive out of the gate before 6 AM", Done.Value)); }
-        public override void Places(List<Vector3> into) => into.Add(Since.Value < 0 ? lever.position : Rise < 0.5f ? gate.position + new Vector3(0, 1.2f, -2f) : van.transform.position + Vector3.up * 1.4f);
+        public override void Lines(List<Line> l) { l.Add(new Line("Pull the big lever at the loading dock", Since.Value >= 0)); l.Add(new Line("Hide while the big door opens", Rise >= 0.5f)); var me = PlayerAvatar.Local; bool sits = me != null && me.Riding, late = !sits && van.Mode.Value != Gear.Parked; l.Add(new Line(late ? "Run out of the gate" : "Get into the car", sits || Done.Value || late && me != null && me.State.Value == Fate.Safe)); l.Add(new Line(late ? "Be outside before 6 AM" : sits && me.Seat != Van.Driver ? van.At(Van.Driver) == null ? "Somebody has to drive" : "Hold on" : "Drive out of the gate before 6 AM", Done.Value)); }
+        public override void Places(List<Vector3> into) => into.Add(van.Mode.Value != Gear.Parked ? new Vector3(Road.Gate.x, 1.4f, PlayerAvatar.Local != null && PlayerAvatar.Local.transform.position.z < Road.Gate.z + 1.5f ? Free - 2f : Road.Gate.z) : Since.Value < 0 ? lever.position : Rise < 0.5f ? gate.position + new Vector3(0, 1.2f, -2f) : van.transform.position + Vector3.up * 1.4f);
         public override string JobPrompt(int id, PlayerAvatar who)
         {
             if (id == 0) return Since.Value < 0 ? "Pull the lever: open the big door" : null; if (Rise <= 0.2f || van.Mode.Value != Gear.Parked || who.Riding) return null;

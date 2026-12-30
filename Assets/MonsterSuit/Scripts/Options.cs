@@ -23,7 +23,7 @@ namespace MonsterSuit
         // controls
         public float mouse = 0.5f, stick = 0.5f; public bool invert, holdCrouch = true, holdRun = true, rumble = true; public string keys = "";
         // gameplay and comfort
-        public float bob = 0.7f, shake = 1f, textSize = 0.5f; public bool help = true, marks = true, marksKnown = false, captions = true, calmLights = false, softScares = false, dot = true, dyeNames = true;
+        public float bob = 0.7f, shake = 1f, textSize = 0.5f; public bool help = true, marks = true, marksKnown = false, captions = true, soundCaptions = false, calmLights = false, softScares = false, dot = true, dyeNames = true;
         public string name = "";
         /// <summary>Golden buttons that were found, one bit for each, and what you wear on your head because of them.</summary>
         public int buttons, wear;
@@ -67,7 +67,8 @@ namespace MonsterSuit
                 try { if (!Untouched && System.IO.File.Exists(File)) JsonUtility.FromJsonOverwrite(System.IO.File.ReadAllText(File), now); else Preset(now, Guess()); }
                 catch (Exception e) { Debug.LogWarning("Settings could not be read, starting fresh. " + e.Message); now = new OptionData(); }
                 // Until 0.6.0 hints were off on Normal, and most people never found the switch. They are switched on once. Whoever switches them off after that keeps it that way.
-                if (now.written < 60) { now.written = 60; now.help = true; now.dyeNames = true; now.captions = true; if (!Untouched) Save(); }
+                // In 0.6.1 captions became two switches. What people say is on for everybody, the sounds are off once: they told you where he is, through every wall.
+                if (now.written < 61) { if (now.written < 60) { now.help = true; now.dyeNames = true; } now.captions = true; now.soundCaptions = false; now.written = 61; if (!Untouched) Save(); }
                 return now;
             }
         }
@@ -107,9 +108,9 @@ namespace MonsterSuit
         {
             var o = Now; var d = new OptionData();
             if (page == 0) { Preset(o, Guess()); o.window = d.window; o.width = o.height = 0; o.frames = d.frames; o.vsync = d.vsync; o.brightness = d.brightness; o.view = d.view; o.blur = d.blur; o.grain = d.grain; }
-            if (page == 1) { o.master = d.master; o.effects = d.effects; o.monsters = d.monsters; o.ambience = d.ambience; o.music = d.music; o.quietAway = d.quietAway; }
+            if (page == 1) { o.master = d.master; o.effects = d.effects; o.monsters = d.monsters; o.ambience = d.ambience; o.music = d.music; o.captions = d.captions; o.soundCaptions = d.soundCaptions; o.quietAway = d.quietAway; }
             if (page == 2) { o.mouse = d.mouse; o.stick = d.stick; o.invert = d.invert; o.holdCrouch = d.holdCrouch; o.holdRun = d.holdRun; o.rumble = d.rumble; o.keys = ""; Keys.Load(); }
-            if (page == 3) { o.bob = d.bob; o.shake = d.shake; o.textSize = d.textSize; o.help = d.help; o.marks = d.marks; o.captions = d.captions; o.calmLights = d.calmLights; o.softScares = d.softScares; o.dot = d.dot; o.dyeNames = d.dyeNames; }
+            if (page == 3) { o.bob = d.bob; o.shake = d.shake; o.textSize = d.textSize; o.help = d.help; o.marks = d.marks; o.calmLights = d.calmLights; o.softScares = d.softScares; o.dot = d.dot; o.dyeNames = d.dyeNames; }
             if (page == 4) { o.voice = d.voice; o.voices = d.voices; o.mic = d.mic; o.gate = d.gate; o.micName = d.micName; if (o.links) { o.links = false; Doorbell.Register(false); } }
             Touch();
         }

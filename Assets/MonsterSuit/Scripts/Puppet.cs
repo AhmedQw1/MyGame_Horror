@@ -23,6 +23,8 @@ namespace MonsterSuit
         /// <summary>The head turns to this point as far as a neck allows. Farther, if it is not quite human.</summary>
         [System.NonSerialized] public Vector3? watch;
         public float neck = 65f;
+        /// <summary>From 0 to 1: a deep bow, on top of whatever the body does.</summary>
+        [System.NonSerialized] public float bend; float bendNow; Transform waist, ribs;
         /// <summary>For the scare: the whole face points here, rolled to the side by "roll", no matter what the body does.</summary>
         [System.NonSerialized] public Vector3? stare; [System.NonSerialized] public float roll;
         /// <summary>0 is a mouth that is sewn shut, 1 is torn wide open. Only for bodies that have such a mouth.</summary>
@@ -92,11 +94,18 @@ namespace MonsterSuit
             }
             }
             graph.Evaluate(dt);
-            if (Sit != null) Sit.Hold(); StrangeBody(Time.deltaTime); Watch(); StrangeHead(Time.deltaTime); StrangeHands(Time.deltaTime); if (Arm != null) Arm.Hold(Time.deltaTime);
+            if (Sit != null) Sit.Hold(); Bend(Time.deltaTime); StrangeBody(Time.deltaTime); Watch(); StrangeHead(Time.deltaTime); StrangeHands(Time.deltaTime); if (Arm != null) Arm.Hold(Time.deltaTime);
             if (stare.HasValue && head != null) head.rotation = Quaternion.LookRotation(stare.Value - head.position - Vector3.up * 0.11f) * Quaternion.Euler(0, 0, roll) * faceRest;
             if (jaw != null && !Mathf.Approximately(mouthNow, mouth)) { mouthNow = mouth; jaw.SetBlendShapeWeight(jawShape, mouth * 100f); }
             if (Leather != null) Leather.Follow(dt);
         }
+        void Bend(float dt)
+        {
+            if (bend <= 0 && bendNow <= 0 || !body.isHuman) return; bendNow = Mathf.MoveTowards(bendNow, bend, dt * 2.4f); if (waist == null) { waist = body.GetBoneTransform(HumanBodyBones.Spine); ribs = body.GetBoneTransform(HumanBodyBones.Chest); }
+            float deep = bendNow * bendNow * (3f - 2f * bendNow) * 62f; foreach (var b in new[] { waist, ribs }) if (b != null) b.rotation = Quaternion.AngleAxis(ribs != null ? deep * 0.5f : deep, transform.right) * b.rotation;
+        }
+        /// <summary>For the tests: how far the body is bent, from 0 to 1.</summary>
+        public float Bent => bendNow;
         /// <summary>The middle of the face, between eyes and mouth.</summary>
         public Vector3 Face => head == null ? transform.position + Vector3.up * 1.6f : head.position + head.rotation * Quaternion.Inverse(faceRest) * new Vector3(0, 0.1f, 0.12f);
 

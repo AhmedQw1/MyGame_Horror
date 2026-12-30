@@ -20,7 +20,8 @@ namespace MonsterSuit
         /// <summary>For another night right after this one, and for tests: start in the break room.</summary>
         public static bool Skip;
         public Van van; public Door door; public Puppet stranger; public Transform[] gear, back, inside; public Transform clip; public Texture2D contract; public Vector3 entry;
-        public const float From = 14f, Near = 868f, IntroSeconds = 9.3f, FigureAt = 436f; static readonly Vector3 turned = new Vector3(-9f, 0, -29.2f);
+        public const float From = 14f, Near = 868f, IntroSeconds = 9.3f, FigureAt = 436f, DoorWait = 20f; /// <summary>Where the car stands during the night, with its nose to the gate.</summary>
+        public static readonly Vector3 Turned = new Vector3(-9f, 0, -29.2f);
 
         public readonly NetworkVariable<Trip> Stage = new NetworkVariable<Trip>();
         /// <summary>Who took a suit, one bit each.</summary>
@@ -43,7 +44,7 @@ namespace MonsterSuit
         /// <summary>The radio, and what people read out loud: who says it, what, and for how long.</summary>
         public static event Action<string, string, float> Talk;
 
-        float since, fadeAt = -9f, timer, firstIn, seen = -1; int line; bool gone, turnedVan; AudioSource forest, radio;
+        float since, fadeAt = -9f, timer, firstIn, inDoor, seen = -1; int line; bool gone, turnedVan; AudioSource forest, radio;
 
         static readonly (float at, string text)[] lines =
         {
@@ -111,6 +112,8 @@ namespace MonsterSuit
                 if (door.Locked.Value && inn == need && need > 0) { Geared.Value = 15; Read.Value = true; Active.Value = false; Done.Value = true; Go(Trip.Done); return; }
                 if (door.Locked.Value) { if (Read.Value && (have == need || have > 0 && Time.time - firstIn > 45f)) { door.Locked.Value = false; door.ServerOpen(entry + Vector3.back, 0); timer = 0; } return; }
                 if (door.Shut) door.ServerOpen(entry + Vector3.back, 0); if (inn == 0) { timer = 0; return; } if (inn < need && timer > 60f) { int k = 0; foreach (var p in all) if (!Inside(p.transform.position)) p.ServerMove(inside[k++ % inside.Length].position, 0); timer = 50f; }
+                // Everybody is in, but somebody stands where the door has to close. They get a fair while, and then a push.
+                inDoor = inn == need && !clear ? inDoor + dt : 0; if (inDoor > DoorWait) { inDoor = DoorWait - 5f; foreach (var p in all) if (Mathf.Abs(p.transform.position.z + 21f) < 0.95f) { Debug.Log("[MonsterSuit] " + p.Called + " stood in the staff door and is moved in"); p.ServerMove(inside[p.Number.Value % inside.Length].position, 0); } }
                 if (inn < need || !clear) return; Geared.Value = 15; door.Side.Value = 0; door.Locked.Value = true; SlamRpc(); Active.Value = false; Done.Value = true; Go(Trip.Done);
             }
             else if (!turnedVan && van.IsSpawned && G.State.Value != Phase.Lobby) { turnedVan = true; ServerTurn(); }
@@ -119,7 +122,7 @@ namespace MonsterSuit
         public static bool Inside(Vector3 p) { var r = Map.At(p); return r != null && r.name != "Yard"; }
         void Jump() { if (Stage.Value != Trip.Road) return; var at = Road.At(Near - 22f, Road.Lane, out var turn); van.ServerPlace(at, turn.eulerAngles.y, 9f); van.Mode.Value = Gear.Park; Go(Trip.Yard); }
         /// <summary>While everybody is inside, somebody turns the car around.</summary>
-        void ServerTurn() { van.ServerTake(); van.Mode.Value = Gear.Parked; van.ServerDoors(0); van.ServerLook(false, false, false); van.ServerPlace(turned, 180, 0); }
+        void ServerTurn() { van.ServerTake(); van.Mode.Value = Gear.Parked; van.ServerDoors(0); van.ServerLook(false, false, false); van.ServerPlace(Turned, 180, 0); }
         [Rpc(SendTo.Everyone)] void FadeRpc() => fadeAt = Time.time;
         [Rpc(SendTo.Everyone)] void SlamRpc() { Sfx.At("door_bang", door.Point); Sfx.At("locker_shut", door.Point, 1f, 0.7f); if (PlayerAvatar.Local != null) PlayerAvatar.Local.Jolt(0.8f); }
 

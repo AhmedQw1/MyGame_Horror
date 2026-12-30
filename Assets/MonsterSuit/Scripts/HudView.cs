@@ -30,11 +30,11 @@ namespace MonsterSuit
         public void Close() { GameDirector.Said -= OnSaid; Sfx.Caption -= OnCaption; Arrival.Talk -= OnTalk; Speech.Said -= OnSpeech; Crew.Moved -= OnMoved; }
         /// <summary>Lines of the voices. They are written as far as they were said, so a line that is cut off is cut off here too.</summary>
         readonly List<(Label l, Speech.Line line)> talk = new List<(Label, Speech.Line)>();
-        void OnSpeech(Speech.Line line) { var l = Ui.Text(captions, "", "caption talk"); spoken.Add((l, float.MaxValue)); talk.Add((l, line)); while (spoken.Count > 5) { spoken[0].l.RemoveFromHierarchy(); spoken.RemoveAt(0); } }
+        void OnSpeech(Speech.Line line) { if (!O.captions) return; var l = Ui.Text(captions, "", "caption talk"); spoken.Add((l, float.MaxValue)); talk.Add((l, line)); while (spoken.Count > 5) { spoken[0].l.RemoveFromHierarchy(); spoken.RemoveAt(0); } }
         void Voices() { for (int i = talk.Count - 1; i >= 0; i--) { var (l, line) = talk[i]; l.Put(line.who + ":  " + line.Now); if (!line.Over) continue; talk.RemoveAt(i); for (int k = 0; k < spoken.Count; k++) if (spoken[k].l == l) spoken[k] = (l, Time.time + 1.4f + line.Now.Length * 0.02f); } }
         void OnMoved(string who, bool back) { if (GameDirector.Instance != null) Tip(back ? who + " is back" : who + " dropped out", back ? "With everything they had, at the place where they were." : "What they carried lies where they were. Their place is kept for them."); }
-        /// <summary>What people say is always written down, with or without captions.</summary>
-        void OnTalk(string who, string text, float seconds) { var l = Ui.Text(captions, who + ":  " + text, "caption talk"); spoken.Add((l, Time.time + seconds)); while (spoken.Count > 4) { spoken[0].l.RemoveFromHierarchy(); spoken.RemoveAt(0); } }
+        /// <summary>What people say is written down, unless somebody switched that off. Sounds have their own switch.</summary>
+        void OnTalk(string who, string text, float seconds) { if (!O.captions) return; var l = Ui.Text(captions, who + ":  " + text, "caption talk"); spoken.Add((l, Time.time + seconds)); while (spoken.Count > 4) { spoken[0].l.RemoveFromHierarchy(); spoken.RemoveAt(0); } }
 
         /// <summary>A new night: forget what was shown in the last one.</summary>
         public void Fresh() { told.Clear(); tips.Clear(); tipUntil = callUntil = 0; FreshGoal(); lesson = O.taught ? Ready : 0; lessonDone = false; lit = false; walked = still = looked = 0; lastStep = ""; stuckSince = Time.time; call.Show(false); teach.Show(false); hadStitches = 0; foreach (var s in spoken) s.l.RemoveFromHierarchy(); spoken.Clear(); }
@@ -45,14 +45,14 @@ namespace MonsterSuit
         {
             int cut = s.IndexOf('|'); string kind = cut < 0 ? "" : s.Substring(0, cut), rest = s.Substring(cut + 1); var d = GameDirector.Instance;
             if (kind == "ORDER" && d != null) { var o = d.Order; int n = d.State.Value == Phase.Escape ? 0 : d.Current.Value + 1; string why = ""; foreach (var q in new WorkOrder[] { d.first, d.last }) if (q.title == rest) why = q.Task.Length > 0 ? q.Task : q.reason; foreach (var q in d.others) if (q.title == rest) why = q.Task.Length > 0 ? q.Task : q.reason; bool last = rest == d.last.title; Call(last ? "ALL JOBS DONE" : "JOB " + Math.Max(1, Number(d, rest)) + " OF " + d.Orders.Value, last ? "Get out of here" : rest, why, last ? 9f : 7f); }
-            else if (kind == "CAUGHT") Call("HE HAS CAUGHT", rest, "Go to room 5, the fitting room, and hold " + Keys.Show(Keys.Use) + " on your friend to cut them down.", 7f, true); else if (kind == "LOST") Call("OUT FOR TONIGHT", rest, "No stitches left. One more empty suit walks around now.", seconds); else if (kind == "SHOW") Call("OPTIONAL: THE SHOW", "On stage in " + Mathf.CeilToInt(Show.Call) + " seconds", "Stage, room 16. Wear your suit, stay in your light, stop when the music stops, and crouch at the end. A good show mends one stitch. Or use the time and work.", 9f); else Tip(rest, "");
+            else if (kind == "CAUGHT") Call("HE HAS CAUGHT", rest, "Go to room 5, the fitting room, and hold " + Keys.Show(Keys.Use) + " on your friend to cut them down.", 7f, true); else if (kind == "LOST") Call("OUT FOR TONIGHT", rest, "No stitches left. One more empty suit walks around now.", seconds); else if (kind == "SHOW") Call("OPTIONAL: THE SHOW", "On stage in " + Mathf.CeilToInt(Show.Call) + " seconds", "Stage, room 16. Wear your suit, stay in your light, stop when the music stops, and bow at the end. A good show mends one stitch. Or use the time and work.", 9f); else Tip(rest, "");
         }
         static int Number(GameDirector d, string title) { for (int i = 0; i < d.Orders.Value; i++) if (d.OrderAt(i).title == title) return i + 1; return 1; }
         /// <summary>A large message. While he hunts you it waits, unless it is about that.</summary>
         void Call(string small, string big, string text, float seconds, bool now = false) { if (!now && Chased) { later = (small, big, text, seconds); return; } callSmall.Put(small); callBig.Put(big); callWhy.Put(text); callUntil = Time.time + seconds; call.Show(true); }
         void OnCaption(string text, Vector3? at, bool monster)
         {
-            if (!O.captions || Camera.main == null) return; string from = ""; if (at.HasValue) { var to = Camera.main.transform.InverseTransformPoint(at.Value); if (to.magnitude > 2.5f) from = Mathf.Abs(to.x) > Mathf.Abs(to.z) ? (to.x > 0 ? "  →" : "←  ") : to.z < 0 ? "  (behind you)" : ""; }
+            if (!O.soundCaptions || Camera.main == null) return; string from = ""; if (at.HasValue) { var to = Camera.main.transform.InverseTransformPoint(at.Value); if (to.magnitude > 2.5f) from = Mathf.Abs(to.x) > Mathf.Abs(to.z) ? (to.x > 0 ? "  →" : "←  ") : to.z < 0 ? "  (behind you)" : ""; }
             string s = from.StartsWith("←") ? from + text : text + from; for (int i = 0; i < spoken.Count; i++) if (spoken[i].l.text == s) { spoken[i] = (spoken[i].l, Time.time + 2.6f); return; } var l = Ui.Text(captions, s, monster ? "caption red" : "caption"); spoken.Add((l, Time.time + 2.6f)); while (spoken.Count > 4) { spoken[0].l.RemoveFromHierarchy(); spoken.RemoveAt(0); }
         }
         // ---------- the mark in the corner ----------
@@ -93,10 +93,10 @@ namespace MonsterSuit
             // the eye holes
             Voices(); maskNow = Mathf.MoveTowards(maskNow, (me.Suit.Value || me.Worn != null) && play && me.State.Value == Fate.Free ? 1f : 0f, Time.deltaTime * 4f); mask.style.opacity = maskNow; float breath = Mathf.Sin(Time.time * (1.4f + (1 - me.Air.Value) * 2f)); mask.style.translate = new Translate(me.HandSway.x * -900f, me.HandSway.y * 900f + breath * 5f + (1 - maskNow) * -260f); mask.style.scale = new Scale(Vector2.one * (1f + breath * 0.004f));
             foreach (var e in new[] { job, teach, team, captions, call, prompt, marks, air, struggle, stitches }) e.style.visibility = me.Scared ? Visibility.Hidden : StyleKeyword.Null;
-            if (hidSaid != me.HidAt) { hidSaid = me.HidAt; tips.Clear(); tipUntil = 0; teach.Show(false); if (me.HidWatched) Call("HE SAW YOU GO IN", "Get out", "He is coming to open it.", 3f, true); else Call("HIDDEN", "He did not see you", "He cannot find you in here. Listen, and wait until he has gone.", 3.2f, true); }
+            if (hidSaid != me.HidAt) { hidSaid = me.HidAt; tips.Clear(); tipUntil = 0; teach.Show(false); if (me.HidWatched) Call("HE SAW YOU GO IN", "Get out", "He is coming to open it.", 3f, true); else Call("HIDDEN", "He did not see you", "Listen, and wait.", 3.2f, true); }
             if (me.State.Value != fate && !me.Scared) { fate = me.State.Value; if (fate == Fate.Rail) { tips.Clear(); tipUntil = 0; teach.Show(false); var (a, b) = Reasons[(int)me.Why.Value]; Call("CAUGHT", a, b, 7f, true); } } if (later is { } l8 && !Chased && callUntil <= 0) { later = null; Call(l8.small, l8.big, l8.text, l8.seconds); }
             Line(); Aim(play && !menu && !me.Riding); if (!noGoal) Order((night || coming && trip.Stage.Value == Trip.Out) && !me.Scared && !paperShown && !menu); Sign((night || g.State.Value == Phase.Lobby && !coming) && play && !menu); Sense(night && play && !menu); Stitches(night && play); if (night) Clocks(); Team(); Air(play, night || lesson >= 0 && me.Suit.Value); Hang(); Marks((night || coming) && play && !menu && !paperShown); Cue(night && play && !menu); call.style.visibility = menu || paperShown ? Visibility.Hidden : Visibility.Visible; if (callUntil > 0) { float left = callUntil - Time.time; call.style.opacity = Mathf.Clamp01(left * 1.5f); if (left <= 0) { callUntil = 0; call.Show(false); } }
-            for (int i = spoken.Count - 1; i >= 0; i--) if (Time.time > spoken[i].until) { spoken[i].l.RemoveFromHierarchy(); spoken.RemoveAt(i); } Paper(trip, menu); captions.style.bottom = coming && trip.Stage.Value != Trip.Out ? 300 : teach.style.display != DisplayStyle.None ? 290 : 120; bool film = coming && trip.Stage.Value == Trip.Intro; bars.Show(film); if (film) team.style.visibility = Visibility.Hidden; if (coming) Drive(trip); else if (g.State.Value == Phase.Lobby) Lesson(); else { if (me.State.Value != Fate.Free && tipUntil > 0) { tipUntil = 0; teach.Show(false); } if (lesson >= 0) { lesson = -1; teach.Show(false); if (!O.taught && Session.Instance != null) { O.taught = true; Options.Save(); } joinedAt = -1; } Learn(night && play); Tips(); }
+            for (int i = spoken.Count - 1; i >= 0; i--) if (Time.time > spoken[i].until) { spoken[i].l.RemoveFromHierarchy(); spoken.RemoveAt(i); } Paper(trip, menu); captions.style.bottom = coming && trip.Stage.Value != Trip.Out ? 300 : teach.style.display != DisplayStyle.None ? 290 : 120; bool film = coming && trip.Stage.Value == Trip.Intro; bars.Show(film); if (film) team.style.visibility = Visibility.Hidden; if (coming) Drive(trip); else if (g.State.Value == Phase.Lobby) Lesson(); else { if (me.State.Value != Fate.Free && tipUntil > 0) { tipUntil = 0; teach.Show(false); } if (lesson >= 0) { if (Clock() is { } c && c.By.Value == me.NetworkObjectId) Taught(); /* whoever starts the shift has decided to skip the rest */ lesson = -1; teach.Show(false); if (me.Learning.Value) me.Learning.Value = false; joinedAt = -1; } Learn(night && play); Tips(); }
         }
 
         /// <summary>The job itself, as a real sheet of paper in front of your eyes.</summary>
@@ -163,7 +163,7 @@ namespace MonsterSuit
 
         void Hang()
         {
-            bool on = me.State.Value == Fate.Hook && !me.Scared && me.Black < 0.6f, watching = !me.InPlay; struggle.Show(on || watching); if (watching) { struggleText.Put((me.State.Value == Fate.Safe ? "You got out. " : "You are out for tonight. ") + (me.Watched != null ? "You watch " + me.Watched.Called + (PlayerAvatar.Players.FindAll(q => q != me && q.InPlay).Count > 1 ? ".  " + Keys.Show(Keys.Use) + ": next friend" : "") : "")); return; } if (!on) return;
+            bool on = me.State.Value == Fate.Hook && !me.Scared && me.Black < 0.6f, watching = !me.InPlay; struggle.Show(on || watching); if (watching) { struggleText.Put((me.State.Value == Fate.Safe ? "You got out. " : "You are out for tonight. ") + (g.Holding.Value > 0 ? "A friend dropped out. The night waits for them: " + g.Holding.Value : me.Watched != null ? "You watch " + me.Watched.Called + (PlayerAvatar.Players.FindAll(q => q != me && q.InPlay).Count > 1 ? ".  " + Keys.Show(Keys.Use) + ": next friend" : "") : "")); return; } if (!on) return;
             int left = me.Left; bool friends = PlayerAvatar.Players.FindAll(q => q != me && q.State.Value == Fate.Free).Count > 0; string end = left <= 1 ? "This is your last stitch. If you tear it, you are out for tonight." : "That tears 1 of your " + left + " stitches. At zero you are out."; struggleText.Put((Keys.Pad ? "Move the left stick from side to side" : "Press " + Keys.Show(Keys.Move, 3) + " and " + Keys.Show(Keys.Move, 4) + " quickly") + " to break free\n" + end + (friends ? "\nOr wait. A friend can cut you down, and that costs nothing." : "")); struggleText.style.unityTextAlign = TextAnchor.MiddleCenter; ring.Set(me.Struggle);
         }
 
@@ -176,17 +176,22 @@ namespace MonsterSuit
                 spots[i].box.Show(show); spots[i].text.Show(show); if (!show) continue; spots[i].box.style.left = at.x; spots[i].box.style.top = at.y; spots[i].text.style.left = at.x; spots[i].text.style.top = at.y + 14; float d = Vector3.Distance(me.transform.position, places[i]); float up = places[i].y - me.transform.position.y; spots[i].text.Put(Mathf.RoundToInt(d) + " m" + (up > 2.4f ? ", upstairs" : up < -1.6f ? ", downstairs" : ""));
             }
         }
-        Vector3 ClockAt() { foreach (var i in Interactable.Everything) if (i is TimeClock c) return c.Point; return Vector3.zero; }
+        static TimeClock Clock() { foreach (var i in Interactable.Everything) if (i is TimeClock c) return c; return null; }
+        static Vector3 ClockAt() => Clock() is { } c ? c.Point : Vector3.zero;
 
         // ---------- learning ----------
 
         void Say(string title, string text) { teachTitle.Put(title); teachText.Put(text); teachText.Show(text.Length > 0); teach.Show(true); }
 
+        /// <summary>You finished the lesson, or skipped it yourself. A friend who starts the shift does not count: then it comes again on your next night.</summary>
+        static void Taught() { if (O.taught) return; O.taught = true; Options.Save(); }
+        double askedAt = -99;
         /// <summary>The lesson in the break room. Every step ends when you have done it.</summary>
         void Lesson()
         {
-            float dt = Time.deltaTime; float moved = Vector3.Distance(me.transform.position, lastAt); lastAt = me.transform.position; if (moved > 1f) moved = 0; string suit = Keys.Show(Keys.Suit);
-            string use = Keys.Show(Keys.Use); if (me.Torch.Value) lit = true; if (lesson == 1 && lit) lesson = 2;
+            if (lesson < 0) return; /* not begun yet, or over */ float dt = Time.deltaTime; float moved = Vector3.Distance(me.transform.position, lastAt); lastAt = me.transform.position; if (moved > 1f) moved = 0; string suit = Keys.Show(Keys.Suit);
+            string use = Keys.Show(Keys.Use); bool learns = lesson < Ready; if (me.Learning.Value != learns) me.Learning.Value = learns; var clock = Clock(); if (clock != null && clock.Asked.Value != askedAt) { askedAt = clock.Asked.Value; if (learns && clock.Sure) Call("YOUR FRIENDS ARE READY", "They want to start", "Finish the lesson, or hold your card in the time clock to skip it.", 5f); }
+            if (me.Torch.Value) lit = true; if (lesson == 1 && lit) lesson = 2;
             switch (lesson)
             {
                 // One thing at a time. Whoever knows it can go straight to the clock.
@@ -197,7 +202,7 @@ namespace MonsterSuit
                 case 4: still = moved < 0.004f ? still + dt : 0; Say("Now stand completely still", "Suit on and standing still: he believes you. Move while he looks, and he knows."); ring.Set(Mathf.Clamp01(still / 2.5f)); if (!me.Suit.Value) lesson = 3; else if (still > 2.5f) { lesson++; looked = 0; } break;
                 case 5: looked += dt; Say("Watch your air", "The line below is your air. When it is empty you cough, and he hears you."); if (looked > 5f || !me.Suit.Value) lesson++; break;
                 case 6: Say("Hold " + suit + " to take the suit off", "You need free hands to work. Your air comes back outside of the suit."); if (!me.Suit.Value) lesson++; break;
-                default: Say("Put your card into the time clock: hold " + use, PlayerAvatar.Players.Count >= Crew.Me.State.mates.Count ? "Then the shift starts. A map of the factory hangs on the wall." : "Wait for your friends first. " + PlayerAvatar.Players.Count + " of " + Crew.Me.State.mates.Count + " are here."); break;
+                default: Taught(); string slow = TimeClock.Learning(me); Say("Put your card into the time clock: hold " + use, slow.Length > 0 ? "Still in the first lesson: " + slow + ". Hold a second time to start anyway." : PlayerAvatar.Players.Count >= Crew.Me.State.mates.Count ? "Then the shift starts. A map of the factory hangs on the wall." : "Wait for your friends first. " + PlayerAvatar.Players.Count + " of " + Crew.Me.State.mates.Count + " are here."); break;
             }
         }
         /// <summary>The lesson is over and only the clock is left.</summary>
