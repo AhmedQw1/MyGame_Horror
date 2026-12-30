@@ -78,6 +78,9 @@ namespace MonsterSuit
                 case "mark": File.WriteAllText(Shared(A(1)), "x"); break;
                 case "shot": Picture(A(1)); yield return new WaitForSecondsRealtime(0.4f); break;
                 case "page": Screens.Instance.ShowForPicture(A(1)); yield return new WaitForSecondsRealtime(0.6f); break;
+                case "jump": if (Arrival.Instance != null) Arrival.Instance.Invoke("Jump", 0f); break;
+                case "words": Log("WORDS " + Screens.Instance.Words()); break;
+                case "out": foreach (var p in PlayerAvatar.Players) if (p.Number.Value == Whole(A(1), 0)) p.State.Value = Fate.Out; break;
                 case "dump": Log("STATE " + State(true)); break;
                 case "crew": { string s = ""; foreach (var m in Crew.Me.State.mates) s += " " + m.number + ":" + m.Called + "/" + m.color + "/" + m.stay + (m.ready ? "/ready" : "") + "/" + m.line + "/" + m.ping + "ms"; Log("CREW " + Crew.Me.State.phase + " cap " + Crew.Me.State.cap + s); break; }
                 case "again": g.ServerAgain(); yield return null; break;

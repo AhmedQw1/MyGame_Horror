@@ -41,10 +41,20 @@ namespace MonsterSuit
         }
         [Rpc(SendTo.Everyone)] void HushRpc() { cardUntil = Time.time + 0.7f; Sfx.At("hush_film", talk.position); Sfx.At("hush_film", deck.position, 0.8f); }
 
+        public override string Task => "Find three film reels and show them. Count how often he says HUSH: that is the code of the safe.";
+        public override void Next(PlayerAvatar me, Todo s)
+        {
+            string use = Keys.Show(Keys.Use); const string code = "First number: reel 1. Second: reel 2. Third: reel 3."; if (Heard.Value == 7) { s.Do("Open the safe with the three numbers", code + " Each one is how often he said HUSH. Not sure? Show the reel again.", "safe", "opens the safe").In("Office"); return; }
+            if (Playing.Value > 0) { s.Do("Count how often he says HUSH", "This is reel " + Playing.Value + ", so it is number " + Playing.Value + " of the code. Remember it.", "projector", "watches reel " + Playing.Value).In("Booth"); return; }
+            var next = NextTape(me); if (next != null) { s.Do("Show reel " + next.variant + " in the projector", "Hold " + use + " at the projector. Then count how often he says HUSH.", "projector", "carries reel " + next.variant).In("Booth"); return; }
+            var open = new List<int>(); int have = 0; for (int i = 0; i < 3; i++) if ((Heard.Value >> i & 1) != 0) have++; else foreach (var t in tapes) if (t.variant == i + 1) { if (t.Holder.Value == ulong.MaxValue && !t.Gone.Value) open.Add(i); else have++; } int k = Todo.Share(open, me);
+            if (k < 0) { s.Do("Meet your friends at the projector", "They carry the last reels. Count how often he says HUSH.", "projector", "goes to the projector").In("Booth"); return; } Item tape = null; foreach (var t in tapes) if (t.variant == k + 1) tape = t;
+            s.Do("Find film reel " + (k + 1) + "  (" + Mathf.Min(3, have + 1) + " of 3)", "A flat, round metal reel. It glows a little.", "reel", "looks for reel " + (k + 1)).Search(tape.transform.position, places, k + 17);
+        }
         public override void Lines(List<Line> l)
         {
             int have = 0; foreach (var t in tapes) if (t.Holder.Value != ulong.MaxValue) have++; int heard = 0; for (int i = 0; i < 3; i++) if ((Heard.Value >> i & 1) != 0) heard++;
-            l.Add(new Line("Find the film reels  " + Mathf.Max(have, heard) + " of 3", have >= 3 || heard >= 3)); l.Add(new Line("Show them in the projection booth and count how often he says hush  " + heard + " of 3", heard >= 3)); l.Add(new Line("Reel 1, 2 and 3 are the code of the safe in his office", Done.Value));
+            l.Add(new Line("Find the film reels  " + Mathf.Max(have, heard) + " of 3", have >= 3 || heard >= 3)); l.Add(new Line("Show them in the projector and count how often he says HUSH  " + heard + " of 3", heard >= 3)); l.Add(new Line("Open the safe. Reel 1, 2 and 3 are its three numbers", Done.Value));
         }
         public override void Places(List<Vector3> into) { if (Heard.Value == 7) { into.Add(safe.position); return; } var me = PlayerAvatar.Local; if (me != null && me.Has(ItemKind.Tape) != null && NextTape(me) != null) { into.Add(deck.position); return; } foreach (var t in tapes) if (t.Holder.Value == ulong.MaxValue && !t.Gone.Value) into.Add(t.transform.position); }
         Item NextTape(PlayerAvatar who) { Item any = null; foreach (var t in tapes) if (t.Holder.Value == who.NetworkObjectId) { if ((Heard.Value >> (t.variant - 1) & 1) == 0 && (any == null || t.variant < any.variant)) any = t; } return any; }
@@ -54,12 +64,12 @@ namespace MonsterSuit
             if (id < 3) return "Turn dial " + (id + 1); if (id == 5) return "Try the handle"; if (Playing.Value > 0) return null; var next = NextTape(who); if (next != null) return "Show reel " + next.variant; for (int i = 0; i < 3; i++) if (who.Has(ItemKind.Tape, i + 1) != null) return "Show reel " + Again(who) + " again"; return "Show a film";
         }
         int again; int Again(PlayerAvatar who) { for (int k = 1; k <= 3; k++) { int v = (again + k - 1) % 3 + 1; if (who.Has(ItemKind.Tape, v) != null) return v; } return 1; }
-        public override string JobBlocked(int id, PlayerAvatar who) => id >= 10 && who.Has(ItemKind.Tape) == null ? "You have no reel" : null;
+        public override string JobBlocked(int id, PlayerAvatar who) => id >= 10 && who.Has(ItemKind.Tape) == null ? "This needs one of the three film reels" : null;
         public override float JobTime(int id) => id == 5 ? 1f : id >= 10 ? 0.6f : 0f;
         public override void JobUse(int id, PlayerAvatar who)
         {
             if (id < 3) { int d = (Digit(Dial.Value, id) + 1) % 10; Dial.Value = Dial.Value & ~(15 << (id * 4)) | d << (id * 4); SoundRpc("dial", dials[id].position, 1f); return; }
-            if (id == 5) { if (Dial.Value == Code.Value) { SoundRpc("safe_open", safe.position, 1f); Finish(); } else { SoundRpc("safe_no", safe.position, 1f); G.ServerNoise(safe.position, 20f); } return; }
+            if (id == 5) { if (Dial.Value == Code.Value) { SoundRpc("safe_open", safe.position, 1f); Finish(); } else { SoundRpc("safe_no", safe.position, 1f); G.ServerNoise(safe.position, 20f); G.ServerSay("Wrong code. Show a reel again if you are not sure."); } return; }
             var t = NextTape(who); int v = t != null ? t.variant : Again(who); again = v; Playing.Value = v; playFor = 0; knocked = 0; nextKnock = 4.2f; SoundRpc("tape_in", deck.position, 1f);
         }
         public override int NextJob(PlayerAvatar who, int rank)

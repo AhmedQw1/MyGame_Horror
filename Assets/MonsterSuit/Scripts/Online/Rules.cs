@@ -55,9 +55,9 @@ namespace MonsterSuit
 
         /// <summary>Easy always helps, Hard never does. On Normal everybody decides that in the settings.</summary>
         public static bool Helps(Level l, bool wanted) => l == Level.Calm || l == Level.Normal && wanted;
-        /// <summary>Whether you get hints tonight: the next step on the screen, the marks that show the way, and the small print of the work order.</summary>
+        /// <summary>Whether you get hints tonight: tips the second time as well, reminders, and a mark when the crew is lost. The goal, the work order, the map and the first warning of each kind are there on every level.</summary>
         public static bool Help => Helps(Crew.Me != null ? Crew.Me.State.level : Level.Normal, Options.Now.help);
         public static string Name(Level l) => l == Level.Calm ? "Easy" : l == Level.Hard ? "Hard" : "Normal";
-        public static string About(Level l) => l == Level.Calm ? "Three orders, a longer night, and you can tear loose three times. He is slower to notice, and hints show you the way." : l == Level.Hard ? "Five orders, less time, and you can tear loose only once. He notices faster and comes back sooner. No hints." : "Four orders. You can tear loose twice. The way it is meant to be. Hints are off until you switch them on in the settings.";
+        public static string About(Level l) => l == Level.Calm ? "Best for a first night. Three jobs, more time, four stitches. He notices you later, and hints help you." : l == Level.Hard ? "For crews who know the factory. Five jobs, less time, two stitches. He notices you sooner. Goals, but no hints." : "The way it is meant to be. Four jobs, three stitches. Hints are on. You can switch them off in the settings.";
     }
 }

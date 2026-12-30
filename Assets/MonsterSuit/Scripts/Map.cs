@@ -63,6 +63,15 @@ namespace MonsterSuit
             foreach (var r in rooms) { if (!r.Has(p)) continue; int k = (r.open ? 0 : 2) + (p.y > r.y - 0.02f && p.y < r.y + r.h + 0.02f ? 1 : 0); if (k > most || k == most && r.y > best.y) { best = r; most = k; } }
             return best;
         }
+        /// <summary>The numbers on the door signs of the first map.</summary>
+        static readonly Dictionary<string, int> numbers = new Dictionary<string, int> { { "Hall", 1 }, { "Break", 2 }, { "Wash", 3 }, { "Store", 4 }, { "Fitting", 5 }, { "Dye", 6 }, { "Boiler", 7 }, { "Pattern", 8 }, { "Dock", 9 }, { "Office", 10 }, { "Records", 11 }, { "Foyer", 12 }, { "Theater", 14 }, { "Backstage", 15 }, { "Stage", 16 }, { "Heads", 17 }, { "Laundry", 18 }, { "Booth", 19 }, { "Cloak", 20 }, { "Machines", 21 }, { "Scrap", 22 }, { "Floats", 23 } };
+        static readonly Dictionary<string, string> ways = new Dictionary<string, string> { { "Office", "Upstairs. The stairs are in the sewing hall (1)" }, { "Records", "Upstairs. The stairs are in the sewing hall (1)" }, { "Booth", "Upstairs, through the records (11)" }, { "Film", "Upstairs, through the records (11)" }, { "Machines", "Downstairs. The stairs are backstage (15)" }, { "Scrap", "Outside. The door is in the laundry (18)" }, { "Floats", "Outside. The door is in the heads department (17)" } };
+        /// <summary>The number on the sign over the door, or 0 for a room that has none.</summary>
+        public static int No(string room) => plan == null && room != null && numbers.TryGetValue(room, out int n) ? n : 0;
+        /// <summary>Exactly what stands on the door sign: "5  Fitting room".</summary>
+        public static string Label(string room) { var r = Get(room); if (r == null) return ""; int n = No(room); return n > 0 ? n + "  " + r.title : r.title; }
+        /// <summary>How to get to a room that is not on the ground floor.</summary>
+        public static string Way(string room) => plan == null && room != null && ways.TryGetValue(room, out var s) ? s : "";
         public static Room Get(string name) { foreach (var r in rooms) if (r.name == name) return r; return null; }
         public static string Title(Vector3 p) { var r = At(p); return r != null ? r.title : ""; }
 

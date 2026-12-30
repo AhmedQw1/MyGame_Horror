@@ -23,26 +23,35 @@ namespace MonsterSuit
         void Update()
         {
             if (!IsSpawned) return; level = Mathf.MoveTowards(level, Parts.Value / 3f, Time.deltaTime * 0.6f); liquid.transform.localPosition = new Vector3(0, Mathf.Lerp(0.12f, 0.72f, level), 0); liquid.enabled = level > 0.02f; shown = Color.Lerp(shown, Blend(Mix.Value, Parts.Value), Time.deltaTime * 2f); block ??= new MaterialPropertyBlock(); block.SetColor("_BaseColor", shown); liquid.SetPropertyBlock(block);
-            for (int i = 0; i < 4; i++) { spin[i] = Mathf.MoveTowards(spin[i], 0, Time.deltaTime * 260f); wheels[i].localRotation = Quaternion.Euler(0, 0, spin[i]); marksNames[i].Text = Options.Now.dyeNames ? Names[i] : "NO " + (i + 1); }
+            for (int i = 0; i < 4; i++) { spin[i] = Mathf.MoveTowards(spin[i], 0, Time.deltaTime * 260f); wheels[i].localRotation = Quaternion.Euler(0, 0, spin[i]); marksNames[i].Text = Options.Now.dyeNames ? Names[i].ToUpperInvariant() : "NO " + (i + 1); }
             if (Curtain.Instance != null) Curtain.Instance.dye = Done.Value ? Swatch : Active.Value ? Curtain.Gray : (Color?)null;
         }
 
+        public override string Task => "The curtain needs a new color. Mix three parts of dye in the tub, as the work order says.";
+        string Tub() { string t = ""; for (int c = 0; c < 4; c++) { int n = Count(Mix.Value, Parts.Value, c); if (n > 0) t += (t.Length > 0 ? ", " : "") + n + " " + Names[c]; } return t.Length > 0 ? t : "nothing"; }
+        string Wanted() { string t = ""; for (int c = 0; c < 4; c++) { int n = Count(Recipe.Value, 3, c); if (n > 0) t += (t.Length > 0 ? ", " : "") + n + " " + Names[c]; } return t; }
+        public override void Next(PlayerAvatar me, Todo s)
+        {
+            string use = Keys.Show(Keys.Use), mix = "You need " + Wanted() + ". In the tub: " + Tub() + "."; if (Parts.Value >= 3) { s.Do("Check the mix, then dye the curtain", mix + " Hold " + use + " at the tub to dye, or at the drain to empty it.", "tub", "goes to the tub").At(tub.position); return; }
+            var open = new List<int>(); for (int c = 0; c < 4; c++) if (Count(Mix.Value, Parts.Value, c) < Count(Recipe.Value, 3, c)) open.Add(c); if (open.Count == 0) { s.Do("Empty the tub and mix again", mix + " Hold " + use + " at the drain.", "tub", "goes to the tub").At(tub.position); return; }
+            int k = open[Todo.Rank(me) % open.Count]; s.Do("Open the " + Names[k] + " valve  (" + (Parts.Value + 1) + " of 3 parts)", mix + " Follow the " + Names[k] + " pipe to its valve and hold " + use + ".", "valve", "goes to the " + Names[k] + " valve").At(wheels[k].position);
+        }
         public override void Lines(List<Line> l)
         {
-            for (int c = 0; c < 4; c++) { int need = Count(Recipe.Value, 3, c); if (need > 0) l.Add(new Line(need + (need == 1 ? " part " : " parts ") + Names[c] + "  (follow the " + Names[c] + " pipe)", Count(Mix.Value, Parts.Value, c) >= need)); }
-            l.Add(new Line("Dye the curtain in the tub", Done.Value)); if (Parts.Value > 0 && !Done.Value) l.Add(new Line("In the tub now: " + Parts.Value + " of 3 parts", false));
+            for (int c = 0; c < 4; c++) { int need = Count(Recipe.Value, 3, c); if (need > 0) l.Add(new Line("Let " + need + (need == 1 ? " part " : " parts ") + Names[c] + " into the tub", Count(Mix.Value, Parts.Value, c) >= need)); }
+            l.Add(new Line("Dye the curtain at the tub", Done.Value)); if (Parts.Value > 0 && !Done.Value) l.Add(new Line("In the tub now: " + Tub(), false));
         }
         public override void Places(List<Vector3> into) { if (Parts.Value >= 3) { into.Add(tub.position); return; } for (int c = 0; c < 4; c++) if (Count(Mix.Value, Parts.Value, c) < Count(Recipe.Value, 3, c)) into.Add(wheels[c].position); }
         // 0 to 3 the valves, 5 the tub, 6 the drain
         public override string JobPrompt(int id, PlayerAvatar who) => id < 4 ? "Let in " + Names[id] : id == 5 ? "Dye the curtain" : Parts.Value > 0 ? "Drain the tub" : null;
-        public override string JobBlocked(int id, PlayerAvatar who) => id < 4 ? (Parts.Value >= 3 ? "The tub is full" : null) : id == 5 && Parts.Value < 3 ? "It needs three parts of dye" : null;
+        public override string JobBlocked(int id, PlayerAvatar who) => id < 4 ? (Parts.Value >= 3 ? "The tub is full: " + Tub() : null) : id == 5 && Parts.Value < 3 ? "The tub needs three parts of dye first" : null;
         public override float JobTime(int id) => id < 4 ? 1.6f : id == 5 ? 1.4f : 1.2f;
         public override void JobUse(int id, PlayerAvatar who)
         {
             if (id < 4) { if (Parts.Value >= 3) return; Mix.Value |= id << (Parts.Value * 2); Parts.Value++; TurnRpc(id); SoundRpc("valve", wheels[id].position, 1f); G.ServerNoise(wheels[id].position, 8f); return; }
             if (id == 5 && Right) { SoundRpc("steam", tub.position, 1f); SteamRpc(); Finish(); return; }
             bool wrong = id == 5; int paint = Loudest(); Mix.Value = 0; Parts.Value = 0; SoundRpc(wrong ? "splash" : "drain", tub.position, 1f); G.ServerNoise(tub.position, wrong ? 30f : 14f); if (!wrong) return;
-            BurstRpc(paint); G.ServerSay("Wrong color. Now it is on you."); foreach (var p in PlayerAvatar.Players) if (!p.Gone && p.HiddenIn == null && Vector3.Distance(p.transform.position, new Vector3(tub.position.x, p.transform.position.y, tub.position.z)) < 5f && Mathf.Abs(p.transform.position.y) < 1.5f) p.Stain.Value = (byte)(paint + 1);
+            BurstRpc(paint); G.ServerSay("Wrong mix. The tub is empty now, start again."); foreach (var p in PlayerAvatar.Players) if (!p.Gone && p.HiddenIn == null && Vector3.Distance(p.transform.position, new Vector3(tub.position.x, p.transform.position.y, tub.position.z)) < 5f && Mathf.Abs(p.transform.position.y) < 1.5f) p.Stain.Value = (byte)(paint + 1);
         }
         int Loudest() { int best = 0, most = 0; for (int c = 3; c >= 0; c--) { int n = Count(Mix.Value, Parts.Value, c); if (n > most) { most = n; best = c; } } return best; }
         [Rpc(SendTo.Everyone)] void TurnRpc(int id) => spin[id] = 360f;

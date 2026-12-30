@@ -30,7 +30,21 @@ namespace MonsterSuit
         }
         public void ServerBowed() => Finish();
 
-        public override void Lines(List<Line> l) { for (int i = 0; i < 3; i++) l.Add(new Line(new[] { "Head: ", "Fur: ", "Claws: " }[i] + NameOf(i), (Laid.Value >> i & 1) != 0)); l.Add(new Line("Sew it together in the fitting room" + (Sewn.Value > 0 && !Up.Value ? "  " + Mathf.RoundToInt(Sewn.Value * 100) + "%" : ""), Up.Value)); l.Add(new Line("Lead it by the hand to its mark on the stage", Done.Value)); if (Up.Value && !Done.Value) l.Add(new Line("It stops when you run", false)); }
+        public override string Task => "Find the head, fur and claws of one suit, sew them together, and lead it to the stage.";
+        public override void Next(PlayerAvatar me, Todo s)
+        {
+            string use = Keys.Show(Keys.Use); if (Up.Value)
+            {
+                if (suit.Doing.Value > 2) { s.Do("Watch it bow", "It has found its place.", "suit", "watches").In("Stage"); return; } var led = suit.Doing.Value == 2 ? suit.Led : null;
+                if (led == me) s.Do("Lead the suit to its mark on the stage", "Walk. When you run, it stops.", "mark", "leads the new suit").In("Stage"); else if (led != null) { s.Guard(led, "leads the new suit by the hand", "suit").In("Stage"); } else s.Do("Take the new suit by the hand", "It stands and waits. Hold " + use + " at it. Your own suit has to be off.", "suit", "goes to the new suit").At(suit.transform.position); return;
+            }
+            if (Laid.Value == 7) { if (Running.Value && !me.Busy.Value && Todo.Rank(me) > 0) s.Do("Keep watch at the sewing table", "The machine is loud and he can hear it.", "sewing", "keeps watch"); else s.Do("Sew the parts together", "Hold " + use + " at the table. It is loud. You can stop and go on later.", "sewing", "sews"); if (Sewn.Value > 0) s.live = "(" + Mathf.RoundToInt(Sewn.Value * 100) + "%)"; s.In("Fitting"); return; }
+            for (int i = 0; i < 3; i++) if ((Laid.Value >> i & 1) == 0 && me.Has((ItemKind)(i + 1), WantOf(i)) != null) { s.Do("Lay " + NameOf(i) + " on the sewing table", "Hold " + use + " at the table with the machine.", "sewing", "carries " + NameOf(i)).In("Fitting"); return; }
+            var open = new List<int>(); for (int i = 0; i < 3; i++) if ((Laid.Value >> i & 1) == 0 && Part(i) is { } p && p.Holder.Value == ulong.MaxValue) open.Add(i); int k = Todo.Share(open, me); if (k < 0) { s.Do("Meet your friends at the sewing table", "They carry the last parts.", "sewing", "goes to the sewing table").In("Fitting"); return; }
+            int laid = 0; for (int i = 0; i < 3; i++) laid += Laid.Value >> i & 1; s.Do("Find " + NameOf(k) + "  (" + (laid + 1) + " of 3)", "There are wrong ones too. Look at it and read its name before you take it.", (k == 0 ? "head" : k == 1 ? "fur" : "claws") + WantOf(k), "looks for " + NameOf(k)).Search(Part(k).transform.position, places, k + 5);
+        }
+        Item Part(int kind) { foreach (var p in parts) if (KindOf(p) == kind && p.variant == WantOf(kind)) return p; return null; }
+        public override void Lines(List<Line> l) { for (int i = 0; i < 3; i++) l.Add(new Line("Find " + NameOf(i) + " and lay it on the sewing table", (Laid.Value >> i & 1) != 0)); l.Add(new Line("Sew the parts together" + (Sewn.Value > 0 && !Up.Value ? "  " + Mathf.RoundToInt(Sewn.Value * 100) + "%" : ""), Up.Value)); l.Add(new Line("Lead it by the hand to its mark on the stage", Done.Value)); if (Up.Value && !Done.Value) l.Add(new Line("Do not run, or it stops", false)); }
         public override void Places(List<Vector3> into)
         {
             var me = PlayerAvatar.Local; if (Up.Value) { if (suit.Doing.Value == 2) into.Add(suit.mark.position); else if (suit.Doing.Value == 1) into.Add(suit.Point); return; }
@@ -42,7 +56,7 @@ namespace MonsterSuit
         public override float JobProgress(int id) => Sewn.Value;
         public override float JobTime(int id) => 0.7f;
         Item Fits(PlayerAvatar who) { for (int i = 0; i < 3; i++) if ((Laid.Value >> i & 1) == 0) { var p = who.Has((ItemKind)(i + 1), WantOf(i)); if (p != null) return p; } return null; }
-        public override string JobBlocked(int id, PlayerAvatar who) => Laid.Value == 7 ? (Running.Value && at != who && IsServer ? "Someone is sewing" : null) : Fits(who) != null ? null : who.Has(ItemKind.Head) != null || who.Has(ItemKind.Hide) != null || who.Has(ItemKind.Claws) != null ? "That is not on the order. " + Keys.Show(Keys.Drop) + " puts it down" : "You have no part for this suit";
+        public override string JobBlocked(int id, PlayerAvatar who) => Laid.Value == 7 ? (Running.Value && at != who && IsServer ? "Someone is sewing" : null) : Fits(who) != null ? null : who.Has(ItemKind.Head) != null || who.Has(ItemKind.Hide) != null || who.Has(ItemKind.Claws) != null ? "This part is not on your work order. " + Keys.Show(Keys.Drop) + " puts it down" : "This needs the head, fur and claws from your work order";
         public override void JobUse(int id, PlayerAvatar who) { var p = Fits(who); if (p == null) return; Laid.Value |= 1 << KindOf(p); p.ServerRemove(); SoundRpc("cloth", table.position, 1f); }
         public override void JobHold(int id, PlayerAvatar who, bool on) { if (Laid.Value != 7 || Up.Value) return; if (on && !Running.Value) { at = who; Running.Value = true; noise = 0.3f; } else if (!on && at == who) { Running.Value = false; at = null; } }
         public override int NextJob(PlayerAvatar who, int rank) => Laid.Value != 7 ? -1 : rank > 0 ? -2 : Up.Value ? suit.Doing.Value > 2 ? -3 : -1 : 0;

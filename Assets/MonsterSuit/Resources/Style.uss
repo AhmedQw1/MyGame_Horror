@@ -93,7 +93,7 @@ Label { margin: 0; padding: 0; white-space: normal; }
 .pick .arrow:focus { color: var(--bone); background-color: rgba(233, 226, 210, 0.18); }
 .pickhelp { font-size: 22px; color: var(--dim); margin-top: 8px; min-height: 56px; }
 .mappic { height: 240px; flex-shrink: 1; margin-bottom: 12px; justify-content: flex-end; -unity-background-scale-mode: scale-and-crop; background-color: #15120f; }
-.maptitle { font-size: 48px; padding: 6px 20px; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); text-shadow: 0 2px 10px black; background-color: rgba(9, 8, 7, 0.5); }
+.maptitle { font-size: 48px; padding: 6px 20px; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); text-shadow: 0 2px 10px black; background-color: rgba(9, 8, 7, 0.68); }
 .codebox { align-items: flex-end; }
 .code { font-size: 72px; letter-spacing: 10px; -unity-font-definition: resource("Fonts/CourierPrime-Bold"); margin-bottom: -8px; }
 .chip { width: 34px; height: 34px; margin: 0 6px 0 0; padding: 0; border-width: 3px; border-color: rgba(0, 0, 0, 0); border-radius: 17px; }
@@ -118,9 +118,25 @@ Label { margin: 0; padding: 0; white-space: normal; }
 .cap { min-width: 42px; height: 42px; padding: 0 11px; margin-right: 14px; background-color: rgba(12, 11, 10, 0.72); border-width: 2px; border-color: rgba(233, 226, 210, 0.75); border-radius: 6px; -unity-text-align: middle-center; font-size: 25px; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); color: var(--bone); }
 .prtext { font-size: 31px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9); }
 .why { font-size: 27px; color: #ff9a86; text-shadow: 0 2px 6px black; margin-top: -6px; padding: 14px 80px; background-image: resource("Pictures/Band"); -unity-background-scale-mode: stretch-to-fill; }
-.job { position: absolute; left: 56px; top: 46px; width: 620px; }
+.job { position: absolute; left: 40px; top: 36px; width: 640px; padding: 12px 18px 14px 18px; background-color: rgba(9, 8, 7, 0.68); }
 .jobtitle { font-size: 25px; color: #f3b676; letter-spacing: 2px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9); }
-.jobstep { font-size: 31px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95); }
+.jobstep { font-size: 36px; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95); }
+.jobdone { font-size: 27px; color: #ffd28f; margin-bottom: 4px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95); }
+.jobplace { flex-direction: row; align-items: center; margin-top: 4px; }
+.plate { min-width: 38px; height: 34px; padding: 0 8px; margin-right: 12px; -unity-text-align: middle-center; font-size: 26px; color: #efe3c2; background-color: #1d3b34; border-width: 2px; border-color: #efe3c2; border-radius: 2px; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); }
+.jobroom { flex-shrink: 1; font-size: 29px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95); }
+.jobway { font-size: 24px; color: rgba(233, 226, 210, 0.85); margin-top: 2px; text-shadow: 0 1px 5px black; }
+.jobhow { font-size: 25px; color: rgba(233, 226, 210, 0.9); margin-top: 8px; padding: 2px 14px; border-left-width: 3px; border-left-color: #d2402f; }
+.jobnote { font-size: 26px; color: #ffb49f; margin-top: 6px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); text-shadow: 0 1px 5px black; }
+.roomsign { position: absolute; left: 0; right: 0; top: 86px; align-items: center; }
+.roomplate { flex-direction: row; align-items: center; padding: 6px 22px; background-color: rgba(29, 59, 52, 0.94); border-width: 3px; border-color: #e6dcc0; }
+.roomno { font-size: 52px; color: #efe3c2; margin-right: 18px; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); }
+.roomname { font-size: 36px; color: #efe3c2; letter-spacing: 1px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); }
+.sense { position: absolute; left: 0; right: 0; bottom: 252px; align-items: center; }
+.sensebig { font-size: 38px; letter-spacing: 3px; padding: 2px 26px; background-color: rgba(0, 0, 0, 0.82); -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); }
+.sensebig.red { color: #ff8a74; border-left-width: 5px; border-right-width: 5px; border-color: #d2402f; }
+.sensesmall { font-size: 27px; padding: 1px 18px; background-color: rgba(0, 0, 0, 0.62); -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); }
+.stitchtext { position: absolute; bottom: 56px; font-size: 27px; text-shadow: 0 1px 5px black; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); }
 .jobkey { flex-direction: row; align-items: center; margin-top: 8px; }
 .jobkey .cap { height: 32px; min-width: 32px; font-size: 19px; border-width: 1px; margin-right: 10px; }
 .team { position: absolute; right: 56px; top: 46px; align-items: flex-end; }
@@ -134,7 +150,7 @@ Label { margin: 0; padding: 0; white-space: normal; }
 .call { position: absolute; left: 6%; right: 6%; top: 17%; padding: 70px 0; align-items: center; background-image: resource("Pictures/Band"); -unity-background-scale-mode: stretch-to-fill; }
 .callsmall { font-size: 28px; color: #f3b676; letter-spacing: 4px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); text-shadow: 0 2px 8px black; }
 .callbig { font-size: 82px; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); text-shadow: 0 3px 14px black; }
-.callwhy { font-size: 29px; color: var(--dim); max-width: 900px; -unity-text-align: upper-center; text-shadow: 0 2px 8px black; }
+.callwhy { font-size: 31px; color: var(--bone); max-width: 1000px; -unity-text-align: upper-center; text-shadow: 0 2px 8px black; }
 .teach { position: absolute; left: 0; right: 0; bottom: 124px; align-items: center; }
 .teachbox { background-color: rgba(10, 9, 8, 0.78); padding: 20px 34px 22px 34px; max-width: 900px; border-left-width: 4px; border-left-color: var(--thread); }
 .teachtitle { font-size: 34px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); }
@@ -151,18 +167,37 @@ Label { margin: 0; padding: 0; white-space: normal; }
 /* ---- the clipboard ---- */
 .board { background-color: #cfc3a6; overflow: hidden; color: #1d1812; background-image: resource("Pictures/Paper"); -unity-background-scale-mode: stretch-to-fill; }
 .bpage { position: absolute; left: 44px; top: 34px; }
-.bhead { font-size: 39px; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); letter-spacing: 2px; }
-.btitle { font-size: 74px; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); margin-top: 6px; }
-.bwhy { font-size: 35px; -unity-font-definition: resource("Fonts/CourierPrime-Regular"); color: #4a4032; margin-bottom: 18px; }
-.bline { flex-direction: row; align-items: flex-start; margin-bottom: 12px; }
-.bbox { width: 38px; height: 38px; border-width: 3px; border-color: #1d1812; margin: 2px 18px 0 0; }
+.bhead { font-size: 31px; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); letter-spacing: 2px; color: #8a2217; }
+.btitle { font-size: 36px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); color: #4a4032; }
+.bnow { font-size: 60px; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); margin-bottom: 6px; }
+.bplace { flex-direction: row; align-items: center; margin-bottom: 8px; }
+.bplate { min-width: 62px; height: 54px; padding: 0 10px; margin-right: 16px; -unity-text-align: middle-center; font-size: 42px; color: #efe3c2; background-color: #1d3b34; border-width: 3px; border-color: #efe3c2; border-radius: 3px; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); }
+.bwhere { flex-shrink: 1; font-size: 40px; color: #1d3b34; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); }
+.bway { font-size: 30px; color: #1d3b34; margin-top: -4px; margin-bottom: 6px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); }
+.bhow { font-size: 34px; color: #2b241b; margin-bottom: 10px; -unity-font-definition: resource("Fonts/BarlowCondensed-Medium"); }
+.bmiddle { flex-direction: row; margin-bottom: 14px; }
+.bright { width: 164px; margin-left: 14px; }
+.bphoto { width: 164px; height: 164px; border-width: 5px; border-color: #efe7d2; background-color: #15120f; -unity-background-scale-mode: scale-and-crop; rotate: 2deg; }
+.mapname { position: absolute; -unity-text-align: middle-center; font-size: 28px; color: #1d1812; white-space: normal; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); }
+.mapname.goal { color: #fff4dc; }
+.maphere { position: absolute; width: 160px; -unity-text-align: upper-center; font-size: 21px; color: #12336f; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); }
+.mapfloor { position: absolute; left: 2px; bottom: 0; font-size: 20px; color: #4a4032; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); }
+.walltitle { font-size: 60px; margin: 12px 0 -54px 44px; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); letter-spacing: 3px; }
+.mapname.small { white-space: nowrap; }
+.wallfoot { margin: 6px 44px 0 44px; }
+.wallfloors { font-size: 27px; color: #4a4032; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); }
+.walljob { font-size: 38px; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); }
+.wallwhere { font-size: 30px; color: #1d3b34; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); }
+.bwhy { font-size: 26px; -unity-font-definition: resource("Fonts/CourierPrime-Regular"); color: #4a4032; margin-top: 10px; }
+.bline { flex-direction: row; align-items: flex-start; margin-bottom: 7px; }
+.bbox { width: 30px; height: 30px; border-width: 3px; border-color: #1d1812; margin: 5px 14px 0 0; }
 .bbox.done { background-color: #a02a1c; }
-.btext { flex-shrink: 1; flex-grow: 1; font-size: 43px; -unity-font-definition: resource("Fonts/CourierPrime-Bold"); }
-.btext.done { color: #857a63; }
+.btext { flex-shrink: 1; flex-grow: 1; font-size: 34px; -unity-font-definition: resource("Fonts/BarlowCondensed-SemiBold"); }
+.btext.done { color: #6f654f; }
 .btip { font-size: 35px; -unity-font-definition: resource("Fonts/CourierPrime-Regular"); color: #6b2015; }
 .btip { margin-top: 10px; }
-.bswatch { height: 58px; margin-bottom: 18px; border-width: 3px; border-color: #1d1812; }
-.bline.less { margin-bottom: 9px; }
+.bswatch { width: 164px; height: 54px; margin-top: 14px; border-width: 3px; border-color: #1d1812; }
+.bline.less { margin-bottom: 5px; }
 .bbox.less { width: 29px; height: 29px; margin: 2px 14px 0 0; }
 .btext.less { font-size: 33px; }
 .bside { font-size: 30px; letter-spacing: 2px; -unity-font-definition: resource("Fonts/BarlowCondensed-Bold"); margin-top: 12px; margin-bottom: 10px; padding-top: 8px; border-top-width: 2px; border-color: #857a63; }

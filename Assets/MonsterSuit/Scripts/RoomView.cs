@@ -56,7 +56,7 @@ namespace MonsterSuit
         {
             this.may = may; this.getMap = getMap; this.getLevel = getLevel; pic = Ui.Box(parent, "mappic"); title = Ui.Text(pic, "", "maptitle"); about = Ui.Text(parent, "", "para"); about.style.marginBottom = 12; map = new Line(parent, "Map", () => Maps.Get(getMap()).title, d => setMap(Maps.Next(getMap(), d).id)); level = new Line(parent, "Difficulty", () => Rules.Name(getLevel()), d => setLevel((Level)(((int)getLevel() + d + 3) % 3))); levelText = Ui.Text(parent, "", "pickhelp");
         }
-        public void Tick() { var c = Maps.Get(getMap()); pic.style.backgroundImage = c.picture; title.Put(c.title); about.Put(c.about); map.Tick(may() && Maps.All.Length > 1); level.Tick(may()); levelText.Put(Rules.About(getLevel())); }
+        public void Tick() { var c = Maps.Get(getMap()); pic.style.backgroundImage = c.picture; title.Put(c.title); about.Put(c.about); map.Tick(may() && Maps.All.Length > 1); level.Tick(may()); levelText.Put((!Options.Now.taught && getLevel() != Level.Calm ? "First time here? Choose Easy.  " : "") + Rules.About(getLevel())); }
     }
 
     /// <summary>Everything before a night with friends: opening a room, finding one, and the room itself.</summary>

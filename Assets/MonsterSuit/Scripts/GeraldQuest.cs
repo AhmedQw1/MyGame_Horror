@@ -15,7 +15,7 @@ namespace MonsterSuit
         {
             base.Update(); if (!IsSpawned) return; if (worn.activeSelf != Done.Value) worn.SetActive(Done.Value); if (!Done.Value) return; var h = Monster.Closest(arm.position); var to = h != null ? h.transform.position - arm.position : new Vector3(0, -1f, 0.1f); to.y = h != null ? 0 : to.y; if (h != null) to = Quaternion.Euler(0, Mathf.Sin(Time.time * 0.7f) * 7f, 0) * to; arm.rotation = Quaternion.Slerp(arm.rotation, Quaternion.LookRotation(to), 1f - Mathf.Exp(-1.2f * Time.deltaTime));
         }
-        public override void Lines(List<Line> l) => l.Add(new Line("Gerald wants his hat", Done.Value)); public override void Places(List<Vector3> into) { if (Done.Value) return; if (hat.Carrier != null) into.Add(head.position); else if (!hat.Gone.Value) into.Add(hat.transform.position); }
+        public override void Lines(List<Line> l) => l.Add(new Line("Find a top hat for Gerald, the scarecrow on the hill", Done.Value)); public override void Places(List<Vector3> into) { if (Done.Value) return; if (hat.Carrier != null) into.Add(head.position); else if (!hat.Gone.Value) into.Add(hat.transform.position); }
         public override string JobPrompt(int id, PlayerAvatar who) => who.Has(ItemKind.Hat) != null ? "Give Gerald his hat" : "Say hello to Gerald";
         public override void JobUse(int id, PlayerAvatar who) { var i = who.Has(ItemKind.Hat); if (i == null) { if (Time.time < again) return; again = Time.time + 6f; SayRpc("My hat. Somebody took it backstage. My head is cold."); return; } i.ServerRemove(); Solved(); SayRpc("My hat! You are kind. I will point at him for you."); }
         /// <summary>Once he has his hat you can always ask him.</summary>

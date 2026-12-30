@@ -10,7 +10,7 @@ namespace MonsterSuit
     {
         public Transform[] pictures; public int[] years; public Transform cabinet, door; public GameObject secret; public readonly NetworkVariable<int> Straight = new NetworkVariable<int>(); float open; readonly float[] tilt = { 14, -17, 11, -13, 19 }; public override Vector3 Heart => cabinet.position;
         protected override void Update() { base.Update(); if (!IsSpawned) return; for (int i = 0; i < pictures.Length; i++) { bool on = (Straight.Value >> i & 1) != 0; pictures[i].localRotation = Quaternion.RotateTowards(pictures[i].localRotation, Quaternion.Euler(0, 0, on ? 0 : tilt[i]), Time.deltaTime * 60f); } open = Mathf.MoveTowards(open, Done.Value ? 1 : 0, Time.deltaTime * 0.5f); door.localRotation = Quaternion.Euler(0, -Mathf.SmoothStep(0, 116, open), 0); if (secret.activeSelf != Done.Value) secret.SetActive(Done.Value); }
-        public override void Lines(List<Line> l) => l.Add(new Line("Employee of the month: five pictures, oldest first", Done.Value)); public override void Places(List<Vector3> into) { }
+        public override void Lines(List<Line> l) => l.Add(new Line("Employee of the month: straighten his five pictures, oldest year first", Done.Value)); public override void Places(List<Vector3> into) { }
         public override string JobPrompt(int id, PlayerAvatar who) => (Straight.Value >> id & 1) != 0 ? null : "Straighten the picture of " + years[id]; public override float JobTime(int id) => 0.5f; public override string JobBlocked(int id, PlayerAvatar who) => null;
         public override void JobUse(int id, PlayerAvatar who)
         {

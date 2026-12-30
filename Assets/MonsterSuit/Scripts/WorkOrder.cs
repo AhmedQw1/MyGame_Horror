@@ -14,6 +14,7 @@ namespace MonsterSuit
     /// Put one into a map and the night finds it by itself. What everybody has to see goes into network variables, and only the server changes them.
     /// That is all it takes to work online, also for people who come in late.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public abstract class WorkOrder : NetworkBehaviour
     {
         public string title, reason, tip; public Transform[] marks;
@@ -28,6 +29,18 @@ namespace MonsterSuit
         protected static Rules Rules => GameDirector.Instance.Rules;
         public readonly NetworkVariable<bool> Active = new NetworkVariable<bool>(), Done = new NetworkVariable<bool>();
         protected static GameDirector G => GameDirector.Instance;
+
+        /// <summary>The whole job in one plain sentence, for the moment it begins. The title may be strange, this may not.</summary>
+        public virtual string Task => "";
+        /// <summary>
+        /// What this player should do now, where, and how. With friends everybody gets their own part when there is enough to do.
+        /// An order that does not answer this itself shows its first open line and the room of its first place.
+        /// </summary>
+        public virtual void Next(PlayerAvatar me, Todo s)
+        {
+            lines.Clear(); Lines(lines); foreach (var l in lines) if (!l.done) { s.Do(l.text, tip ?? "", "", ""); break; } spots.Clear(); Places(spots); if (spots.Count > 0) s.At(spots[0]);
+        }
+        static readonly List<Line> lines = new List<Line>(); static readonly List<Vector3> spots = new List<Vector3>();
 
         /// <summary>What is still to do and what is done, as on a real order sheet.</summary>
         public abstract void Lines(List<Line> into);

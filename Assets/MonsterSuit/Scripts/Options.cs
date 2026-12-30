@@ -23,13 +23,21 @@ namespace MonsterSuit
         // controls
         public float mouse = 0.5f, stick = 0.5f; public bool invert, holdCrouch = true, holdRun = true, rumble = true; public string keys = "";
         // gameplay and comfort
-        public float bob = 0.7f, shake = 1f, textSize = 0.5f; public bool help = false, marks = true, marksKnown = false, captions = false, calmLights = false, softScares = false, dot = true, dyeNames = false;
+        public float bob = 0.7f, shake = 1f, textSize = 0.5f; public bool help = true, marks = true, marksKnown = false, captions = true, calmLights = false, softScares = false, dot = true, dyeNames = true;
         public string name = "";
         /// <summary>Golden buttons that were found, one bit for each, and what you wear on your head because of them.</summary>
         public int buttons, wear;
         /// <summary>The old reels you have seen and the awards you got, one bit for each.</summary>
         public int reels, awards;
         public bool taught;
+        /// <summary>How often each short explanation was shown, like "steps:1;hook:2". So nobody is taught the same thing again and again.</summary>
+        public string knows = "";
+        public int Knows(string id) { foreach (var s in knows.Split(';')) if (s.StartsWith(id + ":", StringComparison.Ordinal)) return int.TryParse(s.Substring(id.Length + 1), out int n) ? n : 0; return 0; }
+        public void Learnt(string id) { int n = Knows(id); var all = new List<string>(knows.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries)); all.RemoveAll(s => s.StartsWith(id + ":", StringComparison.Ordinal)); all.Add(id + ":" + (n + 1)); knows = string.Join(";", all); }
+        /// <summary>The first lesson and all short explanations from the beginning.</summary>
+        public void Forget() { taught = false; marksKnown = false; knows = ""; }
+        /// <summary>For which version these settings were written. 0 is everything before 0.6.0.</summary>
+        public int written;
         // playing together
         /// <summary>How others know you: a number made up on the first start. See Card.</summary>
         public string id = ""; public int color; public List<Blocked_> blocked = new List<Blocked_>(); public bool links;
@@ -58,6 +66,8 @@ namespace MonsterSuit
                 now = new OptionData(); if (!Untouched) Adopt();
                 try { if (!Untouched && System.IO.File.Exists(File)) JsonUtility.FromJsonOverwrite(System.IO.File.ReadAllText(File), now); else Preset(now, Guess()); }
                 catch (Exception e) { Debug.LogWarning("Settings could not be read, starting fresh. " + e.Message); now = new OptionData(); }
+                // Until 0.6.0 hints were off on Normal, and most people never found the switch. They are switched on once. Whoever switches them off after that keeps it that way.
+                if (now.written < 60) { now.written = 60; now.help = true; now.dyeNames = true; now.captions = true; if (!Untouched) Save(); }
                 return now;
             }
         }

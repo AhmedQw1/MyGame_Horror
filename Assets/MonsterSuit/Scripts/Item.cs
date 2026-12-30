@@ -69,7 +69,9 @@ namespace MonsterSuit
         }
 
         public override Vector3 Point => transform.position + Vector3.up * (kind == ItemKind.Coat ? 0.55f : 0.1f);
-        public override string Prompt(PlayerAvatar who) => Gone.Value || Holder.Value != ulong.MaxValue ? null : (kind == ItemKind.Mask ? "Put on " : "Take ") + title;
+        public override string Prompt(PlayerAvatar who) => Gone.Value || Holder.Value != ulong.MaxValue ? null : (kind == ItemKind.Mask ? "Put on " : "Take ") + title + Use;
+        /// <summary>What it is good for. Things without this are only there to play with.</summary>
+        string Use => kind switch { ItemKind.Fuse => "  (Merry needs it)", ItemKind.Head or ItemKind.Hide or ItemKind.Claws => "  (for the sewing table)", ItemKind.Tape => "  (for the projector)", ItemKind.Pattern => "  (burn it in the furnace)", ItemKind.Battery => "  (for the cake float)", ItemKind.Key => "  (for the crate)", ItemKind.Coat => "  (for the ticket counter)", ItemKind.Hat => "  (Gerald wants it)", _ => "" };
         public override string Blocked(PlayerAvatar who) => who.CanTake(this) ? null : kind == ItemKind.Mask ? "One head is enough" : big ? "Your hands are full" : "Your pockets are full. " + Keys.Show(Keys.Drop) + " puts one thing down";
         public override void ServerUse(PlayerAvatar who) { if (!who.CanTake(this)) return; Holder.Value = who.NetworkObjectId; GameDirector.Instance.ServerTaken(this, who); }
     }

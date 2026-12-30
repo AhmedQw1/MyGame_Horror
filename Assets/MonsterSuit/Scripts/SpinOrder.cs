@@ -24,11 +24,20 @@ namespace MonsterSuit
             if (!IsServer || On.Value < 0) return; if (at == null || !at.IsSpawned || at.Gone || at.Suit.Value || Vector3.Distance(at.transform.position, drums[On.Value].position) > 3.4f) { On.Value = -1; at = null; return; }
             Slow.Value = Mathf.Min(1f, Slow.Value + Time.deltaTime / Brake); squeal -= Time.deltaTime; if (squeal <= 0) { squeal = 1.6f; G.ServerNoise(drums[On.Value].position, 7f); } if (Slow.Value < 1f) return; Still.Value |= 1 << On.Value; Slow.Value = 0; On.Value = -1; at = null;
         }
-        public override void Lines(List<Line> l) { bool have = key.Carrier != null || Done.Value; l.Add(new Line("Stop the drums in the laundry and find the key. One of them rattles", have)); l.Add(new Line("Hold the brake: slow and quiet. Tear it open: quick and loud", have)); l.Add(new Line("Open the crate at the loading dock", Done.Value)); }
+        public override string Task => "Stop the washing drums, find the key inside, and open the crate at the loading dock.";
+        public override void Next(PlayerAvatar me, Todo s)
+        {
+            string use = Keys.Show(Keys.Use); var c = key.Carrier; if (c == me) { s.Do("Open the crate with the key", "The crate has a chain and a padlock. Hold " + use + ".", "crate", "carries the key").In("Dock"); return; }
+            if (c != null) { s.Guard(c, "carries the key to the crate", "crate").In("Dock"); return; } if (!key.Gone.Value) { s.Do("Pick up the key", "Somebody has put it down here.", "key", "fetches the key").At(key.transform.position); return; }
+            int seen = 0; for (int i = 0; i < 3; i++) if (Searched(i)) seen++; for (int i = 0; i < 3; i++) if (Stands(i) && !Searched(i)) { s.Do("Reach into the open drum", "Hold " + use + " at the drum that stands still.", "drum", "reaches into a drum").In("Laundry"); return; }
+            if (On.Value >= 0 && !me.Busy.Value && Todo.Rank(me) > 0) { s.Do("Keep watch at the drums", "A friend holds the brake.", "drum", "keeps watch").In("Laundry"); return; }
+            s.Do("Stop a drum and look for the key  (" + (seen + 1) + " of 3)", "Listen: the drum with the key rattles. Hold " + use + " on the brake, slow and quiet. Or tear the door open, fast and loud.", "drum", "stops the drums").In("Laundry");
+        }
+        public override void Lines(List<Line> l) { bool have = key.Carrier != null || Done.Value; l.Add(new Line("Stop the drums and find the key. One of them rattles", have)); l.Add(new Line("Brake: slow and quiet. Tear open: fast and loud", have)); l.Add(new Line("Open the crate at the loading dock", Done.Value)); }
         public override void Places(List<Vector3> into) { if (key.Carrier != null) { into.Add(crate.position); return; } if (!key.Gone.Value) { into.Add(key.transform.position); return; } for (int i = 0; i < 3; i++) if (!Searched(i)) into.Add(drums[i].position); }
         // 0 to 2 the brakes, 10 to 12 tearing the doors open, 20 to 22 reaching in, 30 the crate
         public override string JobPrompt(int id, PlayerAvatar who) => id == 30 ? "Unlock the crate" : id >= 20 ? Stands(id - 20) && !Searched(id - 20) ? "Reach in" : null : id >= 10 ? Stands(id - 10) ? null : "Tear it open (loud)" : Stands(id) ? null : "Hold the brake (quiet)";
-        public override string JobBlocked(int id, PlayerAvatar who) => id == 30 ? who.Has(ItemKind.Key) != null ? null : "It has a padlock" : who.Load != null ? "Your hands are full" : null;
+        public override string JobBlocked(int id, PlayerAvatar who) => id == 30 ? who.Has(ItemKind.Key) != null ? null : "The padlock needs the key from the laundry (18)" : who.Load != null ? "Your hands are full" : null;
         public override bool JobKeeps(int id) => id < 3; public override float JobProgress(int id) => On.Value == id ? Slow.Value : 0; public override float JobTime(int id) => id == 30 ? 1.4f : id >= 20 ? 1.1f : 0.5f;
         public override void JobHold(int id, PlayerAvatar who, bool on) { if (id > 2) return; if (on && On.Value < 0 && !Stands(id)) { at = who; Slow.Value = 0; On.Value = id; } else if (!on && at == who) { at = null; On.Value = -1; Slow.Value = 0; } }
         public override void JobUse(int id, PlayerAvatar who)

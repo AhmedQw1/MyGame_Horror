@@ -45,14 +45,15 @@ namespace MonsterSuit
             map.RemoveAllBindingOverrides();
             try { if (!string.IsNullOrEmpty(Options.Now.keys)) map.LoadBindingOverridesFromJson(Options.Now.keys); } catch (Exception e) { Debug.LogWarning("Saved keys were not readable. " + e.Message); }
         }
-        public static void Store() { Options.Now.keys = map.SaveBindingOverridesAsJson(); Options.Touch(); }
+        public static void Store() { names.Clear(); Options.Now.keys = map.SaveBindingOverridesAsJson(); Options.Touch(); }
 
         /// <summary>True while the last thing touched was a gamepad, so prompts show the right button.</summary>
+        internal static bool Always; // for the tests
         public static bool Pad
         {
             get
             {
-                var g = Gamepad.current; if (g == null) return false;
+                if (Always) return true; var g = Gamepad.current; if (g == null) return false;
                 double k = Math.Max(Keyboard.current?.lastUpdateTime ?? 0, Mouse.current?.lastUpdateTime ?? 0); return g.lastUpdateTime > k;
             }
         }
@@ -61,6 +62,12 @@ namespace MonsterSuit
         public static string Show(InputAction a, int index = -1)
         {
             if (index < 0) index = Pad && a.bindings.Count > 1 && !a.bindings[0].isComposite ? 1 : 0;
+            // Asking Unity for the name of a key takes half a millisecond, and the texts on the screen ask in every frame.
+            if (Time.unscaledTime > namesUntil || Time.unscaledTime < namesUntil - 5f) { names.Clear(); namesUntil = Time.unscaledTime + 5f; } if (names.TryGetValue((a, index), out var known)) return known; return names[(a, index)] = Name(a, index);
+        }
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] static readonly System.Collections.Generic.Dictionary<(InputAction, int), string> names = new System.Collections.Generic.Dictionary<(InputAction, int), string>(); [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] static float namesUntil;
+        static string Name(InputAction a, int index)
+        {
             if (a == Move && index == 0) { return a.GetBindingDisplayString(1) + a.GetBindingDisplayString(3) + a.GetBindingDisplayString(2) + a.GetBindingDisplayString(4); }
             string s = a.GetBindingDisplayString(index, InputBinding.DisplayStringOptions.DontIncludeInteractions);
             return s.Replace("Left Shift", "Shift").Replace("Left Control", "Ctrl").Replace("Left Ctrl", "Ctrl");
