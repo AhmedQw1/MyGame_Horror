@@ -1,0 +1,6 @@
+#!/bin/bash
+# t1.sh <game folder> <tag>: seat test, bank test and pictures of the fixed places, side by side where they do not disturb each other
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; G=$1; T=$2; mkdir -p after27/$T
+(timeout 200 $G/MonsterSuit.exe -batchmode -nographics -logFile "$S/after27/$T/bank.log" -msscout "$S/after27/$T/bank" -msmode bank -mspower off -mspreset 0 -msport 8191 -mslanport 48191 -msid bk >/dev/null 2>&1; grep -h "BANK" after27/$T/bank.log | cut -c1-200) &
+(timeout 280 $G/MonsterSuit.exe -batchmode -logFile "$S/after27/$T/seat.log" -msscout "$S/after27/$T/seat" -msmode seat -mspower off -mspreset 2 -msport 8192 -mslanport 48192 -msid st >/dev/null 2>&1; grep -h "SEAT\|Exception" after27/$T/seat.log | cut -c1-200) & wait
+GAME=$G bash try.sh $T 8193 on "a0,0,1.6,0,0,0;tub,21.5,1.75,3.9,48,0;cont1,-39.9,1.6,-40.6,4,200;cont2,-41.6,1.5,12,0,270;cont3,-43.8,1.5,42.5,0,0;corner1,-27,3.2,-8.5,0,140;corner2,1.2,1.65,-44.7,-7,312;corner3,-29,3.4,-25,-10,40;tunF,-11.23,2.93,-284.04,0,9;tunL,-21.6,4.43,-282.4,0,-41;tunR,-3.82,4.43,-285.22,0,59;tunL2,-24.12,4.82,-279.08,0,28.5;outL,-18.15,2.9,-243.79,0,-58.7;outR,-0.16,2.9,-244.21,0,61.3;outB,-7.53,1.67,-236.01,0,180.5;float1,-0.45,0.68,-567.87,-8,21.3;float2,6.13,1.09,-557.67,-14,-8.3;flags,40,1.6,30,-18,0;gas2,-22.07,3.17,-674.66,0,7.9"

@@ -1,0 +1,6 @@
+#!/bin/bash
+# nights.sh <folder> <players> <plan> <port> [more]   a calm night at double speed with the wanted jobs on the hardest level, played by 1 to 4 automatic players
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; n=$1; c=$2; plan=$3; p=$4; shift 4; D="$S/run/$n"; mkdir -p "$D"; G="${GAME:-$S/game}"
+one(){ i=$1; mode=$2; shift 2; timeout 900 "$G/MonsterSuit.exe" -batchmode -nographics -logFile "$D/$i.log" -msauto $mode -msplayers $c -msplan $plan -mslevel 1 -msfast 2 -mspreset 0 -msfps 50 -mslimit 1500 -mscrew "$D" -msid "$n-$i" -msname "Bot$i" -mscolor $i -msport $p -mslanport 4$p "$@" >/dev/null 2>&1; }
+rm -f "$D/code.txt"; if [ $c = 1 ]; then one 0 solo "$@"; else one 0 host "$@" & for ((i=1;i<c;i++)); do one $i client "$@" & done; wait; fi
+echo "== $n: $c players, plan $plan"; for ((i=0;i<c;i++)); do f="$D/$i.log"; echo "  $i $(grep -c STALL "$f") stalls, $(grep -cE '^[A-Za-z.]*Exception' "$f") exceptions: $(grep -h 'RESULT' "$f" | tail -1 | cut -c1-170)"; done; grep -h "ORDER " "$D/0.log" | sed 's/.*ORDER /   /' | cut -c1-90 | tr '\n' ';'; echo; grep -hE "STALL|^[A-Za-z.]*Exception" "$D"/?.log | cut -c1-200 | sort | uniq -c | sort -rn | head -6

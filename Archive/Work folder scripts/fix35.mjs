@@ -1,0 +1,10 @@
+import fs from 'fs'; let s,F; const open=f=>{F=f;s=fs.readFileSync(F,'utf8')},save=()=>fs.writeFileSync(F,s);
+const r=(a,b,n=1)=>{const c=s.split(a).length-1; if(c!==n) console.log('!!',c,'x',a.slice(0,90)); s=s.split(a).join(b)};
+open('art2/person_gear.py');
+r('N = 28; rows = 9;','N = 30; rows = 9;'); r('top = .118','top = .1'); r("r = max(.001, (1 - t ** 2.6) ** .5)\n","r = max(.001, (1 - t ** 2.3) ** .55)\n");
+r("math.cos(a) * ring[i] * r, math.sin(a) * ring[i] * r -","math.cos(a) * (ring[i] * r + (.0024 if i % 5 == 0 and j < rows - 1 else 0)), math.sin(a) * (ring[i] * r + (.0024 if i % 5 == 0 and j < rows - 1 else 0)) -");
+r("(-.002 if rim < .001 else lift)","(lift * .45 + .0008 if rim < .001 else lift)");
+r("x = u * .05 * (1 - .28 * max(0, -v) - .12 * max(0, v)); z = MZ - v * .054;","x = u * .051 * (1 - .28 * max(0, -v)) * (1 - .42 * abs(v) ** 2.5); z = MZ - v * .054 * (1 - .22 * u * u);");
+r("P = [p + s * (u - .5) * .13 - UP * v * .23 + e * (.006 +","P = [p + s * (u - .5) * .12 - UP * v * .2 + e * (.012 + .03 * v +"); r("BROW + .02, BROW + .056, True, 7, 5, .0015, .001","BROW + .012, BROW + .046, True, 7, 5, .002, .0005");
+save(); open('art2/person_bake.py'); r("g = math_('POWER', math_('DIVIDE', bw.outputs[0], max(.01, mean(img[key]))), 1.5)","g = math_('MAXIMUM', math_('POWER', math_('DIVIDE', bw.outputs[0], max(.01, mean(img[key]))), 1.5), .4)"); save();
+open('art2/person_tex/p.html'); r('margin-top:22px','margin-top:8px'); r('font-size:78px;line-height:96px','font-size:68px;line-height:104px'); r('font:bold 44px Arial;letter-spacing:9px;color:#b04a35','font:bold 42px Arial;letter-spacing:9px;color:#c0563e'); save();

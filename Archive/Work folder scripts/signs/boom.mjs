@@ -1,0 +1,11 @@
+// The two sides of the board on the bar across the street. node boom.mjs <out folder>
+import fs from 'fs'; import {execFileSync} from 'child_process'; import path from 'path'
+const D=path.resolve('.'), O=path.resolve(process.argv[2]||'out'), EDGE='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
+const src=fs.readFileSync('street.mjs','utf8'); const pick=n=>{const i=src.indexOf('const '+n+'='); return src.slice(i, src.indexOf('\n',i))}
+const {wear,runs,page}=new Function(pick('wear')+'\n'+pick('runs')+'\n'+pick('page')+'\nreturn {wear,runs,page}')()
+const w=1040,h=560, J={}
+const board=(bg,ink,body,seed)=>page(w,h,`<div style="position:absolute;inset:14px;border:9px solid ${ink};border-radius:26px;color:${ink};text-align:center">${body}</div>${[[34,34],[w-34,34],[34,h-34],[w-34,h-34]].map(([x,y])=>`<div style="position:absolute;left:${x-9}px;top:${y-9}px;width:18px;height:18px;border-radius:50%;background:#4a3c2c;box-shadow:inset 2px 2px 3px #9a8a70"></div>`).join('')}${wear(seed,.7)}${runs(seed+3,.55)}`,`background:${bg};border-radius:0`)
+J.Boom_Out=board('#e2d6b8','#7e1a14',`<div style="font:900 158px/1 Impact;letter-spacing:4px;margin-top:62px">NOBODY LEAVES</div><div style="font:italic 700 82px/1.1 Georgia;color:#231d18;margin-top:34px">before the shift is over.</div><div style="font:700 34px/1 Bahnschrift;letter-spacing:9px;color:#231d18;margin-top:52px">HOLLOW &amp; SONS · THE MANAGEMENT</div>`,411)
+J.Boom_In=board('#1f3a33','#e6dbbd',`<div style="font:900 172px/1 Impact;letter-spacing:6px;margin-top:58px">PRIVATE ROAD</div><div style="font:italic 700 84px/1.1 Georgia;color:#efb84e;margin-top:32px">Please smile at the gate.</div><div style="font:700 34px/1 Bahnschrift;letter-spacing:9px;margin-top:52px">HOLLOW &amp; SONS · EST. 1931</div>`,419)
+fs.mkdirSync(path.join(O,'Signs'),{recursive:true}); fs.mkdirSync('street',{recursive:true})
+for(const [k,html] of Object.entries(J)){ fs.writeFileSync(`street/${k}.html`,html); execFileSync(EDGE,['--headless=new','--disable-gpu','--hide-scrollbars','--no-first-run',`--user-data-dir=${D}/street/profile`,`--window-size=${w},${h}`,`--screenshot=${path.join(O,'Signs',k+'_color.png')}`,'file:///'+path.resolve(`street/${k}.html`).replace(/\\/g,'/')],{stdio:'ignore'}); console.log(k) }

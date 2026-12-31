@@ -1,0 +1,11 @@
+import fs from 'fs'; import zlib from 'zlib'
+function png(f){const b=fs.readFileSync(f); let p=8,w,h,ct,d=[]; while(p<b.length){const n=b.readUInt32BE(p),t=b.toString('latin1',p+4,p+8),c=b.subarray(p+8,p+8+n); if(t==='IHDR'){w=c.readUInt32BE(0);h=c.readUInt32BE(4);ct=c[9]} if(t==='IDAT') d.push(c); p+=12+n} const bp=ct===6?4:3,r=zlib.inflateSync(Buffer.concat(d)),o=Buffer.alloc(w*h*bp),s=w*bp; for(let y=0;y<h;y++){const f=r[y*(s+1)]; for(let x=0;x<s;x++){const v=r[y*(s+1)+1+x],a=x>=bp?o[y*s+x-bp]:0,u=y?o[(y-1)*s+x]:0,c=x>=bp&&y?o[(y-1)*s+x-bp]:0; let q=0; if(f===1)q=a; else if(f===2)q=u; else if(f===3)q=(a+u)>>1; else if(f===4){const e=a+u-c,pa=Math.abs(e-a),pb=Math.abs(e-u),pc=Math.abs(e-c); q=pa<=pb&&pa<=pc?a:pb<=pc?u:c} o[y*s+x]=(v+q)&255}} return {w,h,bp,o}}
+const spots=d=>{const m={}; for(const l of fs.readFileSync(d+'/log.txt','utf8').split('\n')){const q=l.match(/SIGHT (\S+) at (\(.*?\)) yaw (\d+):/); if(q&&fs.existsSync(`${d}/${q[1]}.png`)) m[q[1].split('_')[0]+' '+q[2]+' '+q[3]]=`${d}/${q[1]}.png`} return m}
+const half=(P,x,y,k,r)=>P.o[(y*P.w+x+(r?P.w/2:0))*P.bp+k]
+const H=spots(process.argv[2]), C=process.argv.slice(3).map(spots), out=[]; let miss=0
+for(const [key,f] of Object.entries(H)){const A=png(f),W=A.w/2,h=A.h; const cs=C.map(c=>c[key]).filter(Boolean).map(png); if(!cs.length) miss++
+ // all pictures with hiding against the full one; a point counts only if the full picture is unlike every picture with hiding, also beside it
+ const hid=[[A,0],...cs.flatMap(c=>[[c,0],[c,1]])], m=new Uint8Array(W*h); let tot=0
+ for(let y=1;y<h-1;y++)for(let x=1;x<W-1;x++){let best=999; for(const [P,r] of hid)for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){let s=0; for(let k=0;k<3;k++) s+=Math.abs(half(P,x+i,y+j,k,r)-half(A,x,y,k,1)); if(s<best)best=s} if(best>24){m[y*W+x]=1;tot++}}
+ let d=0,at=''; for(let y=0;y+4<=h;y++)for(let x=0;x+4<=W;x++){let n=0; for(let j=0;j<4;j++)for(let i=0;i<4;i++) n+=m[(y+j)*W+x+i]; if(n>d){d=n;at=x+','+y}} out.push([tot,d,key,f.split('/').pop(),at])}
+out.sort((a,b)=>b[1]-a[1]||b[0]-a[0]); console.log(out.length,'spots compared,',miss,'without a control'); for(const q of out.slice(0,30)) if(q[0]) console.log(`${q[3]} ${q[2]}: ${q[0]} points only in the full picture, densest ${q[1]} of 16 at ${q[4]}`)

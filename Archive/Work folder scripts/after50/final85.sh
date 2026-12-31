@@ -1,0 +1,2 @@
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; date +%T; node tostage.mjs | tail -1; mkdir -p game85; bash unity.sh Interface.Export e85 -out "$S/game85/MonsterSuit.exe" | grep -E "error|game |icon|exit" | cut -c1-200; ls -la game85/MonsterSuit.exe | cut -c20-90; date +%T
+[ -f game85/MonsterSuit.exe ] || exit 1; bash after50/drive84.sh game66b game85 after50/drive85 | tee after50/drive84.txt

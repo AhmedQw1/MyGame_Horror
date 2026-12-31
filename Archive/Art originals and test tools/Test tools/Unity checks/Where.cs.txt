@@ -1,0 +1,33 @@
+using System.Linq;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace MonsterSuit.EditorTools
+{
+    /// <summary>Names the small things in front of a camera. Only for making the game.</summary>
+    public static class Where
+    {
+        public static void Touch()
+        {
+            var a = System.Environment.GetCommandLineArgs(); var n = a[System.Array.IndexOf(a, "-at") + 1].Split(',').Select(x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); EditorSceneManager.OpenScene("Assets/MonsterSuit/Scenes/Map01_CostumeWorks.unity"); Physics.SyncTransforms();
+            for (int i = 0; i + 2 < n.Length; i += 3) { var p = new Vector3(n[i], n[i + 1], n[i + 2]); foreach (var c in Physics.OverlapCapsule(p + Vector3.up * 0.45f, p + Vector3.up * 1.5f, 0.4f)) Debug.Log("[MonsterSuit] " + p + " touches " + c.transform.parent?.name + "/" + c.name + " layer " + c.gameObject.layer + " at " + c.bounds.center.ToString("0.00") + " size " + c.bounds.size.ToString("0.00") + " trigger " + c.isTrigger); }
+        }
+
+        public static void Path()
+        {
+            var a = System.Environment.GetCommandLineArgs(); var n = a[System.Array.IndexOf(a, "-path") + 1].Split(',').Select(x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); EditorSceneManager.OpenScene("Assets/MonsterSuit/Scenes/Map01_CostumeWorks.unity"); var f = Object.FindAnyObjectByType<WalkFloor>(); foreach (var m in typeof(WalkFloor).GetMethods(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public)) if (m.Name == "OnEnable" || m.Name == "Awake") m.Invoke(f, null);
+            for (int i = 0; i + 5 < n.Length; i += 6) { Vector3 p = Map.Ground(new Vector3(n[i], n[i + 1], n[i + 2])), q = Map.Ground(new Vector3(n[i + 3], n[i + 4], n[i + 5])); var path = new UnityEngine.AI.NavMeshPath(); UnityEngine.AI.NavMesh.CalculatePath(p, q, -1, path); Debug.Log("[MonsterSuit] from " + p.ToString("0.00") + " " + path.status + ": " + string.Join(" ", path.corners.Select(c => c.ToString("0.00")))); }
+        }
+
+        public static void Ray()
+        {
+            var a = System.Environment.GetCommandLineArgs(); var n = a[System.Array.IndexOf(a, "-ray") + 1].Split(',').Select(x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            EditorSceneManager.OpenScene("Assets/MonsterSuit/Scenes/" + a[System.Array.IndexOf(a, "-scene") + 1] + ".unity"); var cam = Camera.main; cam.aspect = 16f / 9; cam.transform.SetPositionAndRotation(new Vector3(n[0], n[1], n[2]), Quaternion.Euler(n[3], n[4], 0));
+            foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (!r.enabled || !r.gameObject.activeInHierarchy || r.bounds.size.magnitude > 6) continue; var v = cam.WorldToViewportPoint(r.bounds.center); if (v.z < 0 || v.z > 14 || v.x < n[5] || v.x > n[6] || v.y < 0 || v.y > 1) continue;
+                var t = r.transform; string path = t.name; while (t.parent != null) { t = t.parent; path = t.name + "/" + path; } Debug.Log("[MonsterSuit] " + v.z.ToString("00.00") + " view " + ((Vector2)v).ToString("0.00") + " size " + r.bounds.size.ToString("0.00") + " at " + r.bounds.center.ToString("0.0") + " " + path);
+            }
+        }
+    }
+}

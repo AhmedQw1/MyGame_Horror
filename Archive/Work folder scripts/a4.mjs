@@ -1,0 +1,13 @@
+import fs from 'fs';const D='proj/Assets/MonsterSuit/Editor/';let p=fs.readFileSync(D+'Palace.cs','utf8');
+const r=(x,y)=>{if(!p.includes(x))throw 'miss '+x;p=p.replace(x,()=>y)};
+const cut=(a,b,by)=>{const i=p.indexOf(a),j=p.indexOf(b,i+1);if(i<0||j<0)throw 'cut '+a;p=p.slice(0,i)+by+p.slice(j)};
+cut('            var spawns = new','            // Caught players','');
+cut('            var cabinets = new','            Lights(director);','            director.cabinets = Cabinets(new Vector3(-29f, Down, 23.15f));\n\n');
+r('MakeDoor(doorSpots[i], doorAlongX[i]);','\n            {\n                var o = doorAlongX[i] ? Vector3.forward : Vector3.right;\n                Boards(doorSpots[i], doorAlongX[i] ? 0 : 90, 2f, doorSpots[i] - o, doorSpots[i] + o, MakeDoor(doorSpots[i], doorAlongX[i]));\n            }');
+r('            director.key = MakeKey(new Vector3(10f, 1.1f, -11.6f));\n','');
+r('new Vector3(-34f, 0, 6.5f)','new Vector3(-20f, 0, 6.9f)');
+r('ExitMat(new Vector3(23.5f, 0, 22.3f)) }','ExitMat(new Vector3(23.5f, 0, 22.3f)), ExitMat(new Vector3(-29f, 0, 22.3f)) }');
+r('            // The van waits','            Levels(director);\n\n            // The van waits');
+fs.writeFileSync(D+'Palace.cs',p);
+p=fs.readFileSync(D+'Cast.cs','utf8');r('static void MakeDoor','static Door MakeDoor');r('d.hinge2.localRotation = Quaternion.Euler(0, -d.openAngle, 0);','d.hinge2.localRotation = Quaternion.Euler(0, -d.openAngle, 0);\n            return d;');fs.writeFileSync(D+'Cast.cs',p);
+p=fs.readFileSync(D+'GrayTestBuilder.cs','utf8');r('sizes.Clear();','sizes.Clear(); boards.Clear();');fs.writeFileSync(D+'GrayTestBuilder.cs',p);

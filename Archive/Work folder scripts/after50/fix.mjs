@@ -1,0 +1,3 @@
+import fs from 'fs'; const f='after50/speed.html'; let s=fs.readFileSync(f,'utf8');
+s=s.replace('</tbody></table>','<tr><td>Only Merry Gas (2 spots), Low</td><td>61</td><td>55</td></tr><tr><td>Only Merry Gas (2 spots), Medium</td><td>55</td><td>50</td></tr><tr><td>Only Merry Gas (2 spots), High</td><td>43</td><td>41</td></tr></tbody></table>\n<p>The drive and the average over all spots are level with 0.4.2. Merry Gas alone is 4 to 10% slower than the empty station was, because there is much more to see. Single spots jump by up to 10% between runs, so read them roughly.</p>');
+s=s.replace('<ul><li>','<ul><li>Merry Gas costs more than the old station. I want to bring that down in the next step.</li><li>'); fs.writeFileSync(f,s);

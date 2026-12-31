@@ -1,0 +1,5 @@
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; mkdir -p after50/cost
+node tostage.mjs; bash unity.sh Interface.Export e77 -out "$S/game75/MonsterSuit.exe" | tail -1 | cut -c1-120; cp "$S/game75/MonsterSuit_Data/Managed/Assembly-CSharp.dll" "$S/game66b/MonsterSuit_Data/Managed/Assembly-CSharp.dll"
+V="$(tr ';' '\n' < out50/speedspots.txt | grep -E "out_(gas4_shop|dark1|gate2_near|yard3|scrap1)" | paste -sd';')"
+for g in game66b game75; do for q in 0 2; do timeout 200 $g/MonsterSuit.exe -batchmode -msdraw 1 -mscost count -logFile "$S/after50/cost/count_$g$q.log" -msviews "$(cat out50/speedspots.txt)" -mspower off -msshots "$S/after50/cost/x" -mspreset $q -msres 1920x1080 -msid sp -msport 7831 -mslanport 47831 >/dev/null 2>&1; done; done
+for g in game75 game66b; do timeout 900 $g/MonsterSuit.exe -batchmode -msdraw 1 -mscost parts -logFile "$S/after50/cost/parts_$g.log" -msviews "$V" -mspower off -msshots "$S/after50/cost/x" -mspreset 1 -msres 1920x1080 -msid sp -msport 7831 -mslanport 47831 >/dev/null 2>&1; done; date

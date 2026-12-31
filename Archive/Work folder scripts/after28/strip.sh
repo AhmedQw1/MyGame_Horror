@@ -1,0 +1,5 @@
+#!/bin/bash
+# strip.sh <folder> <out.png> <each> <name…>: for every name a row of six pictures, <each> apart
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; d=$1; o=$2; shift 2; H="$S/sp_$RANDOM.html"; h="<body style='margin:0;background:#000;font:16px sans-serif;color:#fff'>"; r=0
+for n in "$@"; do a=($(ls $d/${n}_???.jpg 2>/dev/null)); c=${#a[@]}; [ $c = 0 ] && continue; h="$h<div style='display:flex;position:relative;height:180px'>"; for k in 0 1 2 3 4 5; do i=$(( (c-1)*k/5 )); h="$h<img src='file:///$S/${a[$i]}' style='width:320px;height:180px;filter:brightness(1.4)'>"; done; h="$h<span style='position:absolute;left:6px;top:4px;background:#000a;padding:2px 6px'>$n ($c)</span></div>"; r=$((r+1)); done
+echo "$h" > "$H"; timeout 50 "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --disable-gpu --allow-file-access-from-files --user-data-dir="$S/edge$RANDOM" --window-size=1920,$((r*180)) --hide-scrollbars --screenshot="$S/$o" "file:///$H" >/dev/null 2>&1; rm -f "$H"; echo "$r rows"

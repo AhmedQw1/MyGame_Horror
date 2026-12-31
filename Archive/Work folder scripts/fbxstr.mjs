@@ -1,0 +1,1 @@
+import fs from 'fs'; for (const f of process.argv.slice(2)) { const t=fs.readFileSync(f).toString('latin1'); const m=[...t.matchAll(/[\x20-\x7e]*build[\x20-\x7e]*/g)].map(x=>x[0]); const c={}; for (const x of m) c[x]=(c[x]||0)+1; console.log(f.split('/').pop(), m.length, Object.entries(c).slice(0,4)); }

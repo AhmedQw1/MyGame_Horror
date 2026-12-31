@@ -1,0 +1,5 @@
+const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};const wild=s=>1-sm(560,715,s),head=s=>wild(s)*(.52*Math.sin(s*.0209+.7)+.12*Math.sin(s*.0537+2)),rise=s=>(1-sm(600,770,s))*(2.1*Math.sin(s*.0299+1.2)+.55*Math.sin(s*.0757));
+const at=[];let p=[-9,-36];for(let s=900;s>=-300;s--){at[s+300]=[p[0],rise(s),p[1],head(s)];const m=head(s-.5);p=[p[0]-Math.sin(m),p[1]-Math.cos(m)]}
+export const spot=(s,side)=>{const q=at[Math.round(s)+300];return [q[0]+Math.cos(q[3])*side,q[1],q[2]-Math.sin(q[3])*side,q[3]*180/Math.PI]};
+const v=(n,s,side,up,pitch,turn)=>{const q=spot(s,side);return `${n},${q[0].toFixed(2)},${(q[1]+up).toFixed(2)},${q[2].toFixed(2)},${pitch},${(q[3]+turn).toFixed(1)}`};
+if(process.argv[2])console.log([v('a0',640,1.5,1.7,0,0),v('tunF',652,1.5,1.7,0,0),v('tunL',652,-9,3.2,0,-50),v('tunR',652,9,3.2,0,50),v('tunL2',655,-12,3.6,0,20),v('outL',692,-9,2.6,0,-60),v('outR',692,9,2.6,0,60),v('outB',700,1.5,1.7,0,180),v('float1',352,1.5,1.7,-8,-14),v('float2',364,1.5,1.7,-14,-38),v('gas1',226,1.5,1.7,0,20),v('gas2',236,3,1.7,0,20)].join(';'));

@@ -1,0 +1,91 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+
+namespace MonsterSuit.EditorTools
+{
+    /// <summary>Looks at every single thing in the map and lists what floats, what hangs over an edge and what cuts into something else. Only for making the game.</summary>
+    public static class Check
+    {
+        class P { public string name; public Vector3[] v; public int[] tri; public Bounds box; public bool shell, prop, moving; public string anchor = ""; public MeshCollider col; public List<Vector3> dots = new List<Vector3>(); public int up; }
+        static readonly List<P> all = new List<P>(); static readonly Dictionary<Collider, P> of = new Dictionary<Collider, P>(); static readonly StringBuilder log = new StringBuilder();
+        static string N(Vector3 p) => p.ToString("0.00");
+        static void Say(string s) => log.AppendLine(s);
+
+        public static void Run()
+        {
+            string dir = System.Environment.GetCommandLineArgs().SkipWhile(a => a != "-out").Skip(1).First(); UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene, UnityEditor.SceneManagement.NewSceneMode.Single);
+            Art.Fresh(); Art.pieces = new List<Art.Piece>(); Art.level = new GameObject("Level").transform; Shell.lamps = Art.Body("Lamps", Art.level); Art.shellNow = true; Shell.Build(); Art.shellNow = false; Furnish.Build(); var rec = Art.pieces; Art.pieces = null; Art.Save("Costume Works", Art.level); Works.Build(); Physics.SyncTransforms();
+            foreach (var q in rec) { var cut = q.name.Split('|'); all.Add(new P { name = cut[0], anchor = cut.Length > 1 ? cut[1] : "", prop = cut.Length > 1, v = q.v.ToArray(), tri = q.tri.ToArray(), box = q.box, shell = q.shell && q.box.size.magnitude > 1.6f }); }
+            // Things that move: one piece for every object the builder made.
+            foreach (var root in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects()) if (root != Art.level.gameObject) Moving(root.transform);
+            foreach (var c in Object.FindObjectsByType<Collider>(FindObjectsInactive.Include)) c.enabled = false;
+            var holder = new GameObject("Check").transform; foreach (var p in all) { var m = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; m.SetVertices(p.v); m.SetTriangles(p.tri, 0); p.col = new GameObject(p.name).AddComponent<MeshCollider>(); p.col.transform.SetParent(holder); p.col.gameObject.layer = 5; p.col.sharedMesh = m; of[p.col] = p; if (!p.shell) Dots(p); }
+            Physics.SyncTransforms(); Say(all.Count + " pieces, " + all.Count(p => p.prop) + " props, " + all.Count(p => p.moving) + " moving, " + all.Sum(p => p.dots.Count) + " points");
+            Floating(); Resting(); Cutting(); Walls(); System.IO.File.WriteAllText(dir, log.ToString()); Debug.Log("[MonsterSuit] checked");
+        }
+
+        static void Moving(Transform t)
+        {
+            foreach (var r in t.GetComponentsInChildren<Renderer>(false))
+            {
+                Mesh m = null; if (r is SkinnedMeshRenderer s) { m = new Mesh(); s.BakeMesh(m, true); } else if (r.TryGetComponent<MeshFilter>(out var f)) m = f.sharedMesh; if (m == null || m.vertexCount == 0 || r.bounds.center.z < -38 || r.bounds.center.magnitude < 0.7f) continue;
+                var w = r.transform.localToWorldMatrix; var v = m.vertices.Select(x => w.MultiplyPoint3x4(x)).ToArray(); var b = new Bounds(v[0], Vector3.zero); foreach (var x in v) b.Encapsulate(x); string path = r.name; var q = r.transform; for (int i = 0; i < 5 && q.parent != null; i++) { q = q.parent; path = q.name + "/" + path; }
+                if (path.Contains("/Rail suits/")) continue; all.Add(new P { name = path, v = v, tri = Enumerable.Range(0, m.subMeshCount).SelectMany(i => m.GetTriangles(i)).ToArray(), box = b, moving = true });
+            }
+        }
+
+        /// <summary>Points all over the surface, about three centimetres apart, plus the corners.</summary>
+        static void Dots(P p)
+        {
+            var rnd = new System.Random(5); var grid = new HashSet<Vector3Int>(); void Add(Vector3 x) { if (grid.Add(Vector3Int.RoundToInt(x / 0.028f))) p.dots.Add(x); }
+            foreach (var x in p.v) Add(x);
+            for (int i = 0; i < p.tri.Length; i += 3) { Vector3 a = p.v[p.tri[i]], b = p.v[p.tri[i + 1]], c = p.v[p.tri[i + 2]]; int n = Mathf.Min(400, Mathf.CeilToInt(Vector3.Cross(b - a, c - a).magnitude / 2 / 0.0008f)); for (int k = 0; k < n; k++) { float u = (float)rnd.NextDouble(), w = (float)rnd.NextDouble(); if (u + w > 1) { u = 1 - u; w = 1 - w; } Add(a + (b - a) * u + (c - a) * w); } }
+            if (p.dots.Count > 5000) p.dots = p.dots.OrderBy(_ => rnd.Next()).Take(5000).ToList();
+        }
+
+        static int Find(int i) { while (all[i].up != i) i = all[i].up = all[all[i].up].up; return i; }
+
+        /// <summary>Everything has to hang together, down to a floor, a wall or a ceiling.</summary>
+        static void Floating()
+        {
+            var id = new Dictionary<P, int>(); for (int i = 0; i < all.Count; i++) { all[i].up = i; id[all[i]] = i; } int ground = -1; for (int i = 0; i < all.Count; i++) if (all[i].shell) { if (ground < 0) ground = i; all[i].up = ground; } var hit = new Collider[64];
+            for (int i = 0; i < all.Count; i++) { if (all[i].shell) continue; foreach (var d in all[i].dots) { int n = Physics.OverlapSphereNonAlloc(d, 0.012f, hit, 1 << 5); for (int k = 0; k < n; k++) { var o = of[hit[k]]; if (o == all[i]) continue; int a = Find(i), b = Find(id[o]); if (a == b) continue; if (b == Find(ground)) all[a].up = b; else all[b].up = a; } } }
+            Say("\n== touches nothing that stands or hangs"); int g = Find(ground);
+            foreach (var grp in Enumerable.Range(0, all.Count).Where(i => Find(i) != g).GroupBy(Find)) { var list = grp.Select(i => all[i]).ToList(); var b = list[0].box; foreach (var p in list) b.Encapsulate(p.box); float gap = 99; foreach (var p in list) foreach (var d in p.dots) foreach (var way in new[] { Vector3.down, Vector3.up, Vector3.left, Vector3.right, Vector3.forward, Vector3.back }) foreach (var h in Physics.RaycastAll(d, way, 1.5f, 1 << 5)) if (!list.Contains(of[h.collider])) gap = Mathf.Min(gap, h.distance); Say("FLOAT gap " + gap.ToString("0.000") + " at " + N(b.center) + " size " + N(b.size) + " : " + string.Join(", ", list.Take(4).Select(p => p.name)) + (list.Count > 4 ? " +" + (list.Count - 4) : "")); }
+        }
+
+        /// <summary>Props that stand need something under their lowest points, and their middle must not hang in the air.</summary>
+        static void Resting()
+        {
+            Say("\n== does not rest properly"); Physics.queriesHitBackfaces = true;
+            foreach (var p in all.Where(p => p.prop && p.anchor == "Floor"))
+            {
+                float low = p.box.min.y; var feet = p.dots.Where(d => d.y < low + 0.025f).ToList(); if (feet.Count == 0) continue; float best = 99, sink = 0; var held = new List<Vector3>();
+                foreach (var f in feet) { float gap = 99; foreach (var h in Physics.RaycastAll(f + Vector3.up * 0.15f, Vector3.down, 1.6f, 1 << 5)) { if (h.collider == p.col) continue; float g = h.distance - 0.15f + (low - f.y); if (Mathf.Abs(g) < Mathf.Abs(gap)) gap = g; } if (Mathf.Abs(gap) < Mathf.Abs(best)) best = gap; if (Mathf.Abs(gap) < 0.02f) held.Add(f); sink = Mathf.Min(sink, gap); }
+                string bad = ""; if (best > 0.012f) bad += " gap " + best.ToString("0.000"); if (best < -0.012f) bad += " sunk " + best.ToString("0.000");
+                if (held.Count > 0) { var c = p.box.center; float x0 = held.Min(h => h.x), x1 = held.Max(h => h.x), z0 = held.Min(h => h.z), z1 = held.Max(h => h.z); if (c.x < x0 - 0.02f || c.x > x1 + 0.02f || c.z < z0 - 0.02f || c.z > z1 + 0.02f) bad += " falls over"; float share = held.Count / (float)feet.Count; if (share < 0.8f) bad += " carried " + share.ToString("0%"); }
+                if (bad.Length > 0) Say("REST" + bad + " : " + p.name + " at " + N(p.box.center) + " size " + N(p.box.size));
+            }
+        }
+
+        static bool Inside(P b, Vector3 d, out float depth)
+        {
+            depth = 99; int back = 0; foreach (var way in new[] { Vector3.up, Vector3.down, Vector3.left, Vector3.right, Vector3.forward, Vector3.back }) { if (!b.col.Raycast(new Ray(d, way), out var h, 6f)) return false; if (Vector3.Dot(h.normal, way) > 0) back++; depth = Mathf.Min(depth, h.distance); } return back >= 5;
+        }
+
+        static void Cutting()
+        {
+            Say("\n== cuts into something"); var list = new List<(float, string)>(); Physics.queriesHitBackfaces = true;
+            foreach (var a in all.Where(p => !p.shell && (p.prop || p.moving))) foreach (var b in all) { if (a == b || !a.box.Intersects(b.box)) continue; if (a.moving && b.moving && a.name.Split('/')[0] == b.name.Split('/')[0] && a.name.Split('/').Take(3).SequenceEqual(b.name.Split('/').Take(3))) continue; float max = 0; int n = 0; var at = Vector3.zero; foreach (var d in a.dots) { if (!b.box.Contains(d)) continue; if (Inside(b, d, out float q)) { n++; if (q > max) { max = q; at = d; } } } if (max > 0.015f) list.Add((max, "CUT " + max.ToString("0.000") + " (" + n + ") " + a.name + " in " + b.name + " at " + N(at) + " | " + N(a.box.center) + " / " + N(b.box.center))); }
+            foreach (var l in list.OrderByDescending(l => l.Item1)) Say(l.Item2);
+        }
+
+        /// <summary>Nothing may stick out of its room.</summary>
+        static void Walls()
+        {
+            Say("\n== goes through a wall or a floor"); foreach (var p in all.Where(p => !p.shell && (p.prop || p.moving))) { if (p.name.Contains("Door") || p.name.Contains("Rail")) continue; var r = Map.At(p.box.center); if (r == null) { Say("WALL no room: " + p.name + " at " + N(p.box.center)); continue; } if (r.name == "Yard") continue; float h = 0.15f; float o = Mathf.Max(r.x0 + h - p.box.min.x, p.box.max.x - r.x1 + h, r.z0 + h - p.box.min.z, p.box.max.z - r.z1 + h, r.y - p.box.min.y); if (o > 0.012f) Say("WALL " + o.ToString("0.000") + " " + r.name + ": " + p.name + " at " + N(p.box.center) + " size " + N(p.box.size)); }
+        }
+    }
+}

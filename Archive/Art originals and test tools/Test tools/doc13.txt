@@ -1,0 +1,270 @@
+
+## [my8zs4zsb6x.0] Monster Suit: how the Costume Works was made |  ·  | Monster Suit is a co-op horror game for 1 to 4 players in Unity 6000.7.1f1. This document covers map 1, The Costume Works: what is in it, how it was built and how to change it. | 
+## [.237] Where everything is | Open Assets/MonsterSuit/Scenes/Menu.unity and press Play. All paths start in C:\Users\build\My project. | 
+[T.361]
+[r.362] What | Where | 
+[r.376] Main menu scene | Assets/MonsterSuit/Scenes/Menu.unity | 
+[r.432] The map | Assets/MonsterSuit/Scenes/Map01_CostumeWorks.unity | 
+[r.494] Game code | Assets/MonsterSuit/Scripts (42 scripts) | 
+[r.547] Code that builds the map | Assets/MonsterSuit/Editor (10 scripts) | 
+[r.614] Models, textures, signs | Assets/MonsterSuit/Art | 
+[r.664] Sounds | Assets/MonsterSuit/Audio (127 recordings for 72 sounds) | 
+[r.730] Graphics levels and baked light | Assets/MonsterSuit/Settings | 
+[r.793] Scripts that made the art and sound | ArtSource/Costume Works | 
+[r.856] Playable game without Unity | Builds/Monster Suit/MonsterSuit.exe | 
+[r.923] The old palace version | Builds/Backup palace version | 
+
+Pressing Play directly inside the map scene starts a night alone, which is the quickest way to try a change. | 
+## [.1087] How the game plays | You work the night shift at Hollow &amp; Sons, a closed monster costume factory. Finish four work orders and get out before six in the morning. Every player has the same role, so any number from 1 to 4 works. | 
+## [.1311] The night, step by step | [i.1336] Lesson. The break room teaches walking, the suit, standing still and the clipboard. Each step ends when you have done it. | 
+[i.1459] Clock in. The time clock starts the shift. A night lasts about 33 minutes alone and 28 minutes with friends. | 
+[i.1569] Order 1: bring back the power. This one is always first. Mr. Hush only comes after the power is on. | 
+[i.1670] Three random orders out of five. When the power comes back, 3 empty suits wake up if you are alone and 4 with friends. Each later order wakes one more alone, or two with friends. | 
+[i.1778] Escape. Start the main line at the loading dock, hold out for 38 seconds while the big door rises, and run. | 
+
+The night is won if at least one player gets out. | 
+## [.1937] The work orders | 
+[T.1953]
+[r.1954] Order | What you do | The risk | 
+[r.1985] Bring back the power | Find 3 fuses, then switch on breakers that add up to exactly the needed load | A wrong sum blows the fuse and is heard 45 m away | 
+[r.2137] Suit number 13 | Find the right head, fur and claws, then sew for 16 seconds | The sewing machine is heard 17 m away | 
+[r.2254] The right color | Let three parts of dye into the tub by following the coloured pipes | A wrong mix has to be drained, heard 30 m away | 
+[r.2389] Left behind | Pull 4 red pins out of the display figures | The figures move closer when nobody looks at them | 
+[r.2498] The foreman’s safe | Play 3 tapes, count the knocks on each, and enter them as the code | A wrong code is heard 20 m away | 
+[r.2620] Burn the pattern | Heat the furnace with the bellows for 9 seconds, then burn his first pattern | While you carry the pattern, no suit fools him | 
+
+Fuses, suit parts and tapes are put in random places. Loads, colours, codes and the wanted suit also change every night. | 
+## [.2886] The suit | [i.2896] Suit on: Mr. Hush thinks you belong there. You have 65 seconds of air, walk at 2.5 m/s, and cannot work or run. Your flashlight goes off when you dress, but you can switch it on again. | 
+[i.3029] Suit off: you can work, use the flashlight, walk at 3.1 m/s and run at 5.3 m/s. If he sees you, he hunts you. | 
+[i.3140] Getting in or out takes 1.5 seconds. If he watches you do it, he knows. | 
+[i.3213] Air refills in 16 seconds without the suit. | 
+
+
+## [.3258] Mr. Hush | [i.3268] He arrives on the overhead rail, so you hear his hooks before you see him. | 
+[i.3344] He sees up to 20 m, or 11 m if you crouch. Your flashlight adds 8 m. | 
+[i.3414] When he notices something he stops and stares for about a second. If you are gone by then, he walks over to check. | 
+[i.3530] If he is sure, he screams for just over a second before he runs. That is your head start. | 
+[i.3621] He runs at 4.35 to 4.95 m/s, slightly slower than you. The later the night, the faster he gets. | 
+[i.3718] If he inspects you in your suit, stand completely still for 2.6 to 5 seconds. | 
+
+
+## [.3797] Hiding | There are 12 lockers, plus 3 free hooks where you can hang between the empty suits. A locker is safe unless he was chasing you and saw you go in. The screen tells you which one it was. He may stop at the door and sniff, but he does not open it. | 
+## [.4049] Getting caught | He carries you along the rail and hangs you on a hook in the fitting room. You can pull yourself loose, or a friend can cut you down. Tearing loose costs one stitch, and at the third stitch you are out of the night. Being cut down by a friend costs nothing. | 
+## [.4322] The empty suits and the fear control | Up to 9 empty suits walk around and work. They never touch you, but if one sees a person without a suit, it screams for Mr. Hush. Only one can scream at a time, and then all of them stay quiet for 20 to 34 seconds. | The game measures how long you have been under pressure. It sends Mr. Hush when it has been quiet too long and calls him off when it was too much. It only gives him a rough area, never your exact spot. | 
+## [.4776] Controls | 
+[T.4785]
+[r.4786] Action | Keyboard | Gamepad | 
+[r.4814] Walk | W A S D | Left stick | 
+[r.4842] Run | Left Shift | Left stick press | 
+[r.4878] Crouch | Left Ctrl | East button | 
+[r.4911] Jump | Space | South button | 
+[r.4939] Use, hold to work | E | West button | 
+[r.4975] Suit on or off | G | North button | 
+[r.5009] Flashlight | F | D-pad up | 
+[r.5035] Work order | Tab | D-pad down | 
+[r.5065] Put down | Q | D-pad right | 
+[r.5092] Pause | Esc | Start | 
+
+
+## [.5114] The map | The factory has 12 rooms on two floors and a yard outside. The building is about 48 by 44 metres, and the sewing hall in the middle is 24 by 18 metres and 7.5 metres high. | 
+## [.5295] How the map was built | The map was not placed by hand. Scripts in Assets/MonsterSuit/Editor build it from numbers, which kept walls, doors and lamps lined up while the design changed. | [i.5479] Plan. Map.cs holds the size and position of every room and the path of the rail. The game reads the same file, so both always agree. | 
+[i.5613] Shell. Shell.cs makes walls, floors, roofs, windows, stairs, the catwalk, roof beams, the rail and the lamps. | 
+[i.5724] Furniture. Furnish.cs places the props, signs, pipes, cloth and dirt. | 
+[i.5795] Working parts. Works.cs adds doors, lockers, items, machines, the 17 suits on the rail, the empty suits and Mr. Hush. | 
+[i.5914] Joining. Everything that never moves is joined per room and material, so the graphics card gets far fewer separate objects. | 
+[i.6039] Walkable floor. Unity works out where Mr. Hush and the empty suits can walk. | 
+[i.6117] Light. The bounced light is baked twice, once for power off and once for power on. | 
+
+
+## [.6201] Models, characters, textures and sound | The art is a mix of free licensed models and pieces made by script in Blender. The scripts are saved in ArtSource/Costume Works. | 
+## [.6369] Props | There are 142 prop models. Most come from Poly Haven. The sewing machine, locker, safe, furnace and dressmaker’s figure come from Sketchfab. Each one went through the same steps in convert.py: | [i.6569] Join its parts into one model. | 
+[i.6601] Reduce it to a triangle budget: about 700 for a tin, 2,500 for a lamp and up to 14,000 for a large set of pipes. | 
+[i.6715] Shrink textures to 2048 pixels at most and pack the shine and shade pictures into one. | 
+[i.6803] Save it as FBX for Unity, where ArtImport.cs sets the import settings and holds back the shine. | 
+
+The draped sheets and wet cloth were made with Blender’s cloth simulation (cloth.py). Large shapes such as pipes, girders and walls are made in Unity by Art.cs. | 
+## [.7061] Characters | 
+[T.7072]
+[r.7073] Character | How it was made | 
+[r.7102] Mr. Hush | A rigged creature model from Sketchfab, reshaped with longer shins and forearms and a small head on a long neck. A leather apron, a measuring tape and a sewn mouth with pins for teeth were added. About 26,000 triangles before the additions | 
+[r.7354] The three suits (grinning, rabbit, goat) | Sculpted by script from smooth blended shapes, with fur, stains and stitches baked into textures. Each also has a limp hanging version and a loose head | 
+[r.7550] Players without a suit | A worker model from Sketchfab, rebuilt in Blender with a breathing mask, tool belt, radio, badge, gloves, knee pads and stained clothes. Cap and arm bands are amber, blue, green or red, one color for each player. About 25,700 triangles and 2 materials instead of 11 | 
+[r.7606] Display figures | A scanned mannequin, simplified and posed in 7 poses | 
+[r.7678] Your own hands | First-person arms from Sketchfab, bent by code so they always fit what you hold | 
+
+Mr. Hush, the players and the suits share one skeleton, so the same movement clips from Mesh2Motion work on all of them. | 
+## [.7897] Surfaces, signs and dirt | [i.7923] Walls, floors, metal and cloth use photographed Poly Haven textures, tinted where the factory needed its own colours. | 
+[i.8042] The 22 signs, posters and papers were drawn as web pages and saved as pictures (signs.mjs). | 
+[i.8135] Puddles, leaks, stains and footprints are generated by dirt.py and pressed onto surfaces as decals. | 
+[i.8236] The logo, menu mask and paper were made by make.mjs. | 
+
+
+## [.8290] Sound | The game has 72 sounds made of 127 recordings, so repeated sounds vary. mix.py cut, layered and changed free CC0 recordings and added a few made tones, including the slow music box in the menu. Walls muffle sounds, and important sounds have captions. | 
+## [.8547] Licences | Poly Haven, Mesh2Motion and the sound recordings are CC0, which needs no credit. The Sketchfab models are CC BY 4.0 and must stay credited if you publish the game. The list is in Assets/MonsterSuit/Resources/Credits.txt. | 
+[T.8777]
+[r.8778] Sketchfab model | Author | 
+[r.8804] creature (rigged) | AZlZ | 
+[r.8830] Fps arms | bumstrum | 
+[r.8851] Willoughsby Sewing Machine | KWojcik | 
+[r.8889] Mannequin | Metazeon | 
+[r.8911] Game Ready - Rusted Locker | AllanJayBranscombe | 
+[r.8960] Old iron safe | Kirill_Rostovtsev | 
+[r.8995] Old Industrial furnace | analplug3 | 
+[r.9031] Mannequin (1900s): M size | alekseimoskvin1 | 
+[r.9076] Worker talk animation | Bazsi1986 | 
+
+
+## [.9228] Graphics, light and speed | The game uses Unity’s Universal Render Pipeline with four quality levels, each with its own settings file. On your GTX 1650 it picks Medium by itself, based on graphics memory. | 
+[T.9431]
+[r.9432]  | Low | Medium | High | Ultra | 
+[r.9461] Average FPS on your laptop at 1080p | 111 | 95 | 70 | 19 | 
+[r.9516] Lowest FPS measured | 100 | 86 | 66 | 16 | 
+[r.9554] Picture scale | 67% | 77% | 100% | 100% | 
+[r.9592] Lamps that cast shadows at once | 1 | 3 | 5 | 8 | 
+[r.9638] Shadow distance | 20 m | 28 m | 38 m | 50 m | 
+[r.9680] Fog | Simple | Real, light | Real | Real, fine | 
+[r.9725] Mirrored wet floors | No | No | Yes | Finer | 
+
+Ultra is too heavy for a 4 GB card. | 
+## [.9803] How the light works | [i.9824] Bounced light is calculated ahead of time into a grid of small probes. There are two versions, dark and lit, and the game fades between them when the power comes back. | 
+[i.9993] Reflections are also saved twice for every room. | 
+[i.10043] Lamps only light their own room. Each room has its own light layer, so nothing shines through a wall. | 
+[i.10146] Fog is real volumetric fog, so windows, lamps and flashlights make visible beams. It needs Unity’s VOLUMETRIC_FOG switch, which is not documented and could change in a later Unity version. Without it the game falls back to plain fog. | 
+[i.10381] Fear shows in the picture. Colours drain and the edges darken when he hunts you or your air runs out. | 
+
+
+## [.10484] What keeps it fast | [i.10504] Joined meshes per room and material | 
+[i.10541] Simplified models with fixed triangle budgets | 
+[i.10588] Shadows only from the few lamps that matter for what you see | 
+[i.10650] The world drawn smaller and sharpened with FSR on Low and Medium | 
+[i.10716] Strip.cs, which leaves out shader versions the game never uses when you export it | 
+
+
+## [.10799] Menus, settings and help | All screens are made with Unity’s UI Toolkit. Their look is in one file, Assets/MonsterSuit/Resources/Style.uss. | Screens: main menu, play with friends, how it works, settings, pause, loading and the end of the night. | 
+[T.11041]
+[r.11042] Settings page | What you can change | 
+[r.11079] Graphics | Quality, display mode, resolution, V-Sync, frame limit, brightness, field of view, picture scale, upscaling, edge smoothing, textures, shadows, fog, reflections, contact shadows, motion blur, film grain | 
+[r.11294] Sound | Everything, effects, monsters, factory, music, quiet in the background, captions | 
+[r.11384] Controls | Mouse and stick speed, invert, run and crouch by holding or pressing once, vibration, every key | 
+[r.11492] Gameplay | Name, hints, first lesson, dot in the middle, text size, names on the dye pipes, head movement, shaking, calm lights, softer scares | 
+
+Every change works at once, and every line explains itself. The settings are saved outside the project in settings.json. | 
+## [.11757] How the game explains itself | [i.11787] The lesson in the break room teaches one thing at a time. | 
+[i.11846] One line on screen says what to do next. | 
+[i.11888] The clipboard is a real object in your hand that lists the steps of the current order. | 
+[i.11976] While you hold it up, red marks show where to go. They also appear after a minute without progress. | 
+[i.12077] After you hide or get caught, the game says why and what to do better. | 
+
+
+## [.12149] The code | The game is 43 C# scripts in Assets/MonsterSuit/Scripts, written for this project. If you want to change something, start with the file in this table. | 
+## [.12309] Rules and people | 
+[T.12326]
+[r.12327] Script | What it does | 
+[r.12350] GameDirector | Runs the night: orders, power, clock, fear control, win and loss | 
+[r.12431] PlayerAvatar | The player: walking, suit, air, flashlight, carrying, being caught | 
+[r.12514] Hush | Mr. Hush: senses, patrol, chase, search, inspection, catching | 
+[r.12584] Worker | The empty suits that walk, work and scream | 
+[r.12637] Dummy | Display figures that move when nobody looks | 
+[r.12690] Puppet | Plays the body movements and turns heads | 
+[r.12741] Hands | Your own arms in front of the camera | 
+[r.12787] Rail | The overhead rail and its suits | 
+
+
+## [.12827] Orders and things you can use | 
+[T.12857]
+[r.12858] Script | What it does | 
+[r.12881] WorkOrder | The shared base of every order | 
+[r.12925] PowerOrder, SewOrder, DyeOrder, PinOrder, SafeOrder, BurnOrder, ExitOrder | One order each | 
+[r.13017] Interactable | The base of everything you can press Use on | 
+[r.13077] Job | One work spot, such as a valve or a switch | 
+[r.13127] Item | Things you pick up | 
+[r.13154] Door, Hide, TimeClock | Doors, lockers and hooks, the time clock | 
+
+
+## [.13220] Map, light and picture | 
+[T.13243]
+[r.13244] Script | What it does | 
+[r.13267] Map | Room sizes and the rail path | 
+[r.13303] WalkFloor | Loads the walkable floor | 
+[r.13341] Lamp, Mirror | Lamps and saved reflections | 
+[r.13385] Lettering | Stencilled words and numbers in the world | 
+[r.13440] LookBook, Picture | The camera look, and turning settings into what the engine draws | 
+
+
+## [.13526] Screens, sound and input | 
+[T.13551]
+[r.13552] Script | What it does | 
+[r.13575] Screens, SettingsView, HudView, Ui | Menus, settings, the screen while playing, shared helpers | 
+[r.13671] BoardView | The paper on the clipboard | 
+[r.13711] MenuShow | The moving scene behind the main menu | 
+[r.13761] Options, Keys | Saved settings and all controls | 
+[r.13810] Sfx, SoundBook, ClipBook | Playing sounds, the list of sounds, the list of movements | 
+[r.13896] Session | Starting, joining and leaving a night | 
+[r.13945] AutoTest | Plays the game by itself for testing. Does nothing in a normal game | 
+
+
+## [.14025] How playing together works | The game uses Unity’s Netcode for GameObjects 3.3.1. One player hosts and up to three join by typing the host’s address, on port 7777. Each player moves their own character, and the host decides everything else: who is seen, who is caught and which order is done. A night alone uses the same code, but nobody can connect. | 
+## [.14374] Testing and what was fixed | Automatic players finished and won nights with 1, 2, 3 and 4 players. They press the same keys and follow the same rules as a person. All tests ran on your laptop, so play between different computers is untested. | 
+[T.14614]
+[r.14615] Test | Result | 
+[r.14630] Full night alone | Won in 592 seconds, never caught | 
+[r.14683] Full night, 2 players | Won in 378 seconds, everyone out | 
+[r.14749] Full night, 3 players | Won in 416 seconds, everyone out (before the placement update) | 
+[r.14807] Full night, 4 players | Won in 913 seconds, caught four times, everyone out | 
+[r.14865] Every random order | All five completed in the test nights | 
+[r.14925] Both stairs, up and down, and into both upstairs rooms | Passed | 
+[r.14990] Locker when he did not see you | Not caught in 70 seconds | 
+[r.15049] Locker when he saw you go in | Caught, as intended | 
+[r.15101] “Another night” with 4 players | Everyone sees everyone | 
+[r.15158] Menu and map inside your Unity project | Both start without errors | 
+
+
+## [.15226] Problems found and fixed | 
+[T.15251]
+[r.15252] Problem | Fix | 
+[r.15267] Stairs led straight into a wall (you found this) | Moved the stairs, shortened a handrail and moved a cart | 
+[r.15375] Mr. Hush could open a locker by chance although the game said it was safe (you asked about this) | He only opens it if he saw you go in | 
+[r.15512] The view from inside a locker was black | You now look out through the door slots | 
+[r.15595] Empty suits screamed about 50 times a night | Only one screams at a time, then there is a pause | 
+[r.15692] Friends could not see the host after “Another night” | Everyone appears only when all have loaded | 
+[r.15791] Red claws were not red, and suit parts floated beside the table | Colour and positions fixed | 
+[r.18396] Things floated, sank into the floor or cut into each other (you noticed this) | A checking script measured every object, and the wrong ones were moved. Loose things now settle on the surface below them | 
+[r.18599] The flashlight was missing from the hand in your shadow and for friends (you found this) | The right arm now holds it in every movement and in the suits, and a friend’s light shines from their hand | 
+[r.18798] Wall clocks showed a blank disc | Their glass is see-through now | 
+
+
+## [.15885] How the project got here | [i.15911] Godot: a horror game in one house, with models made in Blender. | 
+[i.15976] Unity, December 22, 2026: you switched engines and brought the Monster Suit idea. A plain test level came first, then a palace with five levels. | 
+[i.16122] Your review the same evening: it felt like a 2006 game, the loop was not explained and the menus were incomplete. | 
+[i.16237] The Costume Works, December 23, 2026: a new map, new rules, one role for everyone, new menus and graphics levels. | 
+
+
+## [.16352] Changing things yourself | Doors, items and other separate objects can be moved by hand: open the map scene, stop Play, move the object, and save with Ctrl+S. Most furniture cannot, because it is joined together for speed. | Do not click Monster Suit &gt; Rebuild the Costume Works after you have moved things. It builds the map again from scratch and wipes your changes. | [i.16592] Fixed furniture is joined. Tables, shelves and other things that never move are merged per room and material. You cannot drag one of them alone. Tell me which one, or change its position in Furnish.cs before a rebuild. | 
+[i.16812] Things with their own object can be moved directly: doors, most lockers, hiding places, items, moving machine parts and Mr. Hush. For a ceiling lamp only the light itself moves, its shade is joined. | 
+[i.16908] Colliders are often separate invisible objects, so move them too. | 
+[i.16975] Big moves need the light and the walkable floor made again. | 
+
+
+[T.17036]
+[r.17037] To change | Open | 
+[r.17055] Speeds, air, stitches | PlayerAvatar.cs, near the top | 
+[r.17110] How well Mr. Hush sees, and his speed | Hush.cs: Sense, Sees and Think | 
+[r.17182] Length of the night, how often he comes | GameDirector.cs: ServerClockIn and ServerHushLeft | 
+[r.17275] Colours and sizes in menus | Resources/Style.uss | 
+[r.17325] Sound volume, distance and captions | Editor/Sounds.cs, then Monster Suit &gt; Rebuild the sound book | 
+[r.17425] Export the game | Monster Suit &gt; Build the game for Windows | 
+
+
+## [.17486] Project settings that were changed | [i.17522] Four quality levels were added: Low, Medium, High and Ultra. | 
+[i.17584] One light layer per room was added. | 
+[i.17621] The menu and the map were put first in the build list. | 
+[i.17677] The VOLUMETRIC_FOG switch was turned on. | 
+[i.17719] Netcode for GameObjects was installed. | 
+
+
+## [.17759] Not done yet | [i.17773] Joining friends over the internet with a code. Today it works on the same home network, or through an app such as Radmin or Hamachi. | 
+[i.17907] Voice chat | 
+[i.17919] More maps | 
+[i.17964] Tuning of fear, difficulty and sound after real people have played | 
+[i.18032] Nothing is saved to GitHub yet | 
+

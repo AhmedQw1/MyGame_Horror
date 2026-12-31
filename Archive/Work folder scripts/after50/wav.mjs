@@ -1,0 +1,5 @@
+// loudness of recorded places: whole, quietest and loudest second, and how much of the time is almost silent
+import fs from 'fs'; const d=process.argv[2]; const db=x=>x>0?(20*Math.log10(x)).toFixed(0).padStart(4):'-inf'
+for(const f of fs.readdirSync(d).filter(f=>f.endsWith('.wav'))){ const b=fs.readFileSync(d+'/'+f); let p=12,ch=2,rate=48000,bits=16,fmt=1,data=null; while(p+8<=b.length){const id=b.toString('latin1',p,p+4),n=b.readUInt32LE(p+4); if(id==='fmt '){fmt=b.readUInt16LE(p+8);ch=b.readUInt16LE(p+10);rate=b.readUInt32LE(p+12);bits=b.readUInt16LE(p+22)} if(id==='data'){data=b.subarray(p+8,p+8+n);break} p+=8+n+(n&1)}
+ const N=data.length/(bits/8); const at=i=>fmt===3?data.readFloatLE(i*4):data.readInt16LE(i*2)/32768; const step=rate*ch; const s=[]; let peak=0,all=0; for(let i=0;i+step<=N;i+=step){let e=0;for(let k=0;k<step;k++){const v=at(i+k);e+=v*v;const a=Math.abs(v);if(a>peak)peak=a} s.push(Math.sqrt(e/step));all+=e} s.sort((a,b)=>a-b)
+ console.log(f.replace('out_','').replace('.wav','').padEnd(12),'mean',db(Math.sqrt(all/N)),'quietest',db(s[0]),'middle',db(s[s.length>>1]),'loudest',db(s[s.length-1]),'peak',db(peak),'secs',s.length)}

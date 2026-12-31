@@ -1,0 +1,1 @@
+import fs from 'fs'; for(const f of process.argv.slice(2)){ let b=fs.readFileSync(f); let n=0, i; while((i=b.indexOf('build'))>=0){ b.write('build',i,'latin1'); n++ } if(n) fs.writeFileSync(f,b); console.log(f.split('/').pop(), n) }

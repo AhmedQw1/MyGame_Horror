@@ -1,0 +1,5 @@
+// which materials without a picture cover how many triangles in the map
+import fs from 'fs'; import path from 'path'; const M='proj/Assets/MonsterSuit/Materials'; const flat=new Map(), guid=new Map();
+for(const f of fs.readdirSync(M)) if(f.endsWith('.mat')){ const t=fs.readFileSync(path.join(M,f),'utf8'); const g=(fs.readFileSync(path.join(M,f+'.meta'),'utf8').match(/guid: (\w+)/)||[])[1]; guid.set(g,f.slice(0,-4)); const b=t.match(/- _BaseMap:\r?\n\s+m_Texture: \{fileID: (\d+)/); const c=t.match(/- _BaseColor: \{r: ([\d.e-]+), g: ([\d.e-]+), b: ([\d.e-]+)/); const sh=(t.match(/m_Shader: \{[^}]*guid: (\w+)/)||[])[1]; const key=(t.match(/m_ValidKeywords:([\s\S]*?)m_Invalid/)||['',''])[1].replace(/\s+-?\s*/g,' '); if(b&&b[1]==='0') flat.set(g,{name:f.slice(0,-4),c:c&&c.slice(1,4).map(x=>(+x).toFixed(2)).join(' '),key}); }
+const use=new Map(); const s=fs.readFileSync('proj/Assets/MonsterSuit/Scenes/Map01_CostumeWorks.unity','utf8'); for(const m of s.matchAll(/guid: (\w+)/g)) if(flat.has(m[1])) use.set(m[1],(use.get(m[1])||0)+1);
+console.log([...use].map(([g,n])=>[n,flat.get(g)]).sort((a,b)=>b[0]-a[0]).map(([n,f])=>n+' '+f.name+' ('+f.c+') '+f.key).join('\n'));

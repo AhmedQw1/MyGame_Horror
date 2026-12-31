@@ -1,0 +1,2 @@
+import fs from 'fs'; const D='st2/Assets/MonsterSuit/Editor/'; let all=''; for(const f of fs.readdirSync(D)) if(f.endsWith('.cs')) all+=fs.readFileSync(D+f,'utf8');
+const plain=['HushTape','black','paper','chrome','brass','bone','claw red','cable','foam','whitepaint','dye red','hazard red','insulator','sign back','rope','coal','soot','torch body','merry light','sky','reflector','VanGlass']; for(const p of plain) console.log(p.padEnd(14),(all.match(new RegExp('"'+p+'"','g'))||[]).length);

@@ -1,0 +1,2 @@
+import {ed} from './ed.mjs'
+ed('Editor/Factory.cs',[['.Select(q => (q[0], new Vector3(F(q[1]), F(q[2]), F(q[3])), new Vector3(F(q[4]), F(q[5]), 0))).ToArray())','.Select(q => q[1][0] == \'r\' ? (q[0], Road.At(F(q[1].Substring(1)), F(q[2]), out var way) + Vector3.up * F(q[3]), new Vector3(F(q[4]), way.eulerAngles.y + F(q[5]), 0)) /* along the road: how far, how far beside it, how high */ : (q[0], new Vector3(F(q[1]), F(q[2]), F(q[3])), new Vector3(F(q[4]), F(q[5]), 0))).ToArray())']])

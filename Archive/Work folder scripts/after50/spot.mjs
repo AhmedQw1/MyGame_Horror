@@ -1,0 +1,3 @@
+// node spot.mjs <ab file> old new: each spot, each quality, milliseconds
+import fs from 'fs'; const [,,f,A,B]=process.argv,t=fs.readFileSync(f,'utf8').split('\n'),r={}; let g,q; for(const l of t){let m=l.match(/\S+ (game\w+) preset (\d) views/); if(m){[,g,q]=m;continue} m=l.match(/VIEW out_(\S+) off fps ([\d.]+)/); if(m) (((r[m[1]]??={})[q]??={})[g]??=[]).push(1000/+m[2])}
+const a=v=>v.reduce((x,y)=>x+y)/v.length; for(const s in r) console.log(s.padEnd(12)+Object.keys(r[s]).map(q=>{const o=a(r[s][q][A]),n=a(r[s][q][B]); return `${q}: ${o.toFixed(1)} -> ${n.toFixed(1)} (${n>o?'+':''}${(n-o).toFixed(1)})`.padEnd(28)}).join(''));

@@ -1,0 +1,2 @@
+# try.sh <tag> <port> <power> <look text> args...: pictures of a few places with other light, without a window
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; tag=$1; port=$2; power=$3; look=$4; shift 4; mkdir -p "try/$tag"; timeout 170 game/MonsterSuit.exe -batchmode -logFile "$S/try/$tag.log" -msscout "$S/try/$tag" -msmode see -mspower $power -look "$look" -mspreset $PRE -msport $port -mslanport 4$port -msid t$port "$@" >/dev/null 2>&1; grep -c "LOOK" "try/$tag.log"

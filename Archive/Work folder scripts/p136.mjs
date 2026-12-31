@@ -1,0 +1,47 @@
+import fs from 'fs'; const B='st2/Assets/MonsterSuit/Scripts/';
+const ed=(f,rs)=>{let s=fs.readFileSync(B+f,'utf8').replace(/\r\n/g,'\n');for(const[a,b]of rs){if(s.split(a).length!==2)throw f+' '+(s.split(a).length-1)+'x: '+a.slice(0,90);s=s.replace(a,()=>b)}fs.writeFileSync(B+f,s)};
+ed('Puppet.cs',[
+["        public SeatPose Sit { get; private set; }\n","        public SeatPose Sit { get; private set; }\n        public Apron Leather { get; private set; }\n"],
+["if (Sit != null) Sit.Learn(body);\n","if (Sit != null) Sit.Learn(body); if (!NoApron) Leather = Apron.Find(body);\n"],
+["        void OnDestroy() { if (graph.IsValid()) graph.Destroy(); }","        /// <summary>For the tests: how it looked before.</summary>\n        public static bool NoApron;\n        void OnDestroy() { if (graph.IsValid()) graph.Destroy(); if (Leather != null) Leather.Drop(); }"],
+["jaw.SetBlendShapeWeight(jawShape, mouth * 100f); }\n        }","jaw.SetBlendShapeWeight(jawShape, mouth * 100f); }\n            if (Leather != null) Leather.Follow(dt);\n        }"]]);
+ed('AutoTest.Scout.cs',[
+['else if (mode == "bank") Bank();','else if (mode == "apron") yield return ApronTest(cam); else if (mode == "bank") Bank();'],
+["        /// <summary>Takes the job off the door, shows it as clear text",`        /// <summary>Mr. Hush goes through everything he does, in front of the camera. Counts the parts of his legs that come through the apron and measures how far it swings.</summary>
+        IEnumerator ApronTest(Camera cam)
+        {
+            var body = Arrival.Instance != null ? Arrival.Instance.stranger : null; if (body == null) { Log("APRON nobody there"); yield break; } Arrival.Instance.enabled = false; me.MoveRpc(new Vector3(-21f, 0.1f, -19f), 0); bool shots = Arg("-mspics") != null; Apron.Always = true; Time.captureFramerate = (int)F(Arg("-msrate") ?? "60");
+            var rt = new RenderTexture(960, 960, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); var tex = new Texture2D(960, 960, TextureFormat.RGB24, false); scout.picture = rt; cam.aspect = 1; cam.fieldOfView = 42;
+            // The longest free way through the hall.
+            Vector3 from = default, way = Vector3.forward; float room = 0; foreach (var r in Map.rooms) { if (r.name != "Hall" && r.name != "Dock" && r.name != "Yard") continue; for (float x = r.x0 + 1.5f; x < r.x1 - 1; x += 1.5f) for (float z = r.z0 + 1.5f; z < r.z1 - 1; z += 1.5f) { if (!Stand(x, z, r.y, r.h, out var q)) continue; foreach (var w in new[] { Vector3.forward, Vector3.back, Vector3.left, Vector3.right }) { float far = Physics.CapsuleCast(q + Vector3.up * 0.7f, q + Vector3.up * 2f, 0.6f, w, out var hit, 40f, ~0, QueryTriggerInteraction.Ignore) ? hit.distance : 40f; if (far > room) { room = far; from = q; way = w; } } } }
+            Log("APRON way " + N(room) + " m from " + At(from) + " to " + way); var t = body.transform; t.SetParent(null, true); t.SetPositionAndRotation(from, Quaternion.LookRotation(way)); body.gameObject.SetActive(true); body.walkPace = 2f; body.runPace = 5.6f; body.runFrom = 3.3f; body.run = "sprint"; body.idle = "idle-subtle"; yield return null;
+            var skin = body.GetComponentsInChildren<SkinnedMeshRenderer>(true).OrderByDescending(q => q.sharedMesh.vertexCount).First(); int part = Array.FindIndex(skin.sharedMaterials, q => q.name.StartsWith("HushApron")); var tris = skin.sharedMesh.GetTriangles(part); var names = skin.bones.Select(q => q.name).ToArray(); var weights = skin.sharedMesh.boneWeights; var leather = new HashSet<int>(tris);
+            var legs = Enumerable.Range(0, weights.Length).Where(i => !leather.Contains(i) && (names[weights[i].boneIndex0].StartsWith("thigh") || names[weights[i].boneIndex0].StartsWith("calf") || names[weights[i].boneIndex0].StartsWith("foot"))).ToArray(); var baked = new Mesh(); var spots = new List<Vector3>(); const int W = 120, H = 170; var map = new float[W * H]; Log("APRON " + (body.Leather != null ? "with its net" : "as before") + ", " + legs.Length + " points of the legs, " + tris.Length / 3 + " faces of leather, weights " + QualitySettings.skinWeights);
+            // From the front: how far forward the leather is at every centimeter, and which points of the legs are farther.
+            (int n, float far) Through()
+            {
+                skin.BakeMesh(baked, true); baked.GetVertices(spots); var m = Quaternion.Inverse(t.rotation); var o = t.position; var up = skin.transform; for (int i = 0; i < spots.Count; i++) spots[i] = m * (up.TransformPoint(Vector3.Scale(spots[i], new Vector3(1 / up.lossyScale.x * 1, 1 / up.lossyScale.y, 1 / up.lossyScale.z)) is var a && scaled ? spots[i] : spots[i]) - o); Array.Fill(map, -9f);
+                for (int k = 0; k < tris.Length; k += 3)
+                {
+                    Vector3 a = spots[tris[k]], b = spots[tris[k + 1]], c = spots[tris[k + 2]]; float area = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y); if (Mathf.Abs(area) < 1e-7f) continue; int x0 = Mathf.Max(0, (int)((Mathf.Min(a.x, Mathf.Min(b.x, c.x)) + 0.6f) * 100)), x1 = Mathf.Min(W - 1, (int)((Mathf.Max(a.x, Mathf.Max(b.x, c.x)) + 0.6f) * 100) + 1), y0 = Mathf.Max(0, (int)(Mathf.Min(a.y, Mathf.Min(b.y, c.y)) * 100)), y1 = Mathf.Min(H - 1, (int)(Mathf.Max(a.y, Mathf.Max(b.y, c.y)) * 100) + 1);
+                    for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) { float px = x * 0.01f - 0.6f, py = y * 0.01f, u = ((b.x - px) * (c.y - py) - (c.x - px) * (b.y - py)) / area, w = ((c.x - px) * (a.y - py) - (a.x - px) * (c.y - py)) / area, s = 1 - u - w; if (u < 0 || w < 0 || s < 0) continue; int at = y * W + x; map[at] = Mathf.Max(map[at], a.z * u + b.z * w + c.z * s); }
+                }
+                int n = 0; float far = 0; foreach (int i in legs) { var q = spots[i]; int x = Mathf.RoundToInt((q.x + 0.6f) * 100), y = Mathf.RoundToInt(q.y * 100); if (x < 0 || y < 0 || x >= W || y >= H) continue; float d = map[y * W + x]; if (d < -5 || q.z < d + 0.003f) continue; n++; far = Mathf.Max(far, q.z - d); } return (n, far);
+            }
+            var acts = new (string name, string hold, float speed, string walk, float turn)[] { ("still", null, 0, "walk-formal", 0), ("walk", null, 1.9f, "walk-formal", 0), ("search", null, 2.7f, "walk-formal", 0), ("stride", null, 3.1f, "walk-large", 0), ("chase", null, 4.4f, "walk-large", 0), ("sprint", null, 5.2f, "walk-large", 0), ("circle", null, 2.3f, "walk-formal", 120), ("spin", null, 0, "walk-formal", 260), ("inspect", "tired-hunched", 0, "walk-formal", 0), ("grab", "zombie-idle", 0, "walk-formal", 0), ("rail", "rope-hang", 3.6f, "walk-formal", 0), ("listen", "idle-listening", 0, "walk-formal", 0), ("yell", "zombie-yell", 0, "walk-formal", 0) };
+            int bad = 0; float worst = 0; var clock = new System.Diagnostics.Stopwatch(); foreach (var a in acts)
+            {
+                if (a.hold != null) body.Hold(a.hold, a.name == "inspect" ? 0.35f : a.name == "rail" ? 0.7f : 1f); else body.Release(); body.walk = a.walk; t.SetPositionAndRotation(from, Quaternion.LookRotation(way)); float gone = 0, high = 0, swing = 0, jump = 0, was = 0; int hits = 0, seen = 0, most = 0; string when = ""; int frames = (int)(Time.captureFramerate * (shots ? 1.6f : 3f));
+                for (int i = 0; i < frames; i++)
+                {
+                    float step = a.speed * Time.deltaTime; if (gone + step > room - 1.5f) { gone = 0; t.position = from; } gone += step; if (a.turn != 0) t.Rotate(0, a.turn * Time.deltaTime, 0); t.position += t.forward * (a.turn != 0 ? step : 0) + (a.turn == 0 ? way * step : Vector3.zero); yield return null;
+                    if (i < 25) continue; if (body.Leather != null) { swing = Mathf.Max(swing, body.Leather.Swing); jump = Mathf.Max(jump, Mathf.Abs(body.Leather.Swing - was)); was = body.Leather.Swing; }
+                    if (i % 3 == 0) { var (n, far) = Through(); seen++; if (n > 0) hits++; if (n > most) { most = n; when = i.ToString(); } high = Mathf.Max(high, far); }
+                    if (shots && i >= 40 && (i - 40) % 9 == 0 && (i - 40) / 9 < 6) { var side = Quaternion.AngleAxis(38, Vector3.up) * t.forward; var eye = t.position + side * 3.1f + Vector3.up * 1.15f; cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(t.position + Vector3.up * 1.0f - eye)); scout.Look(1); float was2 = Time.timeScale; yield return null; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 960, 960), 0, 0); RenderTexture.active = null; File.WriteAllBytes(Path.Combine(dir, a.name + "_" + (i - 40) / 9 + ".jpg"), tex.EncodeToJPG(86)); }
+                }
+                bad += hits; worst = Mathf.Max(worst, high); Log("APRON " + a.name + ": legs through it in " + hits + " of " + seen + " pictures, at most " + most + " points " + (high * 100).ToString("0.0") + " cm" + (most > 0 ? " (picture " + when + ")" : "") + ", swings " + (swing * 100).ToString("0") + " cm, quickest " + (jump * 100).ToString("0.0") + " cm per picture");
+            }
+            if (body.Leather != null) { clock.Start(); for (int i = 0; i < 600; i++) body.Leather.Follow(1f / 60f); clock.Stop(); Log("APRON takes " + (clock.Elapsed.TotalMilliseconds / 600).ToString("0.000") + " ms"); } Log("APRON done, through in " + bad + " pictures, worst " + (worst * 100).ToString("0.0") + " cm"); Time.captureFramerate = 0;
+        }
+
+        /// <summary>Takes the job off the door, shows it as clear text`]]);

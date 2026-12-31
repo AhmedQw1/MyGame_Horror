@@ -1,0 +1,5 @@
+#!/bin/bash
+# events.sh <folder prefix> <first port>: every random event and every rare night on purpose, in solo nights with the real Mr. Hush and in calm ones. Four at a time
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; n=$1; p=$2; shift 2; X=("$@"); k=0
+one(){ tag=$1; port=$2; plan=$3; shift 3; D="$S/run/$n$tag"; mkdir -p "$D"; timeout 600 "${GAME:-$S/game}/MonsterSuit.exe" -batchmode -nographics -logFile "$D/0.log" -msauto solo -msplayers 1 -msplan $plan -msfast 2 -mspreset 0 -msfps 50 -mslimit 1100 -mscrew "$D" -msid "$n$tag" -msname Bot -msport $port -mslanport 4$port "$@" "${X[@]}" >/dev/null 2>&1; f="$D/0.log"; echo "$n$tag: $(grep -h 'nonsense:\|a rare night' "$f" | sed 's/.*\] //' | sort | uniq -c | tr '\n' ' ' | tr -s ' ') | $(grep -c STALL "$f") stalls, $(grep -cE '^[A-Za-z.]*Exception' "$f") exceptions | $(grep -h RESULT "$f" | tail -1 | cut -c1-150)"; }
+for e in 1 2 3 4; do one e$e $((p+k)) $((e-1)),$((e+3)),$(((e+6)%10)) -msevent $e & k=$((k+1)); done; wait; for r in 1 2 3 4; do one r$r $((p+k)) $((r+1)),$(((r+5)%10)),$(((r+8)%10)) -msrare $r & k=$((k+1)); done; wait

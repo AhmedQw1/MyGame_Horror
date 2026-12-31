@@ -1,0 +1,1 @@
+import fs from 'fs'; for (const f of process.argv.slice(2)) { const b=fs.readFileSync(f); const n=b.readUInt32LE(12); const j=JSON.parse(b.subarray(20,20+n).toString('utf8')); console.log(f, JSON.stringify(j.asset?.extras??j.asset), 'textures', (j.images||[]).map(i=>i.name).slice(0,4)); }

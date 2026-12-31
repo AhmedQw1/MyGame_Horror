@@ -1,0 +1,8 @@
+import fs from 'fs';const R='C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad/proj/Assets/MonsterSuit/';
+const rep=(f,a,b)=>{let t=fs.readFileSync(R+f,'utf8').replaceAll('\r\n','\n');if(t.split(a).length!=2)throw f+': '+(t.split(a).length-1)+' '+a.slice(0,90);fs.writeFileSync(R+f,t.replace(a,()=>b));};
+rep('Scripts/LookBook.cs','Color b = m.GetColor("_BaseColor").linear, c = d.color.linear; float lb = b.r * 0.21f + b.g * 0.72f + b.b * 0.07f,','Color was = m.GetColor("_BaseColor").linear, c = d.color.linear; float lb = was.r * 0.21f + was.g * 0.72f + was.b * 0.07f,');
+rep('Scripts/LookBook.cs','Mathf.Min(1, c.b * k), b.a); m.SetColor("_BaseColor", Color.Lerp(b, to,','Mathf.Min(1, c.b * k), was.a); m.SetColor("_BaseColor", Color.Lerp(was, to,');
+rep('Scripts/AutoTest.Views.cs','var agent = h.GetComponent<NavMeshAgent>(); if','var agent = h.GetComponent<NavMeshAgent>(); agent.enabled = true; if');
+rep('Scripts/AutoTest.Views.cs','            cam.fieldOfView = 72f; me.Bot = () => default;','            cam.fieldOfView = 72f; me.Bot = () => default; if (who == "hush") { it.GetComponent<NavMeshAgent>().enabled = false; it.position = new Vector3(0, -60, 0); }');
+rep('Editor/Styles.cs','public static void Remake() { var scene','public static void Remake() { if (!Application.isBatchMode && !UnityEditor.SceneManagement.EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return; var scene');
+rep('Editor/Factory.cs','var scene = EditorSceneManager.OpenScene(ScenePath); foreach (var n','if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return; var scene = EditorSceneManager.OpenScene(ScenePath); foreach (var n');

@@ -1,0 +1,12 @@
+// feet stand on the steps of the stairs, footlights and heaps of brick are solid, the rest of the STAND finds explained
+import fs from 'fs'; const R='st2/Assets/MonsterSuit/'; const ed=(f,a)=>{let t=fs.readFileSync(R+f,'utf8'); const crlf=t.includes('\r\n'); if(crlf) t=t.replace(/\r\n/g,'\n'); for(const [x,y] of a){ const n=t.split(x).length-1; if(n!==1){console.log('NOT ONCE ('+n+')',f,x.slice(0,70)); continue} t=t.replace(x,()=>y)} fs.writeFileSync(R+f,crlf?t.replace(/\n/g,'\r\n'):t)};
+ed('Editor/Shell.cs',[
+ ['            // People and monsters walk on a smooth slope under the steps.\n            var up = Vector3.Cross(d, q * Vector3.right).normalized; Solid("Slope", (a + b) / 2 - up * 0.1f, new Vector3(w, 0.2f, d.magnitude), Quaternion.LookRotation(d, up));',
+  '            // People and monsters walk on a smooth slope through the middle of the steps, so that no foot sinks into them. It starts half a step early and ends on the last one.\n            var half = flat / (2 * n); Slope(a - half, b - half, w); Solid("Slope", b - half / 2 - Vector3.up * 0.05f, new Vector3(w, 0.1f, half.magnitude), q);']]);
+ed('Editor/Furnish.Show.cs',[
+ ['using (Track("footlight")) {','Solid("Footlight", V(x, 1.09f, 41.2f), V(0.24f, 0.18f, 0.2f)); using (Track("footlight")) {']]);
+ed('Editor/Grounds.cs',[
+ ['Heap("wall old brick", V(-30.9f, 0, -36.8f), 0.9f, 0.34f, 46, 0.17f, 5); Heap("wall old brick", V(-28.4f, 0, -35.5f), 0.8f, 0.4f, 40, 0.17f, 9);',
+  'Heap("wall old brick", V(-30.9f, 0, -36.8f), 0.9f, 0.34f, 46, 0.17f, 5); Heap("wall old brick", V(-28.4f, 0, -35.5f), 0.8f, 0.4f, 40, 0.17f, 9); foreach (var turn in new[] { 0f, 45f }) { Block("Bricks", V(-30.9f, 0.09f, -36.8f), V(1.05f, 0.18f, 1.05f), turn); Block("Bricks", V(-28.4f, 0.11f, -35.5f), V(0.95f, 0.22f, 0.95f), turn); } Block("Bricks", V(-28.4f, 0.17f, -35.5f), V(0.5f, 0.34f, 0.5f), 20); Block("Bricks", V(-30.9f, 0.15f, -36.8f), V(0.5f, 0.3f, 0.5f), 70);']]);
+ed('Editor/Check.cs',[
+ ['("^WALL .*Time clock body", "let into the wall"),','("^WALL .*Time clock body", "let into the wall"), ("^STAND .* on Slope, floor grid above, most 0\\\\.(0\\\\d|1[01]) m", "the slope runs through the middle of the steps"), ("^STAND .* in Fitting, on Floor Fitting, wood above", "the rim of the round podium"), ("^STAND .* on Floor Fitting, (cloth|fur) \\\\w+ above, most 0\\\\.(0|1)\\\\d m", "a soft heap of clothes, one wades through it"), ("^STAND .* on Floor Backstage, iron above, most 0\\\\.0[0-6] m", "a rail in the floor"),']]);

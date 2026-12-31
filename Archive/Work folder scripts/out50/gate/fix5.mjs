@@ -1,0 +1,14 @@
+import fs from 'fs'; const F={}; const g=f=>F[f]??=fs.readFileSync(f,'utf8'); const r=(f,a,b,all)=>{const t=g(f); if(!t.includes(a)){console.log('MISSING',f,a.slice(0,60));return} F[f]=all?t.replaceAll(a,()=>b):t.replace(a,()=>b)};
+// the factory's own name moves aside, so two names never cover each other; the figure on the roof stays, but dim
+r('gate_defs.py',"box('blackpaint',(.95,y-.3,8.85),(15.5,.12,2.8)); face(picture(SG+'Front_Name_color.png'),(.95,y-.38,8.85),15.2,2.5)","box('blackpaint',(15.2,y-.3,8.85),(13.2,.12,2.4)); face(picture(SG+'Front_Name_color.png'),(15.2,y-.38,8.85),12.9,2.1)");
+r('gate_defs.py',"11.4,11),600","11.4,11),330");
+for(const f of ['tunnel.py','old_gates.py']) r(f,"rusty('letters',","rusty('mask','5a5347',.60); rusty('letters',");
+r('old_gates.py',"relief('letters',(c,-.10,2.72)","relief('mask',(c,-.10,2.72)"); r('old_gates.py',"relief('letters',(0,","relief('mask',(0,"); r('tunnel.py',"relief('letters',(0,-.42,5.45),.92","relief('mask',(0,-.42,5.40),1.02"); r('tunnel.py',"relief('letters',(L*.62","relief('mask',(L*.62");
+// stone gate: the face is the keystone, the name is left and right of it
+r('old_gates.py',"im_name(0,-.862,5.45,4.9,1.0)","oldpaint(); big_letters('HOLLOW',-2.45,-1.02,5.95,.60,-.86,'oldpaint'); big_letters('& SONS',1.02,2.45,5.95,.60,-.86,'oldpaint')");
+r('old_gates.py',"relief('carved',(0,-1.02,7.05),1.02,","relief('carved',(0,-1.0,5.95),.88,"); r('old_gates.py',"box('carved',(0,-.62,7.35),(2.3,.5,1.7),bev=.05); ",""); r('old_gates.py',"if i not in(4,5,6,7): box('stone',(-2.55","if i not in(8,9): box('stone',(-2.55"); r('old_gates.py',"(0,-1.0,7.0),.08,40)","(0,-1.0,6.0),.08,44)"); r('old_gates.py',"(-1.3,-2.6,5.2),50","(-1.3,-2.6,4.9),26");
+r('old_gates.py',"vines((1.0,-.87,5.0)","vines((1.7,-.87,5.6)");
+r('old_gates.py',"def im_name(","def oldpaint():\n    m,nt,b=shader('oldpaint'); mats['oldpaint']=m; N=nt.nodes.new; L=nt.links.new; q=N('ShaderNodeNewGeometry'); n=N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=5; n.inputs['Detail'].default_value=10; n.inputs['Roughness'].default_value=.7; L(q.outputs['Position'],n.inputs['Vector']); r=N('ShaderNodeMapRange'); r.inputs[1].default_value=.60; r.inputs[2].default_value=.46; L(n.outputs[0],r.inputs[0]); L(r.outputs[0],b.inputs['Alpha']); b.inputs['Base Color'].default_value=lin('b3a88c'); b.inputs['Roughness'].default_value=.95\ndef im_name(");
+// painted gate: a little more of the paint is left, the fallen letter is rusty
+r('old_gates.py',"text('O','letters',(-3.95,-1.35,.32),.80,'rock',(62,14,20),.05)","text('O','iron',(-3.95,-.86,.40),.80,'rock',(74,14,12),.05)"); r('old_gates.py',"np.array([.40,.37,.29])","np.array([.52,.48,.38])"); r('old_gates.py',"keep=np.clip((.60-n1)*9,0,1)","keep=np.clip((.63-n1)*9,0,1)");
+for(const f in F) fs.writeFileSync(f,F[f]);

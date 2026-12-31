@@ -1,0 +1,44 @@
+using System; using System.Collections.Generic; using System.IO; using System.Linq; using UnityEditor; using UnityEngine; using UnityEngine.Rendering;
+/// Scratch only. Shows which materials Unity changes by itself when somebody selects them, and with -fix makes them stable.
+namespace MonsterSuit.EditorTools {
+public static class Mats
+{
+    static ShaderGUI Gui(Material m)
+    {
+        if (m.shader.name != "Universal Render Pipeline/Lit" && !m.shader.name.StartsWith("Universal Render Pipeline/")) return null;
+        string n = m.shader.name.EndsWith("/Lit") ? "UnityEditor.Rendering.Universal.ShaderGUI.LitShader" : m.shader.name.EndsWith("/Unlit") ? "UnityEditor.Rendering.Universal.ShaderGUI.UnlitShader" : m.shader.name.EndsWith("Particles/Unlit") ? "UnityEditor.Rendering.Universal.ShaderGUI.ParticlesUnlitShader" : m.shader.name.EndsWith("Particles/Lit") ? "UnityEditor.Rendering.Universal.ShaderGUI.ParticlesLitShader" : null;
+        if (n == null) return null; foreach (var a in AppDomain.CurrentDomain.GetAssemblies()) { var t = a.GetType(n); if (t != null) return (ShaderGUI)Activator.CreateInstance(t, true); } return null;
+    }
+    static string State(Material m)
+    {
+        string s = "keys " + string.Join(",", m.shaderKeywords.OrderBy(k => k)) + " queue " + m.renderQueue + " gi " + (int)m.globalIlluminationFlags + " tag " + m.GetTag("RenderType", false);
+        foreach (var p in new[] { "_SrcBlend", "_DstBlend", "_SrcBlendAlpha", "_DstBlendAlpha", "_ZWrite", "_Cull", "_AlphaClip", "_AlphaToMask", "_Surface", "_BlendModePreserveSpecular" }) if (m.HasProperty(p)) s += " " + p + " " + m.GetFloat(p); 
+        for (int i = 0; i < m.passCount; i++) { var n = m.GetPassName(i); if (!m.GetShaderPassEnabled(n)) s += " off:" + n; } return s;
+    }
+    static void Compare(params Material[] mats)
+    {
+        ShaderUtil.allowAsyncCompilation = false; UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene); RenderSettings.ambientLight = new Color(0.1f, 0.1f, 0.12f); RenderSettings.ambientMode = AmbientMode.Flat;
+        var l = new GameObject("l").AddComponent<Light>(); l.type = LightType.Directional; l.intensity = 2f; l.transform.rotation = Quaternion.Euler(20, 15, 0);
+        var c = new GameObject("c").AddComponent<Camera>(); c.backgroundColor = new Color(0.2f, 0.2f, 0.2f); c.clearFlags = CameraClearFlags.SolidColor; c.transform.position = new Vector3(0, 0, -2); var rt = new RenderTexture(128, 128, 24, RenderTextureFormat.ARGBFloat, RenderTextureReadWrite.Linear); c.targetTexture = rt;
+        var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.transform.localScale = Vector3.one * 6; 
+        foreach (var m in mats) { q.GetComponent<Renderer>().sharedMaterial = m; c.Render(); c.Render(); }
+        foreach (var angle in new[] { 0f, 35f, 60f }) foreach (var m in mats) { q.transform.rotation = Quaternion.Euler(angle, 0, 0); q.GetComponent<Renderer>().sharedMaterial = m; c.Render(); RenderTexture.active = rt; var t = new Texture2D(128, 128, TextureFormat.RGBAFloat, false, true); t.ReadPixels(new Rect(0, 0, 128, 128), 0, 0); t.Apply(); var px = t.GetPixels(); var s = Vector3.zero; float top = 0; foreach (var p in px) { s += new Vector3(p.r, p.g, p.b); top = Mathf.Max(top, p.g); } s /= px.Length; Debug.Log("[Mats] angle " + angle + " " + (m == mats[0] ? "before" : m == mats[1] ? "fixed " : "unity's own") + " mean " + s.ToString("F4") + " brightest " + top.ToString("F4")); }
+    }
+    public static void Look()
+    {
+        var now = AssetDatabase.LoadAssetAtPath<Material>("Assets/MonsterSuit/Materials/VanGlass.mat"); var old = new Material(now); var c = new Color(0.5764706f, 0.6509804f, 0.6431373f, 0.1f); old.SetColor("_BaseColor", c); old.SetFloat("_BlendModePreserveSpecular", 1f); old.EnableKeyword("_ALPHAPREMULTIPLY_ON"); old.SetFloat("_SrcBlend", 5f); var auto = new Material(old); auto.SetFloat("_SrcBlend", 1f); old.hideFlags = auto.hideFlags = HideFlags.HideAndDontSave; Compare(old, now, auto);
+    }
+    public static void Run()
+    {
+        bool fix = Environment.GetCommandLineArgs().Contains("-fix"); int changed = 0, all = 0; Debug.Log("[Mats] flags " + string.Join(" ", Enum.GetNames(typeof(MaterialGlobalIlluminationFlags)).Select(n => n + "=" + (int)Enum.Parse(typeof(MaterialGlobalIlluminationFlags), n))));
+        foreach (var g in AssetDatabase.FindAssets("t:Material", new[] { "Assets/MonsterSuit" }))
+        {
+            var path = AssetDatabase.GUIDToAssetPath(g); var m = AssetDatabase.LoadAssetAtPath<Material>(path); if (m == null || !path.EndsWith(".mat")) continue; var gui = Gui(m); if (gui == null) { Debug.Log("[Mats] skipped " + m.name + " " + m.shader.name); continue; } all++;
+            if (fix) { bool d = false; if (m.IsKeywordEnabled("_EMISSION") && m.globalIlluminationFlags != MaterialGlobalIlluminationFlags.RealtimeDirectEmission) { m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeDirectEmission; d = true; }
+                if (m.name == "VanGlass" && m.GetFloat("_BlendModePreserveSpecular") != 0f) { var old = new Material(m); var k = m.GetColor("_BaseColor"); var thin = (k.linear * k.a).gamma; thin.a = k.a; m.SetColor("_BaseColor", thin); m.SetFloat("_BlendModePreserveSpecular", 0f); m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.DisableKeyword("_ALPHAPREMULTIPLY_ON"); d = true; var auto = new Material(old); auto.SetFloat("_SrcBlend", 1f); Compare(old, m, auto); } if (d) { EditorUtility.SetDirty(m); Debug.Log("[Mats] fixed " + m.name); } }
+            var c = new Material(m); string a = State(c); gui.ValidateMaterial(c); string b = State(c); if (a != b) { changed++; Debug.Log("[Mats] CHANGES " + m.name + "\n   was " + a + "\n   now " + b); }
+        }
+        if (fix) AssetDatabase.SaveAssets(); Debug.Log("[Mats] " + all + " checked, " + changed + " would change");
+    }
+}
+}

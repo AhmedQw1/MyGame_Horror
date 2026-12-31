@@ -1,0 +1,2 @@
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; bash new60/round.sh; bash out50/g.sh new60/d2.png 600 new60/m1/{show_call,he_believes,he_checks,merry_teeth}.jpg; rm -rf edge[0-9]*; export GAME="$S/game86"; rm -rf run/n60f; LEVEL=2 bash new60/night.sh n60f 2 4,2,6,1 8751
+D="C:/Users/build/My project/Builds/Source of 0.6.0"; cp st2/Assets/MonsterSuit/Scripts/*.cs "$D/Scripts/"; cp proj/CHANGELOG.md proj/README.md "$D/"; bash new60/fin.sh

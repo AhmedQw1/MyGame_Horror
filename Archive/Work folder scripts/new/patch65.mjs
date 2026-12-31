@@ -1,0 +1,3 @@
+// the throat begins right behind the clean edge of the lips
+import fs from 'fs'; const R='st2/Assets/MonsterSuit/'; const ed=(f,a)=>{let t=fs.readFileSync(R+f,'utf8'); const crlf=t.includes('\r\n'); if(crlf) t=t.replace(/\r\n/g,'\n'); for(const [x,y] of a){ const n=t.split(x).length-1; if(n!==1){console.log('NOT ONCE ('+n+')',f,x.slice(0,70)); continue} t=t.replace(x,()=>y)} fs.writeFileSync(R+f,crlf?t.replace(/\n/g,'\r\n'):t)};
+ed('Editor/Shell.Show.cs',[['(V(0, 1.985f, 3.25f), V(0, 0.515f, 3.25f), 0.985f), (V(0, 1.985f, 3.5f)','(V(0, 1.884f, 3.235f), V(0, 0.616f, 3.235f), 0.846f), (V(0, 1.985f, 3.5f)']]);

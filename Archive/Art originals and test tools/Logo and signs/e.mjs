@@ -1,0 +1,7 @@
+import fs from 'fs'; let s=fs.readFileSync('make.mjs','utf8'); const r=(a,b)=>{ if(!s.includes(a)) throw new Error(a.slice(0,60)); s=s.split(a).join(b); };
+r('J.Logo=[1400,524,page(1400,524,','J.Logo=[1400,590,page(1400,590,'); r('<svg width="1400" height="524">','<svg width="1400" height="590">');
+r('y="238"','y="272"'); r('y="478"','y="560"'); r('M0 0H1400V128L0 146Z','M0 0H1400V160L0 178Z'); r('M0 150L1400 132V270H0Z','M0 182L1400 164V300H0Z'); r('M0 268H1400V524H0Z','M0 300H1400V590H0Z'); r('translate(0 -138) rotate(-.74 700 276)','translate(0 -106) rotate(-.74 700 276)');
+r('values=".10 0 0 0 .012 0 .08 0 0 .010 0 0 .06 0 .008 0 0 0 0 1"','values=".022 0 0 0 .001 .018 0 0 0 .001 .014 0 0 0 .0008 0 0 0 0 1"'); r('stdDeviation="16"','stdDeviation="24"'); r('stroke="#1d1712" stroke-width="54"','stroke="#0b0907" stroke-width="60"');
+r('</mask></defs><rect width="1920" height="1080" filter="url(#c)"','</mask><mask id="k"><path fill="none" stroke="#fff" stroke-width="150" filter="url(#b)" d="M150 545C150 230 480 130 800 190Q960 226 1120 190C1440 130 1770 230 1770 545C1770 850 1500 930 1210 868Q960 806 710 868C420 930 150 850 150 545Z"/></mask></defs><rect width="1920" height="1080" filter="url(#c)"');
+r('<g stroke="#0d0a08" stroke-width="2.6" fill="none" opacity=".8" filter="url(#b2)">','<g mask="url(#k)"><g stroke="#050403" stroke-width="3" fill="none" opacity=".85" filter="url(#b2)">'); r('120,8)}</g></svg>','120,8)}</g></g></svg>');
+fs.writeFileSync('make.mjs',s);

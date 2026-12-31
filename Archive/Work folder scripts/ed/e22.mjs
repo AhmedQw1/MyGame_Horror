@@ -1,0 +1,2 @@
+import {edit} from './rep.mjs';
+edit('Scripts/Online/Route.cs',[[`float sum = 0; foreach (var r in all) sum += Mathf.Clamp01(r.PacketLossPercent); if (all.Count == 0) return; near = all[0].Region; float lost = sum / all.Count;`,`float sum = 0; int n = 0; foreach (var r in all) if (r.PacketLossPercent <= 1f) { sum += r.PacketLossPercent; n++; } if (n == 0) return; near = all[0].Region; float lost = sum / n;`]]);

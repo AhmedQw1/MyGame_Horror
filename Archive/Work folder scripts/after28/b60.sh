@@ -1,0 +1,4 @@
+#!/bin/bash
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; node tostage.mjs; date; sed -i "s/bundleVersion: 0.3.3/bundleVersion: 0.4.0/" proj/ProjectSettings/ProjectSettings.asset
+bash unity.sh Sounds.Build sb60 | tail -2; bash unity.sh HabitsAsset.Make ha60 | tail -1; bash unity.sh Interface.Export e60 -out "$S/game60/MonsterSuit.exe" | grep -E "error|game " | cut -c1-200; date
+(cd proj && git checkout -- .vscode/settings.json ProjectSettings/ProjectSettings.asset "Assets/MonsterSuit/Prefabs/Glass of industrial_wall_lamp.asset" 2>/dev/null; sed -i "s/bundleVersion: 0.3.3/bundleVersion: 0.4.0/" ProjectSettings/ProjectSettings.asset; git status --short | grep -v "^??.*hush_\|\.meta"); rm -rf proj/Assets/netcode-build-assets-temp proj/Assets/netcode-build-assets-temp.meta

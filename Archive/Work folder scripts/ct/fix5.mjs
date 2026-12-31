@@ -1,0 +1,5 @@
+import fs from 'fs'; let q=fs.readFileSync('scenarios.mjs','utf8'); const i=q.lastIndexOf('};'); if(q.includes('  pages:'))throw 'there';
+q=q.slice(0,i)+`  pages:S('pictures of every page, with a crew of four',[
+    H('wait 2; page main; shot 01main; page alone; shot 02alone; page friends; wait 2; shot 03friends; page how; shot 04how; page settings4; shot 05settings; open lan public cap 4; mark open; wait players 4; wait 3; shot 06room; crew; mark seen; wait 1; inside; start; wait night; wait all; wait 2; shot 07night; clockin; wait 2; page pause; shot 08pause; page none; put 1 -11 0.1 -3 90; wait 1; shot 09hud; mark last; wait 14; shot 10gone; wait 1; leave',{window:[1600,900],fps:60}),
+    F('ali','wait file open; join; ready; talk; wait night; still; wait ending'),F('bea','wait file open; wait 1; join; ready; wait night; still; wait ending',{color:4}),F('cem','wait file open; wait 1.5; join; wait file seen; ready; wait night; still; wait file last; crash',{dies:true,color:5})]),
+`+q.slice(i); fs.writeFileSync('scenarios.mjs',q);

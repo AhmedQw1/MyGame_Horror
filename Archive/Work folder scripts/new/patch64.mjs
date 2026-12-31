@@ -1,0 +1,3 @@
+// Ultra: the fog was drawn four times as fine as on High and ate half of every frame. A quarter finer is all the eye can see
+import fs from 'fs'; const R='st2/Assets/MonsterSuit/'; const ed=(f,a)=>{let t=fs.readFileSync(R+f,'utf8'); const crlf=t.includes('\r\n'); if(crlf) t=t.replace(/\r\n/g,'\n'); for(const [x,y] of a){ const n=t.split(x).length-1; if(n!==1){console.log('NOT ONCE ('+n+')',f,x.slice(0,70)); continue} t=t.replace(x,()=>y)} fs.writeFileSync(R+f,crlf?t.replace(/\n/g,'\r\n'):t)};
+ed('Scripts/Picture.cs',[['new[] { 32, 40, 64, 96 }[o.fog]','new[] { 32, 40, 64, 72 }[o.fog]'],['new[] { 8f, 9f, 12.5f, 20f }[o.fog]','new[] { 8f, 9f, 12.5f, 14f }[o.fog]']]);

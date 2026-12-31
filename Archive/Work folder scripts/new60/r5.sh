@@ -1,0 +1,4 @@
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; bash new60/round.sh | grep -v "^[0-9:]*$"; EXE="$S/game86/MonsterSuit.exe"; export EXE
+( (cd ct; node crew.mjs skipped) | grep -E "RESULT|FAIL|BAD|Exception"; grep -h WORDS crew/skipped/*.log | sed 's/\[Test\]//' | cut -c1-420 ) > new60/o1.txt 2>&1 &
+( L=$(ls run/n60?/sheets_*.txt | sed "s#^#$S/#" | paste -sd';'); rm -rf new60/sh; timeout 900 "$EXE" -batchmode -logFile "$S/new60/sh.log" -msscout "$S/new60/sh" -msmode sheet -mssheets "$L" -mspreset 1 -msport 8602 -mslanport 48602 -msid nt >/dev/null 2>&1; grep -h "SHEET" new60/sh.log | cut -c1-200 | sed 's/.*SHEET/SHEET/' | sort | uniq -c | sort -rn | head -14 ) > new60/o2.txt 2>&1 &
+wait; cat new60/o1.txt new60/o2.txt; bash new60/ab3.sh 0 "85 86 goal map map goal 86 85"

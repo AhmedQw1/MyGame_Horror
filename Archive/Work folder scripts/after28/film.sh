@@ -1,0 +1,4 @@
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; node tostage.mjs; date; mkdir -p game61; bash unity.sh Interface.Export e61 -out "$S/game61/MonsterSuit.exe" | grep -E "error|game " | cut -c1-200
+(cd proj && git checkout -- .vscode/settings.json "Assets/MonsterSuit/Prefabs/Glass of industrial_wall_lamp.asset" 2>/dev/null; git diff --stat ProjectSettings | tail -3); rm -rf proj/Assets/netcode-build-assets-temp proj/Assets/netcode-build-assets-temp.meta; date
+f() { T=560 PRE=2 bash after28/odd.sh game61 film $1 $2 -mspics 1 -msrate 60 -mshigh 540 -msseed $3 > after28/film$1.txt; }
+f 8801 Still,Tilt,Listen,Sideways,Tiny,Drag,Freeze 7 & f 8802 Watch,Costume,Stage,Lamp,Sew 8 & wait; cat after28/film880?.txt | grep -v ": good$"; date; ls after28/film/pics | sed 's/_[0-9]*\.jpg//' | sort | uniq -c

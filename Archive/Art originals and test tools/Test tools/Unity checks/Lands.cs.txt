@@ -1,0 +1,32 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace MonsterSuit.EditorTools
+{
+    /// <summary>Checks that he can walk on from every spot where he can drop off the rail. Only for making the game.</summary>
+    public static class Lands
+    {
+        public static void Test()
+        {
+            EditorSceneManager.OpenScene("Assets/MonsterSuit/Scenes/Map01_CostumeWorks.unity"); var f = Object.FindAnyObjectByType<WalkFloor>();
+            foreach (var m in typeof(WalkFloor).GetMethods(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public)) if (m.Name == "OnEnable" || m.Name == "Awake") m.Invoke(f, null);
+            var home = Map.Ground(new Vector3(-8.6f, 0, 0.2f)); var path = new NavMeshPath(); int bad = 0, all = 0;
+            for (float d = 0; d < Map.RailLength; d += 0.25f)
+            {
+                var g = Map.Ground(Map.Rail(d, out _) + Vector3.down * 2.95f); all++; NavMesh.CalculatePath(g, home, -1, path); if (path.status == NavMeshPathStatus.PathComplete) continue; bad++; Debug.Log("[MonsterSuit] rail " + d.ToString("000.00") + " lands at " + g.ToString("0.00") + " " + path.status);
+            }
+            Debug.Log("[MonsterSuit] landings " + all + ", cut off " + bad);
+            // every closed-off patch of floor
+            var tri = NavMesh.CalculateTriangulation(); var isle = new Dictionary<string, float>(); 
+            for (int i = 0; i < tri.indices.Length; i += 3)
+            {
+                Vector3 a = tri.vertices[tri.indices[i]], b = tri.vertices[tri.indices[i + 1]], c = tri.vertices[tri.indices[i + 2]], m = (a + b + c) / 3; float area = Vector3.Cross(b - a, c - a).magnitude / 2; NavMesh.CalculatePath(m, home, -1, path); if (path.status == NavMeshPathStatus.PathComplete) continue;
+                string key = Mathf.Round(m.x) + " " + m.y.ToString("0.0") + " " + Mathf.Round(m.z); isle[key] = isle.TryGetValue(key, out var v) ? v + area : area;
+            }
+            foreach (var k in isle.Where(k => k.Value > 0.05f).OrderByDescending(k => k.Value).Take(40)) Debug.Log("[MonsterSuit] patch near " + k.Key + ", " + k.Value.ToString("0.0") + " m2");
+        }
+    }
+}

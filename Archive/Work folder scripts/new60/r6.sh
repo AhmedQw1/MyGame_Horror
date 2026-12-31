@@ -1,0 +1,1 @@
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; node tostage.mjs | tail -1; bash unity.sh Interface.Export e86 -out "$S/game86/MonsterSuit.exe" | grep -E "error|exit" | cut -c1-200; bash new60/ab5.sh 0 "86 hud 85 hud 86"

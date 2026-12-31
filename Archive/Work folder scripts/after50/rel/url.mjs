@@ -1,0 +1,1 @@
+import fs from 'fs'; const b=fs.readFileSync('after50/rel/release050.md','utf8').trim(); const u='https://github.com/AhmedQw1/MyGame_Horror/releases/new?tag=v0.5.0&title='+encodeURIComponent('Monster Suit 0.5.0, the outside')+'&body='+encodeURIComponent(b); fs.writeFileSync('after50/rel/url.txt',u); console.log(u.length)

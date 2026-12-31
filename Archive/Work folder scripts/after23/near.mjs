@@ -1,0 +1,2 @@
+import fs from 'fs';const b=fs.readFileSync(process.argv[2]);const f=new Float32Array(b.buffer,b.byteOffset,b.length/4);
+for(const q of process.argv.slice(3)){const [x,y,z]=q.split(',').map(Number);let best=[];for(let i=0;i<f.length;i+=4){const d=Math.hypot(f[i]-x,(f[i+1]-y),f[i+2]-z);if(d<0.9)best.push([d,f[i],f[i+1],f[i+2]])}best.sort((a,c)=>a[0]-c[0]);console.log(q,best.length,best.slice(0,2).map(a=>a.map(v=>v.toFixed(2)).join(' ')).join(' | '))}

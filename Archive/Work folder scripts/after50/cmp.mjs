@@ -1,0 +1,3 @@
+import fs from 'fs'; const rd=d=>{const m={}; for(const l of fs.readFileSync(`after50/${d}/log.txt`,'utf8').split('\n')){const q=l.match(/SIGHT (\S+?)_(\d+) at (\(.*?\)) yaw (\d+): (\d+)%/); if(q) m[q[1]+' '+q[3]+' '+q[4]]=+q[5]} return m}
+const h=[rd('sight79'),rd('sight78')], c=rd('sight79c'); console.log(Object.keys(h[0]).length,Object.keys(h[1]).length,Object.keys(c).length); let same=0; const keys=new Set([...Object.keys(h[0]),...Object.keys(c)]); const out=[]; for(const k of keys){const a=h[0][k]??-1,b=h[1][k]??-1,z=c[k]??-1; if(Math.min(a,b)>z) out.push([Math.min(a,b)-z,k,a,b,z]); else same++}
+console.log('not above the control:',same); out.sort((p,q)=>q[0]-p[0]); for(const o of out) console.log(o[1],'hidden',o[2],o[3],'control',o[4])

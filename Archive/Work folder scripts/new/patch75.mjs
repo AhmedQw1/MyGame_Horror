@@ -1,0 +1,4 @@
+import fs from 'fs'; const R='st2/Assets/MonsterSuit/'; const ed=(f,a,root=R)=>{let t=fs.readFileSync(root+f,'utf8'); const crlf=t.includes('\r\n'); if(crlf) t=t.replace(/\r\n/g,'\n'); for(const [x,y] of a){ const n=t.split(x).length-1; if(n!==1){console.log('NOT ONCE ('+n+')',f,x.slice(0,70)); continue} t=t.replace(x,()=>y)} fs.writeFileSync(root+f,crlf?t.replace(/\n/g,'\r\n'):t)};
+ed('Editor/Factory.cs',[[`&& set.HasBakedData(PowerOff) && set.HasBakedData(PowerOn); }`,`&& Baked(set, PowerOff) && Baked(set, PowerOn); }
+        /// <summary>The set's own question (HasBakedData) says no as long as nothing has been drawn, so its list is read directly.</summary>
+        static bool Baked(ProbeVolumeBakingSet set, string state) => typeof(ProbeVolumeBakingSet).GetField("scenarios", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance)?.GetValue(set) is System.Collections.IDictionary d && d.Contains(state);`]]);

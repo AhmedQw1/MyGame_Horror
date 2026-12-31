@@ -1,0 +1,10 @@
+// paint and printed card instead of wet dye on solid things
+import fs from 'fs'; const R='st2/Assets/MonsterSuit/Editor/'; const all=(f,line,pairs)=>{let t=fs.readFileSync(R+f,'utf8'); const crlf=t.includes('\r\n'); const l=t.split(crlf?'\r\n':'\n'); const i=l.findIndex(q=>q.includes(line)); if(i<0){console.log('not found',f,line); return} const was=l[i]; for(const [a,b] of pairs) l[i]=l[i].split(a).join(b); if(was===l[i]) console.log('nothing changed',f,line); fs.writeFileSync(R+f,l.join(crlf?'\r\n':'\n'))};
+const paint=[['"dye red"','"paint red"'],['"dye blue"','"paint blue"'],['"dye yellow"','"paint yellow"'],['"dye green"','"paint green"']], card=paint.map(([a,b])=>[a,b.replace('paint','card')]);
+all('Furnish.Show.cs','{ "dye red", "merry light", "dye blue", "bone" }',card);
+all('Works.Fun.cs','static Transform PartyHat(',card);
+{let t=fs.readFileSync(R+'Works.Fun.cs','utf8'); const l=t.split('\n'); let n=0; for(let i=0;i<l.length;i++) if(/Ball\("dye red", V\(0, 0\.17f, 0\.125f\)|Ball\("dye red", V\(0, 0\.325f, 0\.075f\)|Part\("Cannon wagon"|Part\("Cannon barrel"/.test(l[i])){for(const [a,b] of paint) l[i]=l[i].split(a).join(b); n++} console.log('toys and cannon',n); fs.writeFileSync(R+'Works.Fun.cs',l.join('\n'))}
+all('Works.Quests.cs','looks = { "dye red", "dye yellow", "dye blue", "dye green" }',paint);
+all('Works.cs','string[] looks = { "dye red", "dye blue", "dye yellow", "dye green" }',paint);
+all('Grounds.cs','using (Track("bass drum"))',paint);
+let t=fs.readFileSync(R+'Art.cs','utf8'); const k='{ "insulator", C("5a3a26", 0.5f) },'; if(t.split(k).length!==2) throw 'looks'; t=t.replace(k,()=>k+` { "paint red", T("green_metal_rust", 1.5f, "8e2a22", 0.9f, 0.6f) }, { "paint blue", T("green_metal_rust", 1.5f, "2d4c7c", 0.9f, 0.6f) }, { "paint yellow", T("green_metal_rust", 1.5f, "b8892a", 0.9f, 0.6f) }, { "paint green", T("green_metal_rust", 1.5f, "2f6b3a", 0.9f, 0.6f) }, { "card red", T("damaged_plaster", 0.7f, "8a2a26", 0.3f, 0.25f) }, { "card blue", T("damaged_plaster", 0.7f, "34517c", 0.3f, 0.25f) }, { "card yellow", T("damaged_plaster", 0.7f, "b8912e", 0.3f, 0.25f) },`); fs.writeFileSync(R+'Art.cs',t);

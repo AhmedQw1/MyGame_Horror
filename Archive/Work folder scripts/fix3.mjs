@@ -1,0 +1,10 @@
+import fs from 'fs';
+let f='art2/cloth.py',s=fs.readFileSync(f,'utf8');
+s=s.replace("    random.seed(seed); c = grid(name, 84, w, w * 1.05, high - low + 0.12);","    random.seed(seed); c = grid(name, 84, w, w * 1.05, high - low + 0.12); meters(c, w, w)\n   ");
+s=s.replace("    pins = c.vertex_groups.new(name='pin');","    meters(c, w, h); pins = c.vertex_groups.new(name='pin');");
+s=s.replace("def finish(","def meters(o, w, d):\n    for l in o.data.uv_layers.active.data: l.uv = (l.uv[0] * w, l.uv[1] * d)\n\ndef finish(");
+s=s.replace("\n    c.rotation_euler","\n    c.rotation_euler");fs.writeFileSync(f,s);
+f='proj/Assets/MonsterSuit/Editor/Setup.cs';s=fs.readFileSync(f,'utf8');
+s=s.replace("            Art.Folder(Dir);\n","            Art.Folder(Dir); Layers();\n");
+s=s.replace("        static SerializedProperty Prop(","        /// <summary>One lamp layer for every room. The engine only looks at layers that have a name.</summary>\n        static void Layers()\n        {\n            var s = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath(\"ProjectSettings/TagManager.asset\")[0]); var list = s.FindProperty(\"m_RenderingLayers\");\n            for (int i = 1; i < list.arraySize && i <= Map.rooms.Length; i++) list.GetArrayElementAtIndex(i).stringValue = \"Room \" + Map.rooms[i - 1].name; s.ApplyModifiedPropertiesWithoutUndo();\n        }\n\n        static SerializedProperty Prop(");
+if(!s.includes('Layers();')||!s.includes('static void Layers'))throw new Error('setup');fs.writeFileSync(f,s);

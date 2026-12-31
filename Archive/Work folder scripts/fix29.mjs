@@ -1,0 +1,3 @@
+import fs from 'fs';const rep=(f,a,b)=>{let s=fs.readFileSync(f,'utf8');if(!s.includes(a))throw new Error(f+' '+a);fs.writeFileSync(f,s.replace(a,b))};
+rep('draft/Worker.cs','if (notice >= 1f && quiet <= 0 && who != null)','if (notice >= 1f && quiet <= 0 && who != null && G.MayScream)');
+rep('draft/GameDirector.cs','public void ServerAlarm(Vector3 at, PlayerAvatar who) { Alarms.Value++;','/// <summary>Only one of them screams at a time, and then it is quiet for a while. A scream has to stay a shock.</summary>\n        public bool MayScream => Time.time > screamAt + Mathf.Lerp(34f, 20f, Pressure); float screamAt = -99f;\n        public void ServerAlarm(Vector3 at, PlayerAvatar who) { screamAt = Time.time; Alarms.Value++;');

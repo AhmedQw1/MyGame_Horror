@@ -1,0 +1,2 @@
+// looks.mjs <log> <names...>: the -look text for places that were already photographed
+import fs from 'fs'; const [, , log, ...names] = process.argv, m = {}; for (const l of fs.readFileSync(log, 'utf8').split('\n')) { const q = l.match(/LOOK \w+ (\w+) light .* at ([-\d.,]+) turn ([-\d.,]+)/); if (q) m[q[1]] = q[1] + ',' + q[2] + ',' + q[3]; } console.log(names.map(n => m[n] ?? (console.error('no ' + n), '')).filter(Boolean).join(';'));

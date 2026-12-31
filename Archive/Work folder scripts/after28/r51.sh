@@ -1,0 +1,4 @@
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; node tostage.mjs; bash unity.sh HabitsAsset.Make ha51 | tail -1; bash after28/b50.sh game50 | grep -E "error|game |Dec"
+(T=200 bash after28/odd.sh game50 g 8461 Costume,Sew -mspics 1 -mslamp 5 -msseed 9 > after28/g1.txt) & (T=300 bash after28/odd.sh game50 g 8462 Watch -mswatch 5 -msseed 21 > after28/g2.txt) & wait; cat after28/g?.txt | grep -v ": good$"; bash after28/strip.sh after28/g/pics after28/g1.png 0 Costume Costume1 Costume2 Sew; date
+export GAME="$S/game50"; bash nightsh.sh n1 1 1,3,6 8500 > after28/n1.txt 2>&1 & bash nightsh.sh n2 2 1,2,7 8502 > after28/n2.txt 2>&1 & wait; cat after28/n1.txt after28/n2.txt; date
+for n in n1 n2; do echo $n; grep -h "he does\|somewhere else" run/$n/0.log | sed 's/ at (.*//;s/else.*/else/' | sort | uniq -c; done

@@ -1,0 +1,2 @@
+import fs from 'fs'; import rl from 'readline'; const r=rl.createInterface({input:fs.createReadStream('C:/Users/build/.claude/projects/C--Windows-System32/4623d77b-0b24-4f88-ae1d-dec13fc4b8b0.jsonl')}); const seen=new Set();
+for await (const l of r) for (const u of ['6b1cde4746774b7893513f84cac7a866','151face1dce74147937d6a3b16b8217c']) { let i=-1; while((i=l.indexOf(u,i+1))>=0){ const s=l.slice(Math.max(0,i-160),i+260); if(!seen.has(s)){seen.add(s); if (seen.size<14) console.log('##',u.slice(0,6),s);} } }

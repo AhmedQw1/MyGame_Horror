@@ -1,0 +1,4 @@
+// node roadlook.mjs "name:s:side:up:pitch:turn" …  -> the -look argument for Factory.Shots, measured along the road
+const L=900,B=-300,G=[-9,0,-36],sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},wild=s=>1-sm(560,715,s),head=s=>wild(s)*(.52*Math.sin(s*.0209+.7)+.12*Math.sin(s*.0537+2)),rise=s=>(1-sm(600,770,s))*(2.1*Math.sin(s*.0299+1.2)+.55*Math.sin(s*.0757));
+const at=[];{let p=[...G];for(let i=L-B;i>=0;i--){const s=B+i;at[i]=[p[0],rise(s),p[2],head(s)];const m=head(s-.5);p=[p[0]-Math.sin(m),0,p[2]-Math.cos(m)]}}
+console.log(process.argv.slice(2).map(a=>{const [n,s,side,up,pitch,turn]=a.split(':');const q=at[Math.round(+s-B)],h=q[3],x=q[0]+Math.cos(h)*+side,z=q[2]-Math.sin(h)*+side;return [n,x.toFixed(2),(q[1]+ +up).toFixed(2),z.toFixed(2),pitch,(h*180/Math.PI+ +turn).toFixed(1)].join(',')}).join(';'));

@@ -1,0 +1,5 @@
+import {ed} from '../after50/ed.mjs'
+ed('Scripts/AutoTest.cs',[[`yield return States(c); yield return Scenes(c);`,`yield return Scenes(c);`],[`            me.SafeUntil = 0; me.ServerCatch();`,`            yield return States(c); me.SafeUntil = 0; me.ServerCatch();`],[`me.SafeUntil = Time.time + 9999f;             for (`,`me.SafeUntil = Time.time + 9999f; var bot = me.Bot; me.Bot = () => c; for (`],[`Picture("board_escape"); yield return new WaitForSecondsRealtime(0.4f); c.order = false;`,`Picture("board_escape"); yield return new WaitForSecondsRealtime(0.4f); c.order = false; me.Bot = bot;`]])
+ed('Scripts/HudView.Goal.cs',[[`if (on && Time.time > signUntil - 1f) {`,`if (on) {`]]);
+ed('Scripts/AutoTest.Things.cs',[[`yield return Take("mark_f"`,`foreach (var m in act.marks_) m.SetActive(true); yield return null; yield return Take("mark_f"`]])
+ed('Scripts/HudView.Goal.cs',[[`if (n != roomNow) roomNow = n;`,`if (n != lastRoom) signUntil = Mathf.Min(signUntil, Time.time); if (n != roomNow) roomNow = n;`]])

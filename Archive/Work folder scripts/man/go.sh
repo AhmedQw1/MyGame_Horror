@@ -1,0 +1,3 @@
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; B="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"; "$B" -b --factory-startup -P man/men.py -- "$S/man/in" "$S/man/out" 2>&1 | grep -E "DONE|sole|Error|line " | cut -c1-300
+L=(); for p in stand reach twist bow cover step grab; do L+=("$S/man/out/Mannequin_$p.fbx"); done; L+=("$S/man/out/dressform.fbx")
+"$B" -b --factory-startup -P man/pic.py -- "$S/man/new50.png" 50 "${L[@]}" >/dev/null 2>&1 & for d in 0 90; do "$B" -b --factory-startup -P man/pic.py -- "$S/man/side$d.png" $d "$S/man/in/Mannequin_stand.fbx" "$S/man/out/Mannequin_stand.fbx" "$S/man/in/dressform.fbx" "$S/man/out/dressform.fbx" >/dev/null 2>&1 & done; wait

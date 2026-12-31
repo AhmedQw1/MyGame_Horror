@@ -1,0 +1,15 @@
+import fs from 'fs'; const f='man/men.py'; let t=fs.readFileSync(f,'utf8'); const R=(a,b)=>{ if(t.split(a).length!==2) throw t.split(a).length+' '+a.slice(0,90); t=t.replace(a,()=>b); };
+R('XC, WIDE = -.007, .05','XC, WIDE = -.007, .068');
+R('(1.12, 1.13), (1.2, 1.27), (1.28, 1.34), (1.36, 1.34), (1.44, 1.3), (1.49, 1.24), (1.55, 1.28), (1.62, 1.08)','(1.12, 1.12), (1.2, 1.3), (1.28, 1.42), (1.36, 1.46), (1.44, 1.42), (1.49, 1.34), (1.55, 1.34), (1.62, 1.1)');
+R('half = soft(z, (1.05, .15), (1.2, .162), (1.3, .178), (1.38, .19), (1.46, .2)); front = soft(z, (1.1, -.09), (1.2, -.1), (1.27, -.112), (1.32, -.13), (1.38, -.132), (1.43, -.108), (1.48, -.07))','half = soft(z, (1.05, .15), (1.2, .168), (1.3, .195), (1.38, .212), (1.46, .22)); front = soft(z, (1.1, -.09), (1.2, -.1), (1.27, -.108), (1.32, -.118), (1.38, -.12), (1.43, -.104), (1.48, -.07))');
+R("dict(upper=1.32, lower=1.26, hand=1.14, thigh=1.09, shin=1.16, foot=1.1)","dict(upper=1.42, lower=1.34, hand=1.18, thigh=1.1, shin=1.2, foot=1.16)");
+R("        if k == 'foot': T[:, 2] = z\n","        if k == 'foot':\n            # Off the tiptoes, onto the whole sole.\n            g = math.radians(33); T = np.stack([h[0] + (x - h[0]) * 1.16, y - h[1], z - h[2]], 1); T = np.stack([T[:, 0] + q * .008, h[1] + T[:, 1] * math.cos(g) + T[:, 2] * math.sin(g), h[2] - T[:, 1] * math.sin(g) + T[:, 2] * math.cos(g)], 1)\n");
+R("R[:, 2] -= R[:, 2].min(); put(o, R)","sole = np.percentile(R[(W[:, N.index('foot.l')] + W[:, N.index('foot.r')] > .9) & (y < .1)][:, 2], 2); print('sole', sole, 'lowest', R[:, 2].min()); R[:, 2] = np.maximum(R[:, 2], sole) - sole; put(o, R)");
+const i=t.indexOf('sx = 1 + (soft(z, (.7, 1)'), j=t.indexOf("R = relax(o, np.stack([bx, cy, z], 1), cw");
+t=t.slice(0,i)+`# How wide and deep it is now, height by height, and how wide and deep a man's is.
+def reach(v, pick): return np.array([v[(np.abs(z - h) < .02) & pick].max() if ((np.abs(z - h) < .02) & pick).any() else np.nan for h in H])
+H = np.arange(.79, 1.44, .01); every = np.ones(len(z), bool); fill = lambda a: np.interp(H, H[~np.isnan(a)], a[~np.isnan(a)]); w0, f0, b0 = fill(reach(np.abs(x), every)), fill(reach(-y, every)), fill(reach(y, every))
+w1 = soft(H, (.8, .15), (.92, .153), (1.04, .148), (1.12, .148), (1.2, .16), (1.28, .18), (1.35, .197), (1.4, .2), (1.46, .19)); f1 = soft(H, (.8, .118), (.95, .114), (1.1, .108), (1.2, .112), (1.3, .118), (1.38, .108), (1.44, .085)); b1 = soft(H, (.8, .112), (.95, .108), (1.1, .096), (1.2, .1), (1.3, .112), (1.4, .11), (1.46, .1))
+s = lambda a, b, top: np.where(z > 1.43, top, np.interp(z, H, a / b)); e = smooth(1.38, 1.46, z); sx = 1 + (s(w1, w0, 1) * (1 - e) + 1.14 * e - 1) * f; sf = 1 + (s(f1, f0, 1) * (1 - e) + 1.08 * e - 1) * f; sb = 1 + (s(b1, b0, 1) * (1 - e) + 1.08 * e - 1) * f
+bx, by = x * sx, np.where(y < 0, y * sf, y * sb); cy, cw = chest(bx, by, z, -np.interp(z, H, f1), np.interp(z, H, w1) * 1.02, (1.1, 1.43), .0, .003)
+`+t.slice(j); t=t.replace('cw * .8, 6) + c;','np.maximum(cw * .8, .6 * f * (z < 1.4)), 6) + c;'); fs.writeFileSync(f,t);

@@ -1,0 +1,3 @@
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; bash after28/b60.sh; [ -f game60/MonsterSuit.exe ] || exit 1
+all=Walk,Still,Tilt,Listen,Sideways,Tiny,Drag,Freeze,Stage
+(T=400 bash after28/odd.sh game60 h 8601 $all -msseed 14 > after28/h1.txt) & (T=400 bash after28/odd.sh game60 h 8602 Costume,Lamp,Sew,Chase,Elsewhere -msseed 15 > after28/h2.txt) & (T=400 bash after28/odd.sh game60 h 8603 Watch -mswatch 8 -msseed 16 > after28/h3.txt) & (T=540 bash after28/odd.sh game60 h 8604 Bag -msseed 17 -nographics > after28/h4.txt) & wait; cat after28/h?.txt | grep -v ": good$"; date

@@ -1,0 +1,1 @@
+cd "C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; time "/c/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup -P art2/person.py -- person > person.log 2>&1; grep -v "WARNING New bone\|^$\|Fra:\|Info: Baking\|  bake" person.log | tail -${1:-25} | cut -c1-260

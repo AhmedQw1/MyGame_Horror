@@ -1,0 +1,4 @@
+import fs from 'fs';const R='C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad/proj/Assets/MonsterSuit/Editor/';
+const rep=(f,a,b)=>{let t=fs.readFileSync(R+f,'utf8');if(t.split(a).length!=2)throw f+': '+(t.split(a).length-1)+' '+a.slice(0,90);fs.writeFileSync(R+f,t.replace(a,()=>b));};
+rep('Furnish.cs',' Head(2, 4.95f, 0, 11.4f, 150);','');
+rep('Works.cs','new List<NavMeshBuildMarkup>(), list);','new List<NavMeshBuildMarkup>(), list); /* nobody walks through a handrail */ foreach (var rail in UnityEngine.Object.FindObjectsByType<BoxCollider>(FindObjectsInactive.Include)) if (rail.name == "Rail" && rail.gameObject.layer == 2) list.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, size = rail.size, transform = rail.transform.localToWorldMatrix * Matrix4x4.Translate(rail.center), area = 1 });');

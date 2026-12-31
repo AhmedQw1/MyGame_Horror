@@ -1,0 +1,3 @@
+import fs from 'fs'; const s=JSON.parse(fs.readFileSync(process.argv[2],'utf8').split('\n')[0]).data.xml; let pre=''; let out=[]; const re=/<(\/?)(\w+)([^>]*)>|([^<]+)/g; let m,cur=null;
+while(m=re.exec(s)){ if(m[4]!==undefined){ if(cur) cur.t+=m[4]; continue;} const id=(m[3].match(/ id='([^']+)'/)||[])[1]; let full=id; if(id){ if(id[0]!=='.') pre=id.replace(/\.\d+$/,''); else full=pre+id; } if(!m[1]&&m[2]==='paragraph'){ cur={id:full,h:(m[3].match(/ h='([^']+)'/)||[])[1],hd:/heading/.test(m[3])?'# ':'',t:''}; out.push(cur);} else if(!m[1]&&(m[2]==='table'||m[2]==='row')) out.push({id:full,h:'',hd:'['+m[2]+']',t:''}); else if(m[1]&&m[2]==='paragraph') cur=null; }
+for(const o of out) console.log(o.id,o.h,o.hd+o.t);

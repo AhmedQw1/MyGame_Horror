@@ -1,0 +1,6 @@
+import fs from 'fs'; const B='st2/Assets/MonsterSuit/Scripts/';
+const ed=(f,rs)=>{let s=fs.readFileSync(B+f,'utf8').replace(/\r\n/g,'\n');for(const[a,b]of rs){if(s.split(a).length!==2)throw f+' '+(s.split(a).length-1)+'x: '+a.slice(0,110);s=s.replace(a,()=>b)}fs.writeFileSync(B+f,s)};
+ed('HudView.cs',[["Marks((night || coming) && play && !menu && !paperShown); call.style","Marks((night || coming) && play && !menu && !paperShown); Cue(night && play && !menu); call.style"]]);
+ed('GameDirector.cs',[["if (!Rage && !chase && (stress > 1f ||","if (!Rage && !chase && !KeepHim && (stress > 1f ||"]]);
+ed('Hush.cs',[["        /// <summary>For tests: stand here and look around.</summary>\n        public void ServerStand(Vector3 at, float yaw) {","        /// <summary>For tests: stand here and look around, and do not go home.</summary>\n        public void ServerStand(Vector3 at, float yaw) { G.KeepHim = true;"]]);
+let s=fs.readFileSync(B+'GameDirector.cs','utf8'); const k=s.indexOf('float stress'); if(k<0) throw 'stress'; const l=s.lastIndexOf('\n',k)+1; s=s.slice(0,l)+'        /// <summary>For tests: his visit never ends.</summary>\n        [System.NonSerialized] public bool KeepHim;\n'+s.slice(l); fs.writeFileSync(B+'GameDirector.cs',s);

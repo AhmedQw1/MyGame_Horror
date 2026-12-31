@@ -1,0 +1,6 @@
+// light.mjs <log> [<log before>]: how bright every room is, and how much of the picture is nearly black
+import fs from 'fs';
+const read = f => { const o = {}; for (const l of fs.readFileSync(f, 'utf8').split('\n')) { const m = l.match(/LOOK (\w+) (\w+) light ([\d.]+) dark (\d+)% burnt (\d+)%/); if (!m) continue; const room = m[2].replace(/\d.*$/, ''), k = room + ' ' + m[1]; (o[k] ??= []).push([+m[3], +m[4], +m[5]]); } const r = {}; for (const k in o) { const a = o[k], mean = i => a.reduce((s, q) => s + q[i], 0) / a.length; r[k] = [mean(0), mean(1), Math.max(...a.map(q => q[1])), mean(2), a.length]; } return r; };
+const now = read(process.argv[2]), was = process.argv[3] ? read(process.argv[3]) : {}; const rooms = [...new Set(Object.keys(now).map(k => k.split(' ')[0]))];
+const c = (q, w) => q ? (q[0].toFixed(0).padStart(3) + ' ' + q[1].toFixed(0).padStart(2) + '% (max ' + q[2].toFixed(0).padStart(2) + ')' + (q[3] > .5 ? ' burnt ' + q[3].toFixed(0) : '') + (w ? '  was ' + w[0].toFixed(0).padStart(2) + ' ' + w[1].toFixed(0) + '%' : '')).padEnd(38) : ''.padEnd(38);
+for (const r of rooms) console.log(r.padEnd(10) + ['start', 'off', 'on'].map(s => c(now[r + ' ' + s], was[r + ' ' + s])).join('| '));

@@ -1,0 +1,31 @@
+using System; using System.Diagnostics; using System.Net.Http; using System.Text; using System.Text.RegularExpressions; using Unity.Networking.Transport; using Unity.Networking.Transport.Relay; using Debug = UnityEngine.Debug;
+namespace MonsterSuit.EditorTools
+{
+    public static class TempRelay
+    {
+        static readonly HttpClient web = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
+        static string Post(string url, string body, string token) { var m = new HttpRequestMessage(HttpMethod.Post, url) { Content = new StringContent(body, Encoding.UTF8, "application/json") }; m.Headers.Add("ProjectId", UnityEditor.CloudProjectSettings.projectId is { Length: > 0 } p ? p : UnityEngine.Application.cloudProjectId); if (token != null) m.Headers.Add("Authorization", "Bearer " + token); return web.SendAsync(m).Result.Content.ReadAsStringAsync().Result; }
+        static string Sign() => Regex.Match(Post("https://player-auth.services.api.unity.com/v1/authentication/anonymous", "{}", null), "\"idToken\":\"([^\"]+)").Groups[1].Value;
+        static byte[] B(string j, string f) { var m = Regex.Match(j, "\"" + f + "\":\"([^\"]+)"); return m.Success ? Convert.FromBase64String(m.Groups[1].Value) : null; }
+        static RelayServerData Data(string j, string kind) { var e = Regex.Match(j, "\\{[^{}]*\"connectionType\":\"" + kind + "\"[^{}]*\\}").Value; var c = B(j, "connectionData"); return new RelayServerData(Regex.Match(e, "\"host\":\"([^\"]+)").Groups[1].Value, ushort.Parse(Regex.Match(e, "\"port\":(\\d+)").Groups[1].Value), B(j, "allocationIdBytes"), c, B(j, "hostConnectionData") ?? c, B(j, "key"), kind != "udp", kind == "wss"); }
+        static NetworkDriver Make(RelayServerData d, int beat, bool ws) { var s = new NetworkSettings(); s.WithNetworkConfigParameters(connectTimeoutMS: 1000, maxConnectAttempts: 30, disconnectTimeoutMS: 12000, heartbeatTimeoutMS: beat); s.WithRelayParameters(ref d, beat); return ws ? NetworkDriver.Create(new WebSocketNetworkInterface(), s) : NetworkDriver.Create(new UDPNetworkInterface(), s); }
+        public static void Go()
+        {
+            string a = Sign(), b = Sign(); const string U = "https://relay-allocations.services.api.unity.com/v1/"; string dir = "C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad/crew/";
+            var j = Post(U + "allocate", "{\"maxConnections\":5,\"region\":\"asia-south1\"}", a); var id = Regex.Match(j, "\"allocationId\":\"([^\"]+)").Groups[1].Value; var code = Regex.Match(Post(U + "joincode", "{\"allocationId\":\"" + id + "\"}", a), "\"joinCode\":\"([^\"]+)").Groups[1].Value;
+            var host = Make(Data(j, "dtls"), 500, false); host.Bind(NetworkEndpoint.AnyIpv4); host.Listen(); System.IO.File.WriteAllText(dir + "x1/code.txt", code); var w = Stopwatch.StartNew(); string said = ""; Debug.Log("[Relay] raw host is open");
+            while (w.Elapsed.TotalSeconds < 40) { host.ScheduleUpdate().Complete(); var n = host.Accept(); if (n.IsCreated) { Debug.Log("[Relay] RESULT raw host: somebody from the game came after " + w.Elapsed.TotalSeconds.ToString("0.0")); break; } var st = host.GetRelayConnectionStatus().ToString(); if (st != said) { said = st; Debug.Log("[Relay] raw host line " + st + " after " + w.Elapsed.TotalSeconds.ToString("0.0")); } System.Threading.Thread.Sleep(15); }
+            if (System.IO.File.Exists(dir + "x2/code.txt")) { var k = Post(U + "join", "{\"joinCode\":\"" + System.IO.File.ReadAllText(dir + "x2/code.txt").Trim() + "\"}", b); var d = Data(k, "dtls"); var f = Make(d, 500, false); f.Bind(NetworkEndpoint.AnyIpv4); var line = f.Connect(d.Endpoint); w.Restart(); bool ok = false; while (w.Elapsed.TotalSeconds < 15 && !ok) { f.ScheduleUpdate().Complete(); ok = f.PopEventForConnection(line, out _) == NetworkEvent.Type.Connect; System.Threading.Thread.Sleep(15); } Debug.Log("[Relay] RESULT raw friend at the host of the game: " + ok + " after " + w.Elapsed.TotalSeconds.ToString("0.0") + " line " + f.GetRelayConnectionStatus()); f.Dispose(); }
+            host.Dispose();
+        }
+        static void One(string a, string b, string region, string kind, int beat)
+        {
+            const string U = "https://relay-allocations.services.api.unity.com/v1/"; var j = Post(U + "allocate", "{\"maxConnections\":5,\"region\":\"" + region + "\"}", a); var id = Regex.Match(j, "\"allocationId\":\"([^\"]+)").Groups[1].Value; var code = Regex.Match(Post(U + "joincode", "{\"allocationId\":\"" + id + "\"}", a), "\"joinCode\":\"([^\"]+)").Groups[1].Value;
+            var host = Make(Data(j, kind), beat, kind == "wss"); host.Bind(NetworkEndpoint.AnyIpv4); host.Listen(); var w = Stopwatch.StartNew(); double up = -1, cup = -1, on = -1; while (w.Elapsed.TotalSeconds < 6) { host.ScheduleUpdate().Complete(); if (up < 0 && host.GetRelayConnectionStatus() == RelayConnectionStatus.Established) { up = w.Elapsed.TotalSeconds; break; } System.Threading.Thread.Sleep(15); }
+            for (int i = 0; i < 160; i++) { host.ScheduleUpdate().Complete(); System.Threading.Thread.Sleep(15); } // as in the game, friends come some seconds later
+            var k = Post(U + "join", "{\"joinCode\":\"" + code + "\"}", b); var d = Data(k, kind); var friend = Make(d, beat, kind == "wss"); friend.Bind(NetworkEndpoint.AnyIpv4); var line = friend.Connect(d.Endpoint); NetworkConnection got = default; w.Restart(); string end = "";
+            while (w.Elapsed.TotalSeconds < 9) { host.ScheduleUpdate().Complete(); friend.ScheduleUpdate().Complete(); var n = host.Accept(); if (n.IsCreated) got = n; if (cup < 0 && friend.GetRelayConnectionStatus() == RelayConnectionStatus.Established) cup = w.Elapsed.TotalSeconds; if (friend.PopEventForConnection(line, out _) == NetworkEvent.Type.Connect) { on = w.Elapsed.TotalSeconds; } if (on > 0 && got.IsCreated) break; System.Threading.Thread.Sleep(15); }
+            end = host.GetRelayConnectionStatus() + "/" + friend.GetRelayConnectionStatus(); Debug.Log($"[Relay] RESULT {region} {kind} beat {beat}: code {code.Length} signs, host line after {up:0.0} s, friend line after {cup:0.0} s, connected after {on:0.0} s, host accepted {got.IsCreated}, now {end}"); host.Dispose(); friend.Dispose();
+        }
+    }
+}

@@ -1,0 +1,29 @@
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace MonsterSuit.EditorTools
+{
+    /// <summary>Pictures of hand positions, read from a text file. Only for making the game.</summary>
+    public static class HandLook
+    {
+        public static void Shots()
+        {
+            var args = System.Environment.GetCommandLineArgs(); string file = args[System.Array.IndexOf(args, "-poses") + 1], dir = args[System.Array.IndexOf(args, "-shotdir") + 1]; Directory.CreateDirectory(dir);
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene); var cam = new GameObject("Eye").AddComponent<Camera>(); cam.fieldOfView = 75; cam.nearClipPlane = 0.03f; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.05f, 0.05f, 0.055f); RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.05f, 0.05f, 0.06f);
+            var sun = new GameObject("Light").AddComponent<Light>(); sun.type = LightType.Directional; sun.intensity = 0.5f; sun.transform.rotation = Quaternion.Euler(50, 30, 0); var rt = new RenderTexture(1280, 720, 24); cam.targetTexture = rt;
+            var g = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/MonsterSuit/Prefabs/Hands.prefab")); var h = g.GetComponent<Hands>(); const BindingFlags F = BindingFlags.Instance | BindingFlags.NonPublic; typeof(Hands).GetMethod("Start", F).Invoke(h, null); var solve = typeof(Hands).GetMethod("Solve", F); var left = typeof(Hands).GetField("left", F).GetValue(h); var right = typeof(Hands).GetField("right", F).GetValue(h); h.rig.gameObject.SetActive(true);
+            foreach (var line in File.ReadAllLines(file))
+            {
+                if (line.Trim().Length == 0 || line[0] == '#') continue; var p = line.Split('|').Select(s => s.Trim()).ToArray(); float[] N(string s) => s.Split(new[] { ' ', ',' }, System.StringSplitOptions.RemoveEmptyEntries).Select(x => float.Parse(x, CultureInfo.InvariantCulture)).ToArray(); Vector3 V(float[] a, int i) => new Vector3(a[i], a[i + 1], a[i + 2]);
+                var r = N(p[1]); var l = N(p[2]); var b = N(p[3]); foreach (var (arm, q) in new[] { (right, r), (left, l) }) for (int i = 0; i < 3; i++) solve.Invoke(h, new object[] { arm, V(q, 0), V(q, 3), V(q, 6), q[9], 100f, 11f, V(q, 10) });
+                bool light = b[0] > 0, board = b[1] > 0; h.torch.gameObject.SetActive(light); h.board.gameObject.SetActive(board); h.PlaceTorch(); h.PlaceBoard(V(b, 2), V(b, 5)); var sk = h.rig.GetComponentInChildren<SkinnedMeshRenderer>(true); var still = new Mesh(); sk.BakeMesh(still, true); var copy = new GameObject("Still"); copy.transform.SetPositionAndRotation(sk.transform.position, sk.transform.rotation); copy.transform.localScale = sk.transform.lossyScale; copy.AddComponent<MeshFilter>().sharedMesh = still; copy.AddComponent<MeshRenderer>().sharedMaterials = sk.sharedMaterials; sk.enabled = false; cam.Render(); if (p[0] == "b3") foreach (var bo in h.rig.GetComponentsInChildren<Transform>()) if (bo.name.EndsWith("_L") && !bo.name.StartsWith("f_") || bo.name.StartsWith("thumb") || bo.name.EndsWith("arm_R") || bo.name == "hand_R") Debug.Log("[MonsterSuit] bone " + bo.name + " " + bo.position.ToString("0.00") + " parent " + bo.parent.name + " scale " + bo.lossyScale.x); Object.DestroyImmediate(copy); RenderTexture.active = rt; var t = new Texture2D(1280, 720, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); File.WriteAllBytes(dir + "/" + p[0] + ".png", t.EncodeToPNG());
+            }
+            Debug.Log("[MonsterSuit] hands done");
+        }
+    }
+}

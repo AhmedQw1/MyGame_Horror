@@ -1,0 +1,7 @@
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; rm -f proj/Assets/MonsterSuit/Resources/HushHabits.asset; bash after28/b60.sh | grep -v "^ M\|^??"; export GAME="$S/game60"
+(bash nightsh.sh s1 1 1,3,6 8800 > after28/s1.txt 2>&1) & (bash nightsh.sh s2 2 1,2,7 8802 > after28/s2.txt 2>&1) & (T=540 bash after28/odd.sh game60 k 8811 Bag -msseed 51 -nographics > after28/k1.txt) & (T=540 bash after28/odd.sh game60 k 8812 Bag -msseed 52 -nographics > after28/k2.txt) & wait
+cat after28/s1.txt after28/s2.txt; grep -hv ": good$" after28/k?.txt; date
+(bash nightsh.sh s4 4 1,3,6 8806 > after28/s4.txt 2>&1) & (T=400 bash after28/odd.sh game60 k 8821 Still,Tilt,Listen,Sideways,Tiny,Drag,Freeze,Chase,Elsewhere -msseed 61 > after28/k3.txt) & wait; cat after28/s4.txt; grep -hv ": good$" after28/k3.txt; date
+(T=400 bash after28/odd.sh game60 k 8822 Watch -mswatch 6 -msseed 62 > after28/k4.txt) & (T=400 bash after28/odd.sh game60 k 8823 Costume,Stage,Lamp,Sew -msseed 63 > after28/k5.txt) & wait; grep -hv ": good$" after28/k4.txt after28/k5.txt; date
+for n in s1 s2 s4; do echo "$n: $(grep -h "HABITS" run/$n/0.log | sed 's/.*HABITS//') : $(grep -h "he does\|somewhere else" run/$n/0.log | sed 's/.*he does //;s/ at (.*//;s/.*else.*/(elsewhere)/' | tr '\n' ' ')"; done
+for n in s2 s4; do echo "same moments in $n"; node after28/same.mjs run/$n; done; node after28/moods.mjs s1 s2 s4

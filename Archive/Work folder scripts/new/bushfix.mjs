@@ -1,0 +1,2 @@
+import fs from 'fs'; let t=fs.readFileSync('art3/bush.py','utf8'); const r=(a,b)=>{ if(t.split(a).length!==2) console.log('NOT ONCE',a.slice(0,50)); t=t.replace(a,()=>b)};
+r(`, ((.150, .110), (.135, .405), .118)]`,`]`); r(`length * r.uniform(.42, .58) * (1 - .35 * t)`,`length * r.uniform(.34, .47) * (1 - .3 * t)`); r(`cam.data.ortho_scale = 1.08`,`cam.data.ortho_scale = 1.16`); r(`cam.location = (0, .52, 5)`,`cam.location = (0, .56, 5)`); r(`bend = r.uniform(-.35, .35)`,`bend = r.uniform(-.22, .22)`); fs.writeFileSync('art3/bush.py',t);

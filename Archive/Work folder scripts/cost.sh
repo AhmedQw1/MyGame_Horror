@@ -1,0 +1,3 @@
+#!/bin/bash
+# cost.sh <out>  frame rate of every style on Low, Medium and High, full screen 1080p; the first one is measured again at the end
+cd "C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; mkdir -p $1; for r in -1 0 1 2 -1b; do s=${r%b}; n=0; while [ $(bash idle.sh) -lt 240 ]; do sleep 20; n=$((n+1)); [ $n -gt 90 ] && { echo "somebody is at the computer, stopped"; exit; }; done; timeout 400 game/MonsterSuit.exe -logFile $1/s$r.txt -msspeed "$PWD/$1" -mspresets 012 -msstyle $s -screen-fullscreen 1 -screen-width 1920 -screen-height 1080 -msid cost -msport 7831 -mslanport 7832 >/dev/null 2>&1; echo "style $r"; grep PRESET $1/s$r.txt | cut -c1-90; done; bash idle.sh

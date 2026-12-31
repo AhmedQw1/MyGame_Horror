@@ -1,0 +1,2 @@
+import fs from 'fs'; const f='C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad/new61/sc.mjs'; let t=fs.readFileSync(f,'utf8');
+for(const [a,b] of [['mark left; until 40 phase Won','mark left; wait file read; put 2 -9 0.1 -40 180; until 30 phase Won'],['expect words Mr._Hush_stopped_the_show; mark stopped','until 4 words Mr._Hush_stopped_the_show; mark stopped']]){if(t.split(a).length!==2)throw a;t=t.replace(a,()=>b)} fs.writeFileSync(f,t);

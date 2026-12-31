@@ -1,0 +1,1 @@
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; t=$1; shift; bash quick2.sh editor | grep error && exit 1; node tostage.mjs | tail -1; LINES_MAX=60 WIDE=300 bash unity.sh ApronLab.Run lab_$t -out "$S/after29/lab_$t" -rate 60 "$@" | grep "LAB [a-z]*[: ]\|rror\|xception" | grep -v "LAB tell" | sed 's/.MonsterSuit. LAB //'

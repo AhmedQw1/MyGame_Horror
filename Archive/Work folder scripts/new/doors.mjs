@@ -1,0 +1,10 @@
+import fs from 'fs'; import readline from 'readline';
+const f=process.argv[2]; const rl=readline.createInterface({input:fs.createReadStream(f),crlfDelay:Infinity}); const objs=new Map(); let cur=null, keep=null;
+for await(const l of rl){ const m=l.match(/^--- !u!(\d+) &(-?\d+)/); if(m){ cur={type:+m[1],id:m[2],lines:[]}; keep=[1,4,23,33,114].includes(cur.type); if(keep&&cur.type!==114) objs.set(cur.id,cur); continue; } if(keep&&cur.type!==114&&cur.lines.length<70) cur.lines.push(l); }
+const val=(o,k)=>{ const l=o.lines.find(x=>x.trim().startsWith(k+':')); return l?l.trim().slice(k.length+1).trim():null }; const ref=s=>s&&(s.match(/fileID: (-?\d+)/)||[])[1];
+const go=new Map(), tr=new Map(); for(const o of objs.values()){ if(o.type===1) go.set(o.id,{id:o.id,name:val(o,'m_Name'),active:val(o,'m_IsActive'),layer:val(o,'m_Layer'),stat:val(o,'m_StaticEditorFlags'),comps:[]}); }
+for(const o of objs.values()) if(o.type!==1){ const g=go.get(ref(val(o,'m_GameObject'))); if(!g) continue; g.comps.push(o); if(o.type===4){ g.tr=o; tr.set(o.id,g); g.father=ref(val(o,'m_Father')); g.pos=val(o,'m_LocalPosition'); g.rot=val(o,'m_LocalRotation'); g.scale=val(o,'m_LocalScale') } }
+const kids=new Map(); for(const g of go.values()){ if(!g.father) continue; if(!kids.has(g.father)) kids.set(g.father,[]); kids.get(g.father).push(g) }
+function show(g,d=0){ const r=g.comps.find(c=>c.type===23), mf=g.comps.find(c=>c.type===33); console.log(' '.repeat(d*2)+g.name+' active '+g.active+' pos '+g.pos+(r?' DRAW enabled '+val(r,'m_Enabled')+' layers '+val(r,'m_RenderingLayerMask')+' mesh '+(mf?val(mf,'m_Mesh'):'-')+' mats '+r.lines.filter(x=>/^  - \{fileID/.test(x)).join(' ').slice(0,200):'')); for(const k of kids.get(g.tr?.id)||[]) if(d<4) show(k,d+1) }
+const doors=[...go.values()].filter(g=>/^(Staff door|Door \d+)$/.test(g.name)&&g.father); for(const g of doors) if(!process.argv[3]||process.argv[3].split(',').includes(g.name)) show(g);
+if(process.argv[3]==='list') for(const g of doors) console.log(g.name,g.pos)

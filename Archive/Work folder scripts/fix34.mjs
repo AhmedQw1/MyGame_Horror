@@ -1,0 +1,11 @@
+import fs from 'fs'; const D='proj/Assets/MonsterSuit/Editor/'; let s,F; const open=f=>{F=D+f;s=fs.readFileSync(F,'utf8')},save=()=>fs.writeFileSync(F,s);
+const r=(a,b,n=1)=>{const c=s.split(a).length-1; if(c!==n) console.log('!!',c,'x',a.slice(0,90)); s=s.split(a).join(b)};
+open('Furnish.cs');
+r(`P("plastic_broom", -12.6f, 8.3f,`,`P("plastic_broom", -12.6f, 8.54f,`); r(`P("ladder_sectioned_01", -11.6f,`,`P("ladder_sectioned_01", -11.73f,`);
+r(`(16.9f, 2.4f, 0), (16.8f, 8.8f, 1), (21.4f, 2.6f, 2), (21.5f, 7.6f, 3)`,`(18f, 2.3f, 0), (17.9f, 8.8f, 1), (20.6f, 2.2f, 2), (20.6f, 8.9f, 3)`); r(`F("Dye" + c, x, z, D(1.8f, 2.8f))`,`F("Dye" + c, x, z, D(1.6f, 2.3f))`);
+r(`Sign("Poster_Noise", -11.84f, 2.2f, 3.6f, 90,`,`Sign("Poster_Noise", -11.84f, 2.85f, 3.6f, 90,`);
+r(`P("utility_box_02", 18.6f, -16.5f, 0)`,`P("utility_box_02", 18.2f, -16.5f, 0)`);
+r(`Suit(k, -14.5f + k * 1.1f, 0.35f, -10.1f`,`Suit(k, -13.8f + k * 1.05f, 0.35f, -10.1f`); r(`new Vector3(-15.2f, 2.88f, -10.1f), new Vector3(-10.6f, 2.88f, -10.1f)`,`new Vector3(-14.5f, 2.88f, -10.1f), new Vector3(-9.9f, 2.88f, -10.1f)`); r(`new[] { -15f, -10.8f }`,`new[] { -14.3f, -10.1f }`);
+r(`P("cement_bag", -12f, -10f, 15); P("cement_bag", -12.1f, -10.1f, 30, 0.18f); P("plastic_crate_02", -11.2f, -9.9f, 5); P("plastic_crate_01", -11.2f, -9.9f, 15, 0.26f);`,`P("cement_bag", -9f, -9.6f, 15); P("cement_bag", -9.05f, -9.65f, 24, 0.18f); P("plastic_crate_02", -8.1f, -9.5f, 5); P("plastic_crate_01", -8.1f, -9.5f, 15, 0.26f);`);
+save(); open('Art.cs');
+r(`            var t = Body("Decal " + name, level);`,`            bool flat = into.y < -0.9f; if (flat) at.y -= 0.19f; // thin, so that a puddle does not climb up the furniture\n            var t = Body("Decal " + name, level);`); r(`d.size = new Vector3(w, h, 0.5f);`,`d.size = new Vector3(w, h, flat ? 0.12f : 0.5f);`); save();

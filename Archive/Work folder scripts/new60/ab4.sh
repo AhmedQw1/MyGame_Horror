@@ -1,0 +1,4 @@
+# ab3.sh <preset> <turns>: game85, game86, and game86 without the goal line / without the wall map, taking turns
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; D="$S/new60/ab3"; mkdir -p "$D"; V="in_dummy,-21.8,1.7,-5,0,0;in_map,-21.8,1.7,-4.6,0,0;in_hall2,-10,1.7,-12,0,180;out_yard1,-9.00,1.70,-33.00,-9.40,-30.26"
+for k in 85 $2; do case $k in 85) g=game85;; *) g=game86;; esac; x=; [ $k = goal ] && x=-msnogoal; [ $k = map ] && x=-msnomap
+timeout 200 "$S/$g/MonsterSuit.exe" -batchmode -msdraw 1 -logFile "$D/l.log" -msviews "$V" -mspower on -msshots "$D/x" -mspreset $1 -msres 480x270 -screen-width 1920 -screen-height 1080 -msid sp -msport 7831 -mslanport 47831 $x >/dev/null 2>&1; echo "$1 $k $(grep -h VIEW "$D/l.log" | awk '{printf "%s %s  ",$4,$NF}')"; done | tail -n +2

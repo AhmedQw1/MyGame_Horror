@@ -1,0 +1,8 @@
+// node clear.mjs <recording.wav> <game log>: how far each far-off sound stands out from the bed, in its best octave, and where a click is
+import fs from 'fs'; import { load, fft, db, bands } from './ear.mjs';
+const w = load(process.argv[2]), log = fs.readFileSync(process.argv[3], 'utf8'), N = 8192, H = 4096, F = Math.floor((w.n - N) / H), B = bands.length - 1, lv = [];
+for (let f = 0; f < F; f++) { const re = new Float64Array(N), im = new Float64Array(N); for (let i = 0; i < N; i++) re[i] = (w.x[0][f * H + i] + w.x[1][f * H + i]) / 2 * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / N)); fft(re, im); const e = new Array(B).fill(1e-12); for (let k = 1; k < N / 2; k++) { const hz = k * w.rate / N, b = bands.findIndex((v, i) => hz >= v && hz < bands[i + 1]); if (b >= 0) e[b] += re[k] ** 2 + im[k] ** 2; } lv.push(e.map(v => 10 * Math.log10(v))); }
+const mid = Array.from({ length: B }, (_, b) => { const s = lv.slice(40).map(l => l[b]).sort((a, c) => a - c); return s[s.length >> 1]; }), at = t => Math.round(t * w.rate / H), out = {};
+const shift = 0; // the recording starts with the game clock
+for (const m of log.matchAll(/AIR ([\d.]+) (\w+)/g)) { const t = +m[1] + shift, n = m[2]; let best = -99, bb = 0; for (let f = Math.max(0, at(t) - 3); f < Math.min(F, at(t + (n === 'far_drip' ? 0.8 : 4))); f++) for (let b = 1; b < 7; b++) if (lv[f][b] - mid[b] > best) { best = lv[f][b] - mid[b]; bb = b; } if (t > 4) (out[n] ||= []).push(best.toFixed(0) + '@' + bands[bb]); }
+for (const n in out) console.log(n.padEnd(12), out[n].join('  ')); for (let i = w.rate; i < w.n - 1; i++) if (Math.abs(w.x[0][i + 1] - w.x[0][i]) > 0.12) console.log('jump at ' + (i / w.rate).toFixed(2) + ' s');

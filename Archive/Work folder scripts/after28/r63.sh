@@ -1,0 +1,5 @@
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; node tostage.mjs; date; mkdir -p game62; bash unity.sh Interface.Export e62 -out "$S/game62/MonsterSuit.exe" | grep -E "error|game " | cut -c1-200
+(cd proj && git checkout -- .vscode/settings.json "Assets/MonsterSuit/Prefabs/Glass of industrial_wall_lamp.asset" 2>/dev/null; git diff ProjectSettings | grep "^[+-]"); rm -rf proj/Assets/netcode-build-assets-temp proj/Assets/netcode-build-assets-temp.meta; date; export GAME="$S/game62"
+(bash nightsh.sh u1 1 1,3,6 8900 > after28/u1.txt 2>&1) & (bash nightsh.sh u2 2 1,2,7 8902 > after28/u2.txt 2>&1) & (bash nightsh.sh u3 1 1,2,7 8904 > after28/u3.txt 2>&1) & (T=540 bash after28/odd.sh game62 u 8911 Bag -msseed 71 -nographics > after28/u5.txt) & wait
+cat after28/u1.txt after28/u2.txt after28/u3.txt; grep -v ": good$" after28/u5.txt; date
+for n in u1 u2 u3; do echo "$n: $(grep -h "HABITS" run/$n/0.log | sed 's/.*HABITS//') : $(grep -h "he does\|somewhere else" run/$n/0.log | sed 's/.*he does //;s/ at (.*//;s/.*else.*/(elsewhere)/' | tr '\n' ' ')"; done; echo same u2; node after28/same.mjs run/u2

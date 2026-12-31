@@ -1,0 +1,26 @@
+// far hills and a proper fairground in the sky. Can run again: it cuts from the marker.
+import fs from 'fs'; const f='proj/Assets/MonsterSuit/Shaders/Sky.shader'; let t=fs.readFileSync(f,'utf8').replace(/\r/g,'')
+const a=t.indexOf('                // The fairground:'), b=t.indexOf('                // A little noise, or the fog'); if(a<0||b<0) throw 'marks'
+t=t.slice(0,a)+`                // The fairground on its hill, far away: a wheel that still turns with half of its lamps, a tent, a slide tower and what is left of a coaster. Behind it hangs a warm breath, and that is why you can see its shape at all.
+                float3 haze = float3(0.0125, 0.0195, 0.0335); float2 fa = normalize(float2(0.93, 0.37)); float ahead = dot(d.xz, fa); float3 lamps = 0; float hall = 0; if (ahead > 0.6)
+                {
+                    float2 v = float2(dot(d.xz, float2(fa.y, -fa.x)), d.y) / ahead, w = v - float2(0, 0.186); const float R = 0.075, n = 16; float r = length(w), an = (atan2(w.y, w.x) / 6.28318 + t * 0.006) * n, k = frac(an) - 0.5, id = floor(an) - n * floor(floor(an) / n), g = 0.098;
+                    float px = fwidth(r) * 0.7 + 0.0004; float bulb = smoothstep(0.0032 + px, 0.0012, length(float2(r - R, k * 6.28318 * R / n))) * step(0.42, Hash(float3(id, 3, 7))) * (0.7 + 0.3 * sin(t * 2.1 + id * 2)); float3 tint = id % 3 < 1 ? float3(1, 0.62, 0.25) : id % 3 < 2 ? float3(0.85, 0.24, 0.16) : float3(0.55, 0.75, 0.85);
+                    c += float3(0.5, 0.23, 0.10) * (exp(-dot((v - float2(-0.03, 0.12)) * float2(0.55, 1.1), (v - float2(-0.03, 0.12)) * float2(0.55, 1.1)) * 30) * 0.10 + exp(-abs(v.y - 0.10) * 22 - v.x * v.x * 9) * 0.05) * (0.85 + 0.15 * sin(t * 0.9)) * (1 - 0.35 * low);
+                    float spoke = smoothstep(0.0014 + px, 0.0002, abs(k) * 6.28318 * r / n) * step(r, R) + smoothstep(0.0016 + px, 0.0004, abs(r - R)) + smoothstep(0.0010 + px, 0.0002, abs(r - R * 0.86)); float leg = smoothstep(0.0020 + px, 0.0005, abs(abs(w.x) + w.y * 0.42)) * step(w.y, 0), car = step(length(float2(r - R - 0.006, k * 6.28318 * R / n)), 0.0045);
+                    // the big tent with two masts, and a small one beside it
+                    float2 e = v - float2(-0.165, g); float roof = 0.052 - abs(abs(e.x) - 0.022) * 0.72 - 0.010 * sin(saturate(abs(e.x) / 0.075) * 3.14); float tent = step(abs(e.x), 0.074) * step(e.y, max(roof, 0.018)) + step(abs(abs(e.x) - 0.022), 0.0009 + px * 0.5) * step(e.y, 0.066); e = v - float2(-0.262, g); tent += step(abs(e.x), 0.030) * step(e.y, max(0.034 - abs(e.x) * 0.9, 0.010));
+                    // the slide tower, with a lamp for aeroplanes that nobody switched off
+                    e = v - float2(-0.098, g); float tower = step(abs(e.x), 0.0058 + 0.004 * saturate(1 - e.y / 0.085)) * step(e.y, 0.085) + step(abs(e.x), 0.0095 - (e.y - 0.085) * 0.6) * step(0.085, e.y) + step(abs(abs(e.x) - 0.011 + 0.003 * sin(e.y * 190)), 0.0014 + px * 0.4) * step(e.y, 0.07);
+                    // the coaster: a track that rises and falls, posts below it, and a piece that is missing
+                    float x = v.x - 0.115, track = 0.030 + 0.026 * sin(x * 33 - 0.7) + 0.017 * sin(x * 71 + 1.2) + 0.012; e = float2(frac(x * 62) - 0.5, v.y - g); float span = step(0, x) * step(x, 0.235) * (1 - step(0.128, x) * step(x, 0.147)); float ride = span * (smoothstep(0.0017 + px, 0.0005, abs(e.y - track)) + step(abs(e.x) / 62, 0.0007 + px * 0.4) * step(e.y, track) + step(abs(frac(e.y * 58 + x * 62) - 0.5) / 58, 0.0005 + px * 0.25) * step(e.y, track) * 0.6);
+                    hall = saturate(spoke * 0.8 + leg + car + tent + tower + ride); lamps += bulb * tint * 0.9; lamps += float3(0.9, 0.12, 0.07) * smoothstep(0.0042, 0.001, length(v - float2(-0.098, g + 0.104))) * (sin(t * 1.7) > 0.2 ? 0.8 : 0.05); lamps += float3(0.8, 0.42, 0.16) * smoothstep(0.0035, 0.001, length(v - float2(-0.165, g + 0.006))) * 0.6;
+                    c = lerp(c, haze * 0.22, hall);
+                }
+                c += lamps;
+                // Three rows of hills. The nearest one carries firs, the farthest is only a line in the haze.
+                float3 o = normalize(float3(d.x, 0, d.z)); float back = 0.088 + 0.085 * Grain(o * 2.3 + 11) + 0.022 * Grain(o * 9 + 3), mid = 0.052 + 0.075 * Grain(o * 3.7 + 31) + 0.012 * Grain(o * 23), near = 0.030 + 0.055 * Grain(o * 5.1 + 71); float tooth = Grain(o * 190), wide = Grain(o * 62 + 5); near += 0.011 * tooth * tooth + 0.008 * wide; mid += 0.0045 * tooth; float lift = lerp(0.108, 0, saturate((dot(o.xz, fa) - 0.90) / 0.07)); if (dot(o.xz, fa) > 0.90) { float u = saturate((dot(o.xz, fa) - 0.90) / 0.07); back = lerp(back, 0.094, u); mid = lerp(mid, min(mid, 0.082), u); }
+                float soft = fwidth(d.y) * 0.8 + 0.0006; float3 sky = c; float moonly = 0.7 + 0.9 * pow(saturate(dot(o.xz, normalize(moon.xz))), 3); c = lerp(c, haze * moonly * 0.80, smoothstep(back + soft, back - soft, d.y) * 0.92 * (1 - hall)); c = lerp(c, haze * moonly * 0.55, smoothstep(mid + soft, mid - soft, d.y)); c = lerp(c, haze * 0.27, smoothstep(near + soft, near - soft, d.y)); if (d.y < 0) c *= saturate(1 + d.y * 4) * 0.8;
+`+t.slice(b)
+t=t.replace(' float lift = lerp(0.108, 0, saturate((dot(o.xz, fa) - 0.90) / 0.07));','').replace(' float3 sky = c; float moonly',' float moonly')
+fs.writeFileSync(f,t); console.log('sky written')

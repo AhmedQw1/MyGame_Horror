@@ -1,0 +1,2 @@
+import {ed} from './ed.mjs'
+ed('Editor/Factory.cs',[['cam.transform.SetPositionAndRotation(at, Quaternion.Euler(turn)); if (open && air != null) air.Breathe(at, true);','cam.transform.SetPositionAndRotation(at, Quaternion.Euler(turn)); File.AppendAllText(dir + "/world.txt", string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0},{1:0.00},{2:0.00},{3:0.00},{4:0.00},{5:0.00}\\n", name, at.x, at.y, at.z, turn.x, turn.y)); if (open && air != null) air.Breathe(at, true);']])

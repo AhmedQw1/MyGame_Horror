@@ -1,0 +1,3 @@
+import fs from 'fs';
+const p='C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad/st2/Assets/MonsterSuit/Editor/Furnish.Show.cs';let t=fs.readFileSync(p,'utf8');
+for(const[a,b]of[['V(Mathf.Cos(a) * (0.08f + k * 0.025f), 0.02f + 0.06f * Mathf.Sin(a * 0.7f + k) + i * 0.004f, Mathf.Sin(a) * (0.11f - k * 0.02f))','V(Mathf.Cos(a) * (0.152f - k * 0.012f), 0.02f + 0.04f * Mathf.Sin(a * 0.7f + k) + i * 0.004f, Mathf.Sin(a) * (0.152f - k * 0.02f))'],['26.35f + o * 0.95f + (tin++ % 2) * 0.006f), 0.14f, tin)','26.35f + o * 0.9f + (tin++ % 2) * 0.006f), 0.14f, tin)']]){if(t.split(a).length!==2)throw a;t=t.replace(a,()=>b)}fs.writeFileSync(p,t);

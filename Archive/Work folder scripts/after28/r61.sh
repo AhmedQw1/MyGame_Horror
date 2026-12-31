@@ -1,0 +1,3 @@
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; bash after28/b60.sh | grep -v "^ M\|^??"
+(T=300 bash after28/odd.sh game60 i 8611 Stage,Drag,Stage -msseed 31 > after28/i1.txt) & (T=300 bash after28/odd.sh game60 i 8612 Watch -mswatch 4 -msseed 32 > after28/i2.txt) & for k in 1 2 3; do (T=540 bash after28/odd.sh game60 i 862$k Bag -msseed 4$k -nographics > after28/i3$k.txt) & done; wait; cat after28/i?.txt after28/i3?.txt | grep -v ": good$"; date
+(bash after27/om.sh game60 j 8631 > after28/om.txt 2>&1; [ -s after28/om.txt ] || bash om.sh game60 j 8631 > after28/om.txt 2>&1) & (bash after27/ap.sh game60 j 8641 > after28/ap.txt 2>&1) & wait; echo OMEN; cat after28/om.txt; echo APRON; cat after28/ap.txt; date

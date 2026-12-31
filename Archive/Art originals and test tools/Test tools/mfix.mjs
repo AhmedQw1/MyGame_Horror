@@ -1,0 +1,10 @@
+// node mfix.mjs <project>: makes the glow and the windscreen stable in the code that creates the materials. Every text must be there exactly once.
+import fs from 'fs'; const R=process.argv[2]+'/Assets/MonsterSuit/Editor/'; const rep=(f,list)=>{ let s=fs.readFileSync(R+f,'utf8'); for (const [a,b] of list) { if (s.split(a).length!==2) throw new Error(f+': '+a.slice(0,60)+' '+(s.split(a).length-1)); s=s.replace(a,()=>b); } fs.writeFileSync(R+f,s); console.log(f,'ok'); };
+const s0=fs.readFileSync(R+'Art.cs','utf8'); const nl=s0.includes('\r\n')?'\r\n':'\n';
+rep('Art.cs',[
+ ['Key(m, "_EMISSION", glow.HasValue); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;','Key(m, "_EMISSION", glow.HasValue);'+nl+'            // Without this flag Unity turns the glow off as soon as somebody selects the material in the editor and saves.'+nl+'            m.globalIlluminationFlags = glow.HasValue ? MaterialGlobalIlluminationFlags.RealtimeDirectEmission : MaterialGlobalIlluminationFlags.None;'],
+ ['if (tint.a < 1f) SeeThrough(m);','if (tint.a < 1f) SeeThrough(m, key == "VanGlass");'],
+ ['static void SeeThrough(Material m)','/// <summary>Blending the way Unity\'s own material window sets it, so that nothing changes when somebody selects the material. A faint pane keeps its reflections weak too.</summary>'+nl+'        static void SeeThrough(Material m, bool faint)'],
+ ['m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);','m.SetFloat("_BlendModePreserveSpecular", faint ? 0f : 1f); Key(m, "_ALPHAPREMULTIPLY_ON", !faint);'+nl+'            m.SetFloat("_SrcBlend", (float)(faint ? BlendMode.SrcAlpha : BlendMode.One)); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);'+nl+'            if (faint) { var c = m.GetColor("_BaseColor"); var thin = (c.linear * c.a).gamma; thin.a = c.a; m.SetColor("_BaseColor", thin); }'],
+]);
+rep('Works.cs',[['if (look == "white") { m.EnableKeyword("_EMISSION");','if (look == "white") { m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeDirectEmission;']]);

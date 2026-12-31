@@ -1,0 +1,5 @@
+import fs from 'fs';
+const s=JSON.parse(fs.readFileSync(process.argv[2],'utf8').split('\n')[0]).data.xml; const cut=t=>t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&apos;/g,"'").replace(/&quot;/g,'"');
+const id=a=>(a.match(/ id='([^']*)'/)||[])[1]||''; const h=a=>(a.match(/ h='([^']*)'/)||[])[1]||'';
+let t=s.replace(/<(\w+)([^>]*?)\/?>|<\/(\w+)>/g,(m,o,a,c)=>{ if(c) return c==='paragraph'?' | ':['row','listItem'].includes(c)?'\n':c==='table'||c==='list'?'\n':''; switch(o){case'paragraph':{const l=(a.match(/heading='(\d)'/)||[])[1];return l?'\n'+'#'.repeat(+l)+' ['+id(a)+' '+h(a)+'] ':'{'+id(a)+' '+h(a)+'} ';}case'row':return'[r'+id(a)+'] ';case'listItem':return'- ';case'table':return'\n[T'+id(a)+']\n';case'list':return'\n[L'+id(a)+']\n';case'embed':return'<<embed '+(a.match(/caption='([^']*)'/)||[])[1]+'>>\n';case'comment':case'ins':case'del':return'<<'+o+a+'>>';default:return'';}});
+fs.writeFileSync('all.txt',cut(t).replace(/ \| *\n/g,'\n').replace(/\n{2,}/g,'\n')); 

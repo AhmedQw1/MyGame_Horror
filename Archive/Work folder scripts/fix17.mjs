@@ -1,0 +1,13 @@
+import fs from 'fs';
+const rep=(f,pairs)=>{let s=fs.readFileSync(f,'utf8');for(const[a,b]of pairs){if(!s.includes(a))throw new Error(f+': '+a.slice(0,90));s=s.split(a).join(b);}fs.writeFileSync(f,s);};
+rep('draft/Hands.cs',[
+['public Vector3 at; public Quaternion turn = Quaternion.identity; public float curl;','public Vector3 at, thumb; public Quaternion turn = Quaternion.identity; public float curl; public Vector3 Palm => turn * Vector3.up;'],
+['void Solve(Arm a, Vector3 at, Vector3 point, Vector3 palm, float curl, float dt, float quick = 11f)','void Solve(Arm a, Vector3 at, Vector3 point, Vector3 palm, float curl, float dt, float quick = 11f, Vector3 thumb = default)'],
+['a.curl = Mathf.Lerp(a.curl, curl, k);','a.curl = Mathf.Lerp(a.curl, curl, k); a.thumb = Vector3.Lerp(a.thumb, thumb, k);'],
+['-across) * t.rotation; }\n','-across) * t.rotation; }\n            // A thumb can also lie along something, like the back of a flashlight or the edge of a board.\n            if (a.thumb.sqrMagnitude > 0.02f && a.fingers.Count >= 3) { var t1 = a.fingers[a.fingers.Count - 3].t; var t3 = a.fingers[a.fingers.Count - 1].t; t1.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(t3.position - t1.position, q * a.thumb.normalized), Mathf.Clamp01(a.thumb.magnitude)) * t1.rotation; }\n'],
+]);
+let P='proj/Assets/MonsterSuit/Editor/';
+let w=fs.readFileSync(P+'Works.cs','utf8'); w=w.split('renderingLayerMask = 1u').join('renderingLayerMask = Moving'); const i=w.indexOf('static GameObject Arms()'); w=w.slice(0,i)+w.slice(i).split('renderingLayerMask = Moving').join('renderingLayerMask = 1u').replace('h.torch.GetComponentsInChildren<Renderer>())) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;','h.torch.GetComponentsInChildren<Renderer>())) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.renderingLayerMask = 1u; }');
+if(!w.includes('r.renderingLayerMask = 1u; }\n')&&!w.includes('Off; r.renderingLayerMask = 1u; }'))throw new Error('arms layer');
+w=w.replace('ld.renderingLayers = uint.MaxValue;','ld.renderingLayers = uint.MaxValue & ~1u;').replace('        static GameObject Arms()','        /// <summary>Things that move belong to no room. The second bit is for flashlights, which light everything except the hands that hold them.</summary>\n        static uint Moving => 1u | 1u << (Map.rooms.Length + 1);\n\n        static GameObject Arms()'); fs.writeFileSync(P+'Works.cs',w);
+rep(P+'Setup.cs',[['if (list.arraySize < Map.rooms.Length + 1) list.arraySize = Map.rooms.Length + 1;','if (list.arraySize < Map.rooms.Length + 2) list.arraySize = Map.rooms.Length + 2; list.GetArrayElementAtIndex(Map.rooms.Length + 1).stringValue = "Moving";']]);

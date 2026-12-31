@@ -1,0 +1,29 @@
+using System.IO;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+namespace MonsterSuit.EditorTools
+{
+    /// <summary>Test helper: pictures of the road. Not part of the game.</summary>
+    public static class RoadLook
+    {
+        static string Arg(string name) { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, name); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
+        static float F(string s) => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
+        /// <summary>-at "name,s,side,up,pitch,yaw;..." measured along the road. -abs the same with x,y,z.</summary>
+        public static void Shots()
+        {
+            Setup.Layers(); EditorSceneManager.OpenScene(Factory.ScenePath); string dir = Arg("-shotdir"); Directory.CreateDirectory(dir); int level = int.Parse(Arg("-level") ?? "2"); QualitySettings.SetQualityLevel(System.Array.IndexOf(QualitySettings.names, Setup.names[level]), true); var book = Object.FindAnyObjectByType<LookBook>(); book.GetComponent<UnityEngine.Rendering.Volume>().sharedProfile = book.profiles[level];
+            var o = OpenAir.Find(); o.gameObject.SetActive(true); RenderSettings.skybox = o.sky; RenderSettings.ambientLight = OpenAir.dim; RenderSettings.sun.intensity = OpenAir.moonlight; RenderSettings.sun.transform.rotation = OpenAir.moonTurn; var cam = Camera.main; OpenAir.Set(cam, true); foreach (var l in Object.FindObjectsByType<Lamp>(FindObjectsInactive.Include)) { bool on = l.kind != Lamp.Kind.Main; if (l.bulb != null) l.bulb.enabled = on; if (l.glass != null) { var m = l.glass.sharedMaterials; m[l.slot] = on ? l.on : l.off; l.glass.sharedMaterials = m; } }
+            Light head = null; var van = Object.FindAnyObjectByType<Van>(FindObjectsInactive.Include); if (van != null) { van.cabin.enabled = Arg("-cabin") != null; Works.Headlights(van.head); if (Arg("-nocookie") != null) van.head.cookie = null; if (Arg("-noshadow") != null) van.head.shadows = LightShadows.None; } if (van == null) { head = new GameObject("Head").AddComponent<Light>(); head.type = LightType.Spot; head.spotAngle = 74; head.innerSpotAngle = 26; head.range = 75; head.intensity = 260; head.color = new Color(1f, 0.93f, 0.8f); head.shadows = LightShadows.Soft; head.gameObject.AddComponent<UniversalAdditionalLightData>().renderingLayers = ~1u; } else foreach (var c in van.GetComponentsInChildren<Canvas>()) c.enabled = false;
+            var rt = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32); var tex = new Texture2D(1600, 900, TextureFormat.RGB24, false); cam.targetTexture = rt;
+            foreach (var (list, along) in new[] { (Arg("-at"), true), (Arg("-abs"), false) }) if (list != null) foreach (var q in list.Split(';'))
+            {
+                var p = q.Split(','); Vector3 at; Quaternion turn; float car = 0; if (along) { car = F(p[1]); at = Road.At(car, F(p[2]), out var t) + Vector3.up * F(p[3]); turn = t * Quaternion.Euler(F(p[4]), F(p[5]), 0); if (p.Length > 6) car = F(p[6]); } else { at = new Vector3(F(p[1]), F(p[2]), F(p[3])); turn = Quaternion.Euler(F(p[4]), F(p[5]), 0); if (p.Length > 6) car = F(p[6]); }
+                cam.transform.SetPositionAndRotation(at, turn); var place = Road.At(car, 1.2f, out var ct); if (van != null) van.Place(place, ct); else head.transform.SetPositionAndRotation(place + ct * new Vector3(0, 0.85f, 1.9f), ct * Quaternion.Euler(2.5f, 0, 0)); for (int i = 0; i < 14; i++) { o.woods.Draw(cam); cam.Render(); }
+                RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0); tex.Apply(); File.WriteAllBytes(dir + "/" + p[0] + ".jpg", tex.EncodeToJPG(90));
+            }
+            Debug.Log("[MonsterSuit] road pictures");
+        }
+    }
+}

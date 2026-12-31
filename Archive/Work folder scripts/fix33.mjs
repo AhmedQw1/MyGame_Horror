@@ -1,0 +1,7 @@
+import fs from 'fs'; const D='proj/Assets/MonsterSuit/Editor/'; let s,F; const open=f=>{F=D+f;s=fs.readFileSync(F,'utf8')},save=()=>fs.writeFileSync(F,s);
+const r=(a,b,n=1)=>{const c=s.split(a).length-1; if(c!==n) console.log('!!',c,'x',a.slice(0,90)); s=s.split(a).join(b)};
+open('Shell.cs'); r(`new Vector3(x, roof + 0.02f, z) }, 0.012f`,`new Vector3(x, roof + 0.06f, z) }, 0.012f`); r(`top + Vector3.down * Mathf.Max(drop - 1.36f, 0), (x`,`top + (drop > 1.36f ? Vector3.down * (drop - 1.36f) : Vector3.up * 0.018f), (x`); save();
+open('Furnish.cs'); r(`for (int j = 0; j < 2; j++) { Put("Wet_" + (k + j) % 3, new Vector3(x0 + j * 1.9f + D(-0.3f, 0.3f), (k + j) % 3 == 2 ? 4.745f : 4.71f, z)`,`for (int j = 0; j < 2; j++) { float wx = x0 + j * 1.9f + D(-0.3f, 0.3f); foreach (var s in new[] { -0.24f, 0.24f }) Beam("wood", new Vector3(wx + s, 4.69f, z), new Vector3(0.022f, 0.1f, 0.1f), null, 0); Put("Wet_" + (k + j) % 3, new Vector3(wx, 4.71f, z)`); save();
+open('Factory.cs'); r(`foreach (var (name, at, turn) in views)`,`foreach (var (name, at, turn) in Arg("-look") == null ? views : Arg("-look").Split(';').Select(q => q.Split(',')).Select(q => (q[0], new Vector3(F(q[1]), F(q[2]), F(q[3])), new Vector3(F(q[4]), F(q[5]), 0))).ToArray())`);
+r(`        public static void Shots()`,`        static float F(string s) => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
+        public static void Shots()`); save();

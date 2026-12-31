@@ -1,0 +1,2 @@
+import http from 'http'; import fs from 'fs'; import path from 'path'; const D=path.resolve('after50/'+(process.argv[2]||'page'));
+http.createServer((q,r)=>{ const p=path.join(D,decodeURIComponent(q.url.split('?')[0]=='/'?'/index.html':q.url.split('?')[0])); if(!p.startsWith(D)||!fs.existsSync(p)){r.writeHead(404);return r.end()} r.writeHead(200,{'content-type':p.endsWith('.jpg')?'image/jpeg':'text/html; charset=utf-8'}); fs.createReadStream(p).pipe(r) }).listen(+(process.argv[3]||8791),'127.0.0.1');

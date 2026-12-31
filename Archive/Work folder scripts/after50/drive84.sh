@@ -1,0 +1,4 @@
+#!/bin/bash
+# drive84.sh <old> <new> <out>: the whole drive, both versions taking turns, Low, Medium, High (19 minutes, needs the graphics card alone)
+S="C:/Users/build/AppData/Local/Temp/claude/s/373043961764/scratchpad"; cd "$S"; D="$S/$3"; mkdir -p "$D"
+for q in 0 1 2; do n=0; for g in $1 $2 $2 $1; do timeout 200 $g/MonsterSuit.exe -batchmode -msdraw 1 -logFile "$D/$q$n.log" -msauto solo -msarrive only -msfps 999 -msshots "$D/x" -mspreset $q -msres 1920x1080 -screen-width 1920 -screen-height 1080 -msid sp -msport 7831 -mslanport 47831 >/dev/null 2>&1; echo "$q $g $(grep -h 'TRIP Road took\|TRIP Yard took' "$D/$q$n.log" | sed 's/.*TRIP //' | cut -c1-60 | paste -sd'|')"; n=$((n+1)); done; done; powershell -NoProfile -Command '"battery " + (Get-CimInstance Win32_Battery).BatteryStatus'; date +%T

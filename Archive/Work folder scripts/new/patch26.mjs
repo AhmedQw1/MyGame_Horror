@@ -1,0 +1,4 @@
+import fs from 'fs';
+const P=(f,...rs)=>{ let t=fs.readFileSync(f,'utf8'); for(const [a,b] of rs){ if(t.split(a).length!==2) throw f+': '+a.slice(0,80); t=t.replace(a,()=>b); } fs.writeFileSync(f,t); };
+P('st2/Assets/MonsterSuit/Editor/Interface.cs',['? BuildOptions.CleanBuildCache : BuildOptions.None });','? BuildOptions.CleanBuildCache : System.Array.IndexOf(a, "-dev") >= 0 ? BuildOptions.Development : BuildOptions.None });']);
+P('st2/Assets/MonsterSuit/Scripts/Warm.cs',['    /// The list is written by the game itself: start it with -mstrace','    /// The list is written by the game itself, but only by a development build (export with -dev): start it with -mstrace'],['trace.BeginTrace(); Application.quitting','if (!trace.BeginTrace()) Debug.LogWarning("[MonsterSuit] this build cannot write down graphics states"); Application.quitting']);

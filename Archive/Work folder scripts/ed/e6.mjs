@@ -1,0 +1,28 @@
+import {edit} from './rep.mjs';
+edit('Scripts/AutoTest.cs',[
+[`public class AutoTest : MonoBehaviour`,`public partial class AutoTest : MonoBehaviour`],
+[`Arg("-msspeed") != null || Arg("-mspink") != null;`,`Arg("-msspeed") != null || Arg("-mspink") != null || Arg("-msdo") != null;`],
+[`GameDirector.ForcePlan = Convert.ToInt32(Arg("-msplan"), 16);`,`GameDirector.ForcePlan = Array.ConvertAll(Arg("-msplan").Split(','), int.Parse); var o = Options.Now; o.name = Arg("-msname") ?? ""; o.color = int.Parse(Arg("-mscolor") ?? "0"); o.voice = 1; o.roomLevel = int.Parse(Arg("-mslevel") ?? "1"); o.roomMap = Arg("-msmap") ?? o.roomMap;`],
+[`static string N(float f)`,`Hush Him => g != null ? g.hush as Hush : null; ExitOrder Way => g != null ? g.last as ExitOrder : null;
+        static string N(float f)`],
+[`else if (Arg("-msspeed") != null) yield return Speed(); else yield`,`else if (Arg("-msspeed") != null) yield return Speed(); else if (Arg("-msdo") != null) yield return Do(Arg("-msdo")); else yield`],
+[`foreach (var f in g.first.fuses) { f.Holder.Value`,`var box = (PowerOrder)g.first; foreach (var f in box.fuses) { f.Holder.Value`],
+[`foreach (var f in g.first.fuses) f.ServerRemove(); g.first.In.Value = 3;`,`foreach (var f in box.fuses) f.ServerRemove(); box.In.Value = 3;`],
+[`foreach (var p in new[] { "friends", "how"`,`foreach (var p in new[] { "alone", "friends", "how"`],
+[`"settings2", "settings3" })`,`"settings2", "settings3", "settings4" })`],
+[`var h = g.hush; me.MoveRpc(new Vector3(0, 0.05f, -0.8f), 90f);`,`var h = Him; me.MoveRpc(new Vector3(0, 0.05f, -0.8f), 90f);`],
+[`if (mode == "client") { yield return new WaitForSecondsRealtime(5f); Session.Join("127.0.0.1"); } else Session.Host(mode == "solo"); yield return In(90);`,`if (mode == "solo") Session.Host(true); else { yield return Do(mode == "client" ? "join; ready" : "open lan cap " + want + "; wait players " + want + "; start"); } yield return In(120);`],
+[`me.SafeUntil = Time.time + 999f; yield return new WaitForSeconds(1f); g.last.JobUse(0, me); while (g.last.Rise < 1f)`,`me.SafeUntil = Time.time + 999f; yield return new WaitForSeconds(1f); g.last.JobUse(0, me); while (Way.Rise < 1f)`],
+[`var v = g.last.van.transform;`,`var v = Way.van.transform;`],
+[`g.hush.State.Value); yield return new WaitForSeconds(2f); } Log("out of the car`,`Him.State.Value); yield return new WaitForSeconds(2f); } Log("out of the car`],
+[`var ex = g.last; int k = 0;`,`var ex = Way; if (ex == null) yield break; int k = 0;`],
+[`g.hush.transform.position.ToString("0.0") + " " + g.hush.State.Value); next = 0; }`,`g.hush.transform.position.ToString("0.0") + " " + Him.State.Value); next = 0; }`],
+[`            var h = g.hush; Hide lk = null;`,`            var h = Him; Hide lk = null;`],
+[`if (g.hush.State.Value != mood) { mood = g.hush.State.Value;`,`if (Him.State.Value != mood) { mood = Him.State.Value;`],
+[`" hush " + g.hush.State.Value);`,`" hush " + Him.State.Value);`],
+[`var h = g.hush; float d = Map.Far(h.transform.position, me.transform.position); bool here`,`var h = Him; float d = Map.Far(h.transform.position, me.transform.position); bool here`],
+[`(inCar == free0 || g.last.Cranked.Value >= 0)) c.move = new Vector2(Mathf.Clamp((-9f - g.last.van.`,`(inCar == free0 || Way.Started)) c.move = new Vector2(Mathf.Clamp((-9f - Way.van.`],
+[`if (me.Number.Value == 0 && k != null && Time.time - start > 6f) Do(k); return c; }`,`if (me.Number.Value == 0 && k != null && Time.time - start > 6f && PlayerAvatar.Players.Count >= int.Parse(Arg("-msplayers") ?? "1")) Do(k); return c; }`],
+[`c.struggle = PlayerAvatar.Players.Count < 2 || g.Now - me.HungSince.Value > 45;`,`c.struggle = g.Size < 2 || g.Now - me.HungSince.Value > 45;`],
+[`if (Time.time - still > 45f && PlayerAvatar.Players.Count == 1)`,`if (Time.time - still > 45f && PlayerAvatar.Players.Count == 1 && Arg("-msdo") == null)`],
+]);
