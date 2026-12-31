@@ -64,7 +64,7 @@ namespace MonsterSuit
         public float SafeUntil { get; set; }
 
         CharacterController body; Puppet[] puppets; Puppet puppet; AudioSource breath, heart, dread; Hands hands;
-        float yaw, pitch, fall, stride, eye = 1.6f, beatIn, stepIn, nod, shake, jolt, holdFor, torchPower, torchReach = 0.5f, coughIn, tilt, lastStruggle, bobAt, torchFail, airSent, view;
+        float yaw, pitch, fall, stride, eye = 1.6f, beatIn, stepIn, nod, shake, jolt, holdFor, torchPower, torchReach = 0.5f, coughIn, tilt, lastStruggle, bobAt, airSent, view;
         bool winded, scared, holdDone, runLatch, crouchLatch, lastSide; Interactable held; Vector3 lastPos, lastServerPos; Vector2 lag; int watching;
 
         // ---------- questions others ask ----------
@@ -241,10 +241,10 @@ namespace MonsterSuit
 
         void TorchLight(float dt)
         {
-            // The beam gutters when he is near. Friends see the warning too. No flicker for players who asked for calm lights.
-            float near = Closeness(); if (Time.time > torchFail) torchFail = near > 0.35f && Random.value < near * 0.5f ? Time.time + Random.Range(0.05f, 0.28f) : Time.time + 0.2f; bool dip = near > 0.35f && torchFail - Time.time < 0.12f && !Options.Now.calmLights;
+            // The lamps around him sink, your flashlight never fails you. It only gets a little weaker.
+            float near = Closeness();
             // Eyes get used to a bright wall. So the beam is weaker on things right in front of you, and reaches far in an open hall.
-            float far = Physics.Raycast(torchPivot.position, torchPivot.forward, out var wall, 9f, ~(1 << 2), QueryTriggerInteraction.Ignore) ? wall.distance : 9f; for (int i = 0; i < 4; i++) if (Physics.Raycast(torchPivot.position, torchPivot.rotation * Quaternion.Euler(i < 2 ? i * 18 - 9 : 0, i < 2 ? 0 : i * 18 - 45, 0) * Vector3.forward, out var beside, 4f, ~(1 << 2), QueryTriggerInteraction.Ignore)) far = Mathf.Min(far, beside.distance * 1.25f); if (Riding) far = CabinReach(far); float see = Mathf.Min(Mathf.Lerp(0.07f, 1f, Mathf.Clamp01(far / 8f)), Mathf.Max(0.0015f, 0.048f * far * far)); torchReach = Mathf.Lerp(torchReach, see, 1f - Mathf.Exp(-(see < torchReach ? 16f : 6f) * dt)); torch.intensity = Mathf.MoveTowards(torch.intensity, torchPower * torchReach * (dip ? 0.25f : 1f - near * 0.2f), dt * torchPower * 9f);
+            float far = Physics.Raycast(torchPivot.position, torchPivot.forward, out var wall, 9f, ~(1 << 2), QueryTriggerInteraction.Ignore) ? wall.distance : 9f; for (int i = 0; i < 4; i++) if (Physics.Raycast(torchPivot.position, torchPivot.rotation * Quaternion.Euler(i < 2 ? i * 18 - 9 : 0, i < 2 ? 0 : i * 18 - 45, 0) * Vector3.forward, out var beside, 4f, ~(1 << 2), QueryTriggerInteraction.Ignore)) far = Mathf.Min(far, beside.distance * 1.25f); if (Riding) far = CabinReach(far); float see = Mathf.Min(Mathf.Lerp(0.07f, 1f, Mathf.Clamp01(far / 8f)), Mathf.Max(0.0015f, 0.048f * far * far)); torchReach = Mathf.Lerp(torchReach, see, 1f - Mathf.Exp(-(see < torchReach ? 16f : 6f) * dt)); torch.intensity = Mathf.MoveTowards(torch.intensity, torchPower * torchReach * (1f - near * 0.2f), dt * torchPower * 9f);
         }
 
         // ---------- the owner ----------
@@ -260,7 +260,7 @@ namespace MonsterSuit
 
         void OwnerUpdate(float dt)
         {
-            var c = Read(); if (scared) c = default; bool bows = c.crouch && Suit.Value && State.Value == Fate.Free && HiddenIn == null && Show.Bows(this); if (Bowing.Value != bows) Bowing.Value = bows; nod = Mathf.MoveTowards(nod, bows ? 1f : 0f, dt * 2.4f); Running = false; if (Cam == null) { Cam = Camera.main; if (Cam == null) return; }
+            var c = Read(); if (scared) c = default; bool bows = c.crouch && Suit.Value && State.Value == Fate.Free && HiddenIn == null && (Show.Bows(this) || Checked && Believed.Value >= HushHabits.Now.bowAfter); if (Bowing.Value != bows) Bowing.Value = bows; nod = Mathf.MoveTowards(nod, bows ? 1f : 0f, dt * 2.4f); Running = false; if (Cam == null) { Cam = Camera.main; if (Cam == null) return; }
             if (!InPlay) { Watch(c, dt); return; }
             yaw += c.look.x; pitch = Mathf.Clamp(pitch - c.look.y, -82f, 80f); var box = HiddenIn; if (box != null && !box.hook) { float ahead = box.inside.eulerAngles.y, side = Mathf.Clamp(Mathf.DeltaAngle(ahead, yaw), -34f, 34f); yaw = ahead + side; pitch = Mathf.Clamp(pitch, -20f, 24f); LockerLook = new Vector2(side, pitch); } transform.rotation = Quaternion.Euler(0, yaw, 0); sbyte look = (sbyte)Mathf.RoundToInt(pitch); if (Mathf.Abs(look - Pitch.Value) > 3) Pitch.Value = look;
             lag = Vector2.Lerp(lag, new Vector2(Mathf.Clamp(-c.look.x, -9, 9), Mathf.Clamp(-c.look.y, -9, 9)), 1f - Mathf.Exp(-9f * dt)); HandSway = new Vector3(lag.x, lag.y, 0) * 0.005f; OrderUp = c.order;
@@ -362,35 +362,12 @@ namespace MonsterSuit
         public void ServerCatch(Blame why = Blame.Seen, Monster by = null)
         {
             if (Gone) return; Why.Value = why; foreach (var i in Item.All) if (i.Holder.Value == NetworkObjectId) i.ServerDrop(Feet); var h = HiddenIn; if (h != null) h.ServerClear(); if (Van.Instance != null) Van.Instance.ServerEmpty(this);
-            Suit.Value = false; Inspected.Value = false; HungFrom.Value = Map.RailNear(transform.position); HungSince.Value = GameDirector.Instance.Now + 2.9; State.Value = Fate.Rail; CaughtRpc(by != null ? by : GameDirector.Instance.hush); GameDirector.Instance.ServerCaught(this);
+            Suit.Value = false; Inspected.Value = false; HungFrom.Value = Map.RailNear(transform.position); HungSince.Value = GameDirector.Instance.Now + (by is Hush { Fast: { Value: true } } ? 1.7 : 2.9); State.Value = Fate.Rail; CaughtRpc(by != null ? by : GameDirector.Instance.hush); GameDirector.Instance.ServerCaught(this);
         }
         /// <summary>Told to you the moment you are hidden: did he watch you do it?</summary>
         [Rpc(SendTo.Owner)] public void HidRpc(bool watched) { HidAt = Time.time; HidWatched = watched; }
         public float HidAt { get; private set; } public bool HidWatched { get; private set; }
         [Rpc(SendTo.Owner)] void CaughtRpc(NetworkBehaviourReference by) => StartCoroutine(Scare(by.TryGet(out Monster m) ? m : GameDirector.Instance.hush));
-
-        IEnumerator Scare(Monster hush)
-        {
-            if (hush == null) yield break; scared = true; OrderUp = false; Torch.Value = false; bool soft = Options.Now.softScares; Sfx.Fade(dread, 0f);
-            var glow = new GameObject("Face light").AddComponent<Light>(); glow.type = LightType.Point; glow.range = 2.6f; glow.color = new Color(0.86f, 0.93f, 1f); glow.intensity = 0;
-            // One silent beat face to face with him, close enough to see the stitches. Then they tear.
-            const float still = 0.95f, total = 2.15f; bool loud = false; var start = Cam.transform.position; var startTurn = Cam.transform.rotation; var him = hush.Puppet; var side = Random.value < 0.5f ? -1f : 1f; var way = hush.transform.forward; way.y = 0; way = way.sqrMagnitude > 0.01f ? way.normalized : Vector3.forward; var seat = him.Face; seat.y = Mathf.Clamp(seat.y, transform.position.y + 1.3f, transform.position.y + 2.1f);
-            for (float t = 0; t < total; t += Time.deltaTime)
-            {
-                bool lunge = t > still; float k = Mathf.Clamp01((t - still) / 0.16f); if (lunge && !loud) { loud = true; Sfx.Here("scare", soft ? 0.35f : 1f); Keys.Rumble(1f, 1f, 1.1f); him.Act("zombie-yell", 1.5f); }
-                if (Cam != null && him.Head != null)
-                {
-                    seat = Vector3.Lerp(seat, him.Face, 1f - Mathf.Exp(-(lunge ? 26f : 9f) * Time.deltaTime)); float near = Mathf.Lerp(Mathf.Lerp(0.95f, 0.72f, t / still), Mathf.Lerp(0.46f, 0.34f, (t - still) / (total - still)), k * k); var from = seat + way * near + Vector3.down * Mathf.Lerp(0.08f, 0.01f, k) + (lunge ? Random.insideUnitSphere * (soft ? 0.002f : 0.011f) : Vector3.zero);
-                    him.stare = from; him.roll = lunge ? side * 10f + (soft ? 0 : Random.Range(-3f, 3f)) : side * Mathf.SmoothStep(0, 24f, t / still); him.mouth = lunge ? Mathf.Clamp01(k * 1.1f) * (soft ? 0.5f : Random.Range(0.88f, 1f)) : 0f; var turn = Quaternion.LookRotation(seat + Vector3.down * 0.03f * k - from) * Quaternion.Euler(0, 0, lunge && !soft ? Random.Range(-3.5f, 3.5f) : 0f);
-                    float ease = Mathf.SmoothStep(0, 1, t / 0.2f); Cam.transform.SetPositionAndRotation(Vector3.Lerp(start, from, ease), Quaternion.Slerp(startTurn, turn, ease)); Cam.fieldOfView = Mathf.Lerp(view, lunge ? 64f : 50f, ease);
-                    glow.transform.position = from + Vector3.down * 0.22f + hush.transform.right * 0.16f * side; glow.intensity = lunge ? (Options.Now.calmLights ? 0.09f : Random.Range(0.05f, 0.14f)) : 0.13f * ease;
-                }
-                yield return null;
-            }
-            him.stare = null; him.mouth = 0;
-            Destroy(glow.gameObject); Black = 1f; if (Cam != null) Cam.fieldOfView = view; yield return new WaitForSeconds(1.3f); scared = false; pitch = 14f;
-            while (Black > 0) { Black = Mathf.Max(0, Black - Time.deltaTime / 1.8f); yield return null; }
-        }
 
         /// <summary>Whoever joins late may have caught me halfway through a step. If I do not move, nobody would ever tell them the end of it.</summary>
         System.Collections.IEnumerator TellAgain()
@@ -403,7 +380,7 @@ namespace MonsterSuit
         void Hanging(Controls c, float dt)
         {
             float t = (float)(GameDirector.Instance.Now - HungSince.Value); Vector3 to; float face;
-            if (State.Value == Fate.Rail) { var p = Map.Rail(HungFrom.Value + Mathf.Max(0, t) * Rail.Fast, out var dir); to = p + Vector3.down * 2.35f; face = Quaternion.LookRotation(dir).eulerAngles.y; }
+            if (State.Value == Fate.Rail && t < 0 && Held(out var grip, out var turned)) { to = grip; face = turned; } else if (State.Value == Fate.Rail) { var p = Map.Rail(HungFrom.Value + Mathf.Max(0, t) * Rail.Fast, out var dir); to = p + Vector3.down * 2.35f; face = Quaternion.LookRotation(dir).eulerAngles.y; }
             else { var h = GameDirector.Instance.HookSpot(Number.Value); to = h.position; face = h.eulerAngles.y; }
             transform.position = Vector3.Distance(transform.position, to) > 3f ? to : Vector3.Lerp(transform.position, to, 1f - Mathf.Exp(-8f * dt)); tilt = Mathf.Sin(Time.time * 1.9f) * 3.5f; if (State.Value != Fate.Hook || scared) { Struggle = 0; return; }
             float add = 0; bool left = c.move.x < -0.4f, right = c.move.x > 0.4f; if ((left && !lastSide || right && lastSide) && Time.time - lastStruggle > 0.08f) { lastSide = left; lastStruggle = Time.time; add = 0.052f; jolt = 0.7f; Sfx.At("struggle", Chest, 0.8f); }
@@ -455,8 +432,8 @@ namespace MonsterSuit
         void Dread(float dt)
         {
             Omen(dt);
-            float close = Closeness(); bool chased = Monster.Hunted(this); shake = Mathf.Lerp(shake, chased ? 0.35f + close * 0.5f : Inspected.Value ? 0.12f : close * 0.15f, dt * 3f); Sfx.Fade(dread, chased ? 1f : Inspected.Value ? 0.8f : close * 0.6f, chased ? 1.25f : 1f);
-            beatIn -= dt; if (beatIn <= 0 && (close > 0.2f || chased || Inspected.Value)) { beatIn = Mathf.Lerp(1.05f, 0.46f, Mathf.Max(close, chased ? 0.7f : 0f)); Sfx.Here("heart", 0.25f + close * 0.6f); }
+            float close = Closeness(); bool chased = Monster.Hunted(this); shake = Mathf.Lerp(shake, chased ? 0.35f + close * 0.5f : Checked ? 0.04f : close * 0.15f, dt * 3f); Sfx.Fade(dread, chased ? 1f : 0f, 1.25f); /* nothing announces a hunt */ Listened(dt);
+            beatIn -= dt; if (beatIn <= 0 && !Checked && (close > 0.2f || chased)) { beatIn = Mathf.Lerp(1.05f, 0.46f, Mathf.Max(close, chased ? 0.7f : 0f)); Sfx.Here("heart", 0.25f + close * 0.6f); }
         }
 
         /// <summary>Out of the night: you see through the eyes of friends who are still in.</summary>

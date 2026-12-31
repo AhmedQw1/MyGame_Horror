@@ -86,7 +86,7 @@ namespace MonsterSuit
             Slider("Everything", "The volume of the whole game.", () => O.master, v => O.master = v, 0, 1, 0.01f, Percent);
             Section("Captions"); Switch("Captions for speech", "Writes down what the radio, Merry and your crew say.", () => O.captions, b => O.captions = b); Switch("Captions for sounds", "For players who cannot hear well. Writes down steps, doors and Mr. Hush, with an arrow to where it comes from, also through walls. That makes the game easier and less scary.", () => O.soundCaptions, b => O.soundCaptions = b);
             Section("Mix"); Slider("Effects", "Steps, doors, machines.", () => O.effects, v => O.effects = v, 0, 1, 0.01f, Percent); Slider("Monsters", "Mr. Hush, the empty suits and the scares. You need to hear him coming, so do not turn this off.", () => O.monsters, v => O.monsters = v, 0, 1, 0.01f, Percent); Slider("Factory", "The building itself: wind, pipes, the rail. Also what you hear in the menu.", () => O.ambience, v => O.ambience = v, 0, 1, 0.01f, Percent); Slider("Music", "The low tone when something is near, and the end of a night.", () => O.music, v => O.music = v, 0, 1, 0.01f, Percent);
-            Section("More"); Switch("Quiet in the background", "No sound while you look at another window.", () => O.quietAway, b => O.quietAway = b);
+            Section("More"); Switch("Quiet in the background", "No sound while you look at another window.", () => O.quietAway, b => O.quietAway = b); Switch("Mr. Hush hears me during a check", "Only how loud you are, and only while your voice goes out to your friends. He looks at you a little longer then. Nothing is recorded.", () => O.hushHears, b => O.hushHears = b);
         }
 
         void Controls()

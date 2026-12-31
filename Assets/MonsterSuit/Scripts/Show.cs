@@ -15,7 +15,7 @@ namespace MonsterSuit
         public static Show Me { get; private set; }
         /// <summary>One light for each player, and the round spot it makes on the floor.</summary>
         public Light[] lamps; public Transform[] rings; public Light[] wash; public Transform voice, back; public Transform[] seats; public ParticleSystem confetti; public Curtain curtain;
-        /* these two come first, so that everybody knows them when the part changes */ public readonly NetworkVariable<bool> Stopped = new NetworkVariable<bool>(), Again = new NetworkVariable<bool>(), Good = new NetworkVariable<bool>(); public readonly NetworkVariable<Part> Now_ = new NetworkVariable<Part>(); public readonly NetworkVariable<double> Since = new NetworkVariable<double>(); public readonly NetworkVariable<byte> Slips = new NetworkVariable<byte>(), Seed = new NetworkVariable<byte>(), On = new NetworkVariable<byte>(), Limit = new NetworkVariable<byte>(3);
+        /* these two come first, so that everybody knows them when the part changes */ public readonly NetworkVariable<bool> Cut = new NetworkVariable<bool>(), Stopped = new NetworkVariable<bool>(), Again = new NetworkVariable<bool>(), Good = new NetworkVariable<bool>(); public readonly NetworkVariable<Part> Now_ = new NetworkVariable<Part>(); public readonly NetworkVariable<double> Since = new NetworkVariable<double>(); public readonly NetworkVariable<byte> Slips = new NetworkVariable<byte>(), Seed = new NetworkVariable<byte>(), On = new NetworkVariable<byte>(), Limit = new NetworkVariable<byte>(3);
         public const float Call = 22f, Long = 75f, Bow = 69.5f, After = 9f; const float Hold = 3.4f, Wide = 1.75f;
         static GameDirector G => GameDirector.Instance; AudioSource organ, drum; readonly float[] outside = new float[4], frozenSlip = new float[4]; byte bowed, missing; bool retried; float wanted; int cue = -1; Vector3[] was = new Vector3[4]; ulong seatsBefore; float[] beam;
 
@@ -64,7 +64,7 @@ namespace MonsterSuit
 
         void Think()
         {
-            if (G.State.Value != Phase.Night) { if (Now_.Value == Part.Call || Now_.Value == Part.On) Close(false); wanted = 0; if (Now_.Value == Part.End && Time_ > After) Finish(); return; }
+            if (G.State.Value != Phase.Night) { if (Now_.Value == Part.Call || Now_.Value == Part.On) Cut_(); wanted = 0; if (Now_.Value == Part.End && Time_ > After) Finish(); return; }
             if (Now_.Value == Part.Waiting) { if (wanted > 0 && Time.time > wanted && !Hunting && Intercom.Quiet(9f)) { wanted = 0; Begin(); } return; } float t = Time_;
             if (Now_.Value == Part.Call) { if (t > Call) Set(Part.On); return; } if (Now_.Value == Part.End) { if (t > After) Finish(); return; } if (Now_.Value != Part.On) return;
             if (Hunting) { Stop(); return; } // he has something better to do
@@ -83,6 +83,8 @@ namespace MonsterSuit
         {
             Good.Value = false; Stopped.Value = true; Again.Value = !retried; Set(Part.End); Debug.Log("[MonsterSuit] he stopped the show" + (Again.Value ? ", it comes once more" : "")); Intercom.Me?.ServerSay(Again.Value ? "Stop the music! Mr. Hush has left his place. We will try that again later." : "Stop the music! Mr. Hush has left his place again. No show tonight.");
         }
+        /// <summary>The last job is done and the way out is open. Nobody failed, the show is simply over.</summary>
+        void Cut_() { Good.Value = false; Cut.Value = true; Set(Part.End); }
         void Close(bool good)
         {
             bool failed = Failed && On.Value != 0; Good.Value = good; var a = Audience.Instance; missing = 0; foreach (var p in PlayerAvatar.Players) if ((On.Value >> p.Number.Value & 1) == 0) missing |= (byte)(1 << p.Number.Value); Set(Part.End);
@@ -102,6 +104,7 @@ namespace MonsterSuit
         void Turned(Part p)
         {
             if (p == Part.Call) { Sfx.Here("chime"); if (curtain != null) curtain.open = 0f; } else if (p == Part.On) { Sfx.At("fanfare", voice.position); if (curtain != null) curtain.open = 1f; cue = -1; }
+            else if (p == Part.End && Cut.Value) { if (G.State.Value == Phase.Escape) GameDirector.Tell("The show is over. The way out is open.", 5f); Sfx.At("speaker_off", voice.position); }
             else if (p == Part.End && Stopped.Value) { GameDirector.Tell(Again.Value ? "Mr. Hush stopped the show. It starts once more later tonight." : "Mr. Hush stopped the show.", 6f); Sfx.At("speaker_off", voice.position); Lamp.Scare(voice.position, 22f, 1.5f); }
             else if (p == Part.End) { if (Good.Value) { Sfx.At("applause", voice.position + Vector3.back * 9f, 1f, 1f, 60f); if (confetti != null) confetti.Play(); var me = PlayerAvatar.Local; if (me != null && (On.Value >> me.Number.Value & 1) != 0) GameDirector.Tell("A good show. One stitch is mended.", 6f); } else if (On.Value != 0) { if (PlayerAvatar.Local is { } who && (On.Value >> who.Number.Value & 1) != 0) GameDirector.Tell("The show failed. No stitch this time.", 5f); Sfx.At("speaker_off", voice.position); Sfx.At("boo", voice.position + Vector3.back * 8f); Lamp.Scare(voice.position, 22f, 2.5f); } if (Audience.Instance != null && !Good.Value && On.Value != 0) Audience.Instance.AlarmAll(4f); }
         }

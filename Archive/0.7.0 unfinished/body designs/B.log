@@ -1,0 +1,15 @@
+00:06.531  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+C:\Users\build\AppData\Local\Temp\claude\s\373043961764\scratchpad\h7\shots.py:68: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  W=bpy.data.worlds.new('w'); sc.world=W; W.use_nodes=True; bg=W.node_tree.nodes['Background']
+00:30.078  render           | Saved: 'C:\Users\build\AppData\Local\Temp\claude\s\373043961764\scratchpad\h7\B_front.png'
+00:54.078  render           | Saved: 'C:\Users\build\AppData\Local\Temp\claude\s\373043961764\scratchpad\h7\B_side.png'
+01:20.093  render           | Saved: 'C:\Users\build\AppData\Local\Temp\claude\s\373043961764\scratchpad\h7\B_face.png'
+01:47.343  render           | Saved: 'C:\Users\build\AppData\Local\Temp\claude\s\373043961764\scratchpad\h7\B_open.png'
+C:\Users\build\AppData\Local\Temp\claude\s\373043961764\scratchpad\h7\shots.py:94: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  blk=bpy.data.materials.new('blk'); blk.use_nodes=True; blk.node_tree.nodes.clear(); n=blk.node_tree.nodes; e=n.new('ShaderNodeEmission'); e.inputs[0].default_value=(0,0,0,1); ou=n.new('ShaderNodeOutputMaterial'); blk.node_tree.links.new(e.outputs[0],ou.inputs[0]); sc.view_layers[0].material_override=blk; sc.view_settings.view_transform='Standard'
+02:12.078  render           | Saved: 'C:\Users\build\AppData\Local\Temp\claude\s\373043961764\scratchpad\h7\B_outline.png'
+03:02.984  render           | Saved: 'C:\Users\build\AppData\Local\Temp\claude\s\373043961764\scratchpad\h7\B_door.png'
+FBX version: 7400
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

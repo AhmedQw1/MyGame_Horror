@@ -17,13 +17,13 @@ namespace MonsterSuit
         public readonly NetworkVariable<What> Now_ = new NetworkVariable<What>(); public readonly NetworkVariable<double> Since = new NetworkVariable<double>(); public readonly NetworkVariable<Night> Tonight = new NetworkVariable<Night>();
         /// <summary>How many meters loose things hang above the floor right now, from 0 to 1.</summary>
         public static float Lift { get; private set; } public static float Disco { get; private set; }
-        static GameDirector G => GameDirector.Instance; float next, tick, parades; int left; What was; AudioSource music; bool fell, hats, small, clapped; Vector3[] floor; Vector3 center = Vector3.one * 999; float[] rise;
+        static GameDirector G => GameDirector.Instance; float next, tick, parades; int left; What was; AudioSource music; bool fell, hats, clapped; Vector3[] floor; Vector3 center = Vector3.one * 999; float[] rise;
         void OnEnable() => Me = this; void OnDisable() { if (Me == this) Me = null; Lift = Disco = 0; }
         const float DiscoLong = 12.5f, Up = 6.2f, AliveLong = 11f;
 
         public override void OnNetworkSpawn()
         {
-            music = Sfx.Endless(gameObject, "disco", 0f, 0f); foreach (var l in loose) l.gameObject.SetActive(false); if (!IsServer) return; left = Random.value < 0.5f ? 1 : 2; string rare = AutoTest.Arg("-msrare"); float r = Random.value; Tonight.Value = rare != null ? (Night)int.Parse(rare) : r < 0.05f ? Night.Birthday : r < 0.1f ? Night.Small : r < 0.15f ? Night.Passenger : r < 0.2f ? Night.Ovation : Night.Normal; if (Tonight.Value != Night.Normal) Debug.Log("[MonsterSuit] a rare night: " + Tonight.Value);
+            music = Sfx.Endless(gameObject, "disco", 0f, 0f); foreach (var l in loose) l.gameObject.SetActive(false); if (!IsServer) return; left = Random.value < 0.5f ? 1 : 2; string rare = AutoTest.Arg("-msrare"); float r = Random.value; Tonight.Value = rare != null ? (Night)int.Parse(rare) : r < 0.05f ? Night.Birthday : r < 0.1f ? Night.Passenger : r < 0.15f ? Night.Ovation : Night.Normal; if (Tonight.Value != Night.Normal) Debug.Log("[MonsterSuit] a rare night: " + Tonight.Value);
         }
         public float Time_ => (float)(G.Now - Since.Value);
 
@@ -70,8 +70,7 @@ namespace MonsterSuit
 
         void Rare()
         {
-            var n = Tonight.Value; if (n == Night.Birthday && !hats && hat != null) { hats = true; foreach (var p in FindObjectsByType<Puppet>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { if (p.GetComponentInParent<Worker>(true) == null && p.GetComponentInParent<Hush>(true) == null) continue; bool he = p.GetComponentInParent<Hush>(true) != null; var bone = p.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Head); if (bone == null) continue; var h = Instantiate(hat, bone); h.SetActive(true); h.transform.SetPositionAndRotation(bone.position + p.transform.up * (he ? 0.3f : 0.52f), p.transform.rotation * Quaternion.Euler(0, 0, -9)); } }
-            if (n == Night.Small && !small) { small = true; foreach (var m in Monster.All) if (m.Puppet != null) m.Puppet.transform.localScale *= 0.56f; }
+            var n = Tonight.Value; if (n == Night.Birthday && !hats && hat != null) { hats = true; foreach (var p in FindObjectsByType<Puppet>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { if (p.GetComponentInParent<Worker>(true) == null && p.GetComponentInParent<PlayerAvatar>(true) == null) continue; /* everybody except him */ var bone = p.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Head); if (bone == null) continue; var h = Instantiate(hat, bone); h.SetActive(true); h.transform.SetPositionAndRotation(bone.position + p.transform.up * 0.52f, p.transform.rotation * Quaternion.Euler(0, 0, -9)); } }
             if (n == Night.Ovation && !clapped && G.State.Value == Phase.Night) { clapped = true; if (G.Now - G.StartedAt.Value < 5) StartCoroutine(Clap()); }
         }
         System.Collections.IEnumerator Clap() { yield return new WaitForSeconds(2.4f); Sfx.Here("applause", 0.35f, 0.9f); yield return new WaitForSeconds(3f); Sfx.Here("applause", 0.22f, 0.86f); }

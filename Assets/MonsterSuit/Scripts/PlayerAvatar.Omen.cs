@@ -17,7 +17,7 @@ namespace MonsterSuit
         public float Near { get; private set; }
         /// <summary>How bright the mark burns right now, from 0 to 1, and which mark it is. No two look the same.</summary>
         public float Mark { get; private set; } public int Marks { get; private set; }
-        float wayIn, markIn = 1f, markAge = 9f, listenIn, closing; NavMeshPath route;
+        float wayIn, markIn = 1f, markAge = 9f, listenIn, closing; int told; NavMeshPath route;
 
         static bool Same(Vector3 a, Vector3 b) => Mathf.Abs(a.y - b.y) < 1.6f;
         float WayFrom(Vector3 at)
@@ -29,12 +29,12 @@ namespace MonsterSuit
         void Omen(float dt)
         {
             var h = Monster.Closest(transform.position); bool hunted = Monster.Hunted(this); wayIn -= dt;
-            if (h == null || Gone) { Path = 99f; closing = 0; } else if (wayIn <= 0) { wayIn = 0.35f; float was = Path; Path = WayFrom(h.transform.position); closing = was > 90f ? 1f : Mathf.Lerp(closing, (was - Path) / 0.35f, 0.4f); }
+            if (h == null) told = 0; if (h == null || Gone) { Path = 99f; closing = 0; } else if (wayIn <= 0) { wayIn = 0.35f; float was = Path; Path = WayFrom(h.transform.position); closing = was > 90f ? 1f : Mathf.Lerp(closing, (was - Path) / 0.35f, 0.4f); }
             Near = Mathf.MoveTowards(Near, Mathf.Clamp01((Heard - Path) / (Heard - Beside)), dt * 0.8f);
 
             // Once he runs after you there is nothing left to announce.
-            markIn -= dt; markAge += dt; bool tell = Options.Now.marks && Near > 0.03f && !hunted && !Inspected.Value && !scared && State.Value == Fate.Free && (closing > -0.25f || Path < 9f);
-            if (tell && markIn <= 0) { markAge = 0; Marks++; markIn = Mathf.Lerp(5.5f, 1.15f, Near); Sfx.Here("cue", Mathf.Lerp(0.4f, 0.9f, Near)); }
+            markIn -= dt; markAge += dt; bool tell = Options.Now.marks && h is not Hush { State: { Value: Mood.Hang } } && (Rules.level == Level.Calm || told < 2) && Near > 0.03f && !hunted && !Inspected.Value && !scared && State.Value == Fate.Free && (closing > -0.25f || Path < 9f);
+            if (tell && markIn <= 0) { markAge = 0; Marks++; told++; markIn = Mathf.Lerp(5.5f, 1.15f, Near); Sfx.Here("cue", Mathf.Lerp(0.4f, 0.9f, Near)); }
             if (Options.Now.calmLights) Mark = markAge < 1.1f ? Mathf.Sin(markAge / 1.1f * Mathf.PI) * 0.8f : 0f; else Mark = markAge < 0.22f || Near > 0.66f && markAge > 0.36f && markAge < 0.58f ? 1f : 0f;
 
             // Nobody should open a door and find him there without a chance to know it.

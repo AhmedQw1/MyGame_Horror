@@ -19,7 +19,7 @@ namespace MonsterSuit
         public float scale = 1f, brightness = 0.5f, view = 75f, blur = 0f, grain = 0.5f;
         // audio
         public float master = 0.9f, effects = 1f, monsters = 1f, ambience = 0.8f, music = 0.8f;
-        public bool quietAway = true;
+        public bool quietAway = true, hushHears = true;
         // controls
         public float mouse = 0.5f, stick = 0.5f; public bool invert, holdCrouch = true, holdRun = true, rumble = true; public string keys = "";
         // gameplay and comfort
@@ -108,7 +108,7 @@ namespace MonsterSuit
         {
             var o = Now; var d = new OptionData();
             if (page == 0) { Preset(o, Guess()); o.window = d.window; o.width = o.height = 0; o.frames = d.frames; o.vsync = d.vsync; o.brightness = d.brightness; o.view = d.view; o.blur = d.blur; o.grain = d.grain; }
-            if (page == 1) { o.master = d.master; o.effects = d.effects; o.monsters = d.monsters; o.ambience = d.ambience; o.music = d.music; o.captions = d.captions; o.soundCaptions = d.soundCaptions; o.quietAway = d.quietAway; }
+            if (page == 1) { o.master = d.master; o.effects = d.effects; o.monsters = d.monsters; o.ambience = d.ambience; o.music = d.music; o.captions = d.captions; o.soundCaptions = d.soundCaptions; o.quietAway = d.quietAway; o.hushHears = d.hushHears; }
             if (page == 2) { o.mouse = d.mouse; o.stick = d.stick; o.invert = d.invert; o.holdCrouch = d.holdCrouch; o.holdRun = d.holdRun; o.rumble = d.rumble; o.keys = ""; Keys.Load(); }
             if (page == 3) { o.bob = d.bob; o.shake = d.shake; o.textSize = d.textSize; o.help = d.help; o.marks = d.marks; o.calmLights = d.calmLights; o.softScares = d.softScares; o.dot = d.dot; o.dyeNames = d.dyeNames; }
             if (page == 4) { o.voice = d.voice; o.voices = d.voices; o.mic = d.mic; o.gate = d.gate; o.micName = d.micName; if (o.links) { o.links = false; Doorbell.Register(false); } }

@@ -37,6 +37,18 @@ namespace MonsterSuit
             foreach (var l in all) if (l.kind != Kind.Emergency && (l.transform.position - at).sqrMagnitude < radius * radius) l.darkUntil = Mathf.Max(l.darkUntil, Time.time + seconds * Random.Range(0.4f, 1f));
         }
 
+        float sink = 1f, goneUntil; [AutoStaticsCleanup] static float nextGone; [AutoStaticsCleanup] static int hisFrame = -1; [AutoStaticsCleanup] static Hush his;
+        /// <summary>The light gets weaker around him, softly, and comes back when he has gone on. When he hunts, the lamps behind him go out one after another, never more than two in a second.</summary>
+        float Around()
+        {
+            if (hisFrame != Time.frameCount) { hisFrame = Time.frameCount; his = GameDirector.Instance != null && GameDirector.Instance.IsSpawned ? GameDirector.Instance.hush as Hush : null; if (his != null && (his.Away || his.Rides)) his = null; }
+            float want = 1f, pace = Options.Now.calmLights ? 0.12f : 0.2f; if (his != null)
+            {
+                var h = HushHabits.Now; var d = transform.position - his.transform.position; float far = new Vector2(d.x, d.z).magnitude; if (Mathf.Abs(d.y - 2f) < 3f && far < h.sinkFar) { want = Mathf.Lerp(h.sinkTo, 1f, Mathf.InverseLerp(h.sinkFar * 0.45f, h.sinkFar, far)); pace = Options.Now.calmLights ? 0.3f : 0.9f; }
+                if (his.State.Value == Mood.Chase && Time.time > nextGone && Time.time > goneUntil && far > 1f && far < 7f && Mathf.Abs(d.y - 2f) < 3f && Vector3.Dot(his.transform.forward, d) < -0.5f) { nextGone = Time.time + 0.55f; goneUntil = Time.time + h.lampsGone; Sfx.At("lamp_fail", transform.position, 0.5f, 0.8f); }
+            }
+            if (Time.time < goneUntil) { want = 0.03f; pace = Options.Now.calmLights ? 0.4f : 2.4f; } return sink = Mathf.MoveTowards(sink, want, pace * Time.deltaTime);
+        }
         void Update() => Burn();
         /// <summary>Also called the moment its room comes into view, so nobody sees it dark for a frame.</summary>
         public void Burn()
@@ -59,6 +71,7 @@ namespace MonsterSuit
                 if (!colored) { colored = true; tone = bulb.color; } float beat = Time.time * (Options.Now.calmLights ? 0.5f : 1.05f) + seed; int n = Mathf.FloorToInt(beat); var c = Color.Lerp(Hue(n), Hue(n + 1), Mathf.SmoothStep(0, 1, Mathf.Clamp01((beat - n) * 2.2f - 0.6f))); bulb.color = Color.Lerp(tone, c, party); want *= Mathf.Lerp(1f, 1.35f, party);
             }
             else if (colored) { colored = false; bulb.color = tone; }
+            if (kind != Kind.Emergency) want *= Around();
             if (!Mathf.Approximately(want, last))
             {
                 if (bulb != null) { bulb.intensity = full * want; bulb.enabled = want > 0.001f; }

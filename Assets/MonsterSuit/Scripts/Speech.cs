@@ -49,7 +49,8 @@ namespace MonsterSuit
             for (int i = live.Count - 1; i >= 0; i--)
             {
                 var p = live[i]; if (p.on != null && p.source != null) p.source.transform.position = p.on.position;
-                if (!p.begun && p.work.IsCompleted) { p.begun = true; p.line.from += p.line.Cut ? 0 : Time.time - p.line.from; if (!p.work.IsFaulted && !p.line.Cut) { var data = p.work.Result; var c = AudioClip.Create("Words", data.Length, 1, Rate, false); c.SetData(data, 0); p.source.clip = c; p.source.volume = (p.speaker ? 0.34f : 0.75f) * p.loud * Sfx.Level(p.speaker ? Bus.Ambience : Bus.Monsters); p.source.Play(); } }
+                if (!p.begun && p.work.IsCompleted) { p.begun = true; p.line.from += p.line.Cut ? 0 : Time.time - p.line.from; if (!p.work.IsFaulted && !p.line.Cut) { var data = p.work.Result; var c = AudioClip.Create("Words", data.Length, 1, Rate, false); c.SetData(data, 0); p.source.clip = c; p.source.Play(); } }
+                if (p.source != null) p.source.volume = (p.speaker ? 0.34f : 0.75f) * p.loud * Sfx.Level(p.speaker ? Bus.Ambience : Bus.Monsters) * Sfx.Others;
                 if (p.begun && (p.line.Over || p.line.Cut) && Time.time > p.line.from + p.line.seconds + 0.6f) { if (p.source != null) { if (p.source.clip != null) Destroy(p.source.clip); Destroy(p.source.gameObject); } live.RemoveAt(i); }
             }
         }

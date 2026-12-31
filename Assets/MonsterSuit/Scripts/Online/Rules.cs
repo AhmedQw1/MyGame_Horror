@@ -44,12 +44,12 @@ namespace MonsterSuit
         /// <summary>From 0 to 1: how much of what the monster can do it uses by now.</summary>
         public float Pressure(int ordersDone, bool escape) => Mathf.Clamp01(((ordersDone - By(1.4f, 1f, 0.6f, 0.6f)) / 3.4f + (escape ? 0.25f : 0f)) * Hard(0.65f, 1f, 1.15f) + Hard(0f, 0f, 0.15f));
         /// <summary>How long it stays, and how long it stays away.</summary>
-        public float Visit(float pressure) => Mathf.Lerp(By(48f, 54f, 60f, 60f), By(85f, 98f, 110f, 110f), pressure) * Hard(0.8f, 1f, 1.1f);
-        public float Rest(float pressure) => Mathf.Lerp(By(46f, 40f, 36f, 34f), By(24f, 19f, 15f, 14f), pressure) * Hard(1.35f, 1f, 0.85f);
+        public float Visit(float pressure) => Mathf.Lerp(By(40f, 42f, 44f, 45f), By(65f, 68f, 72f, 75f), pressure) * Hard(0.8f, 1f, 1.1f);
+        public float Rest(float pressure) => Mathf.Lerp(By(95f, 90f, 85f, 80f), By(65f, 63f, 61f, 60f), pressure) * Hard(1.35f, 1f, 0.85f);
         /// <summary>How soon a scream brings it back, and how long nothing does after it took someone.</summary>
         public float Alarm => By(11f, 8f, 6f, 6f); public float Mercy => By(48f, 32f, 22f, 20f) * Hard(1.3f, 1f, 0.8f);
         /// <summary>How long it looks at a suit before it believes you.</summary>
-        public float Look => Random.Range(By(2.6f, 2.9f, 3.2f, 3.2f), By(3.6f, 4.3f, 5f, 5f)) * Hard(0.8f, 1f, 1.15f);
+        public float LookFor(float pressure) => Random.Range(Mathf.Lerp(Hard(3f, 4f, 5f), Hard(3.6f, 5f, 6.2f), pressure), Mathf.Lerp(Hard(4.2f, 5.6f, 6.6f), Hard(5f, 7f, 8f), pressure));
         /// <summary>How fast it is, and how fast it notices, compared to normal.</summary>
         public float Pace => Hard(0.92f, 1f, 1.05f); public float Eyes => Hard(0.75f, 1f, 1.25f);
 

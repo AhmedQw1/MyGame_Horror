@@ -178,11 +178,11 @@ namespace MonsterSuit
             {
                 stress = Mathf.Max(0, stress - dt * 0.03f); away -= dt; if (Rage && away > 1f) away = 1f; if (away > 0) return; var where = Rage ? ragePoint : Target(); now.ServerCome(where, Rage ? 4f : Mathf.Lerp(10f, 6.5f, Pressure)); visit = 0; hint = 16f; Debug.Log("[MonsterSuit] " + now.called + " comes, pressure " + Pressure.ToString("0.00")); return;
             }
-            if (Show.Busy) return; visit += dt; stress = Mathf.Clamp(stress + dt * (chase ? 0.028f : near < 7f ? 0.02f : near < 14f ? 0.008f : -0.004f), 0f, 1.4f); hint -= dt; if (hint <= 0 && !chase) { hint = Mathf.Lerp(22f, 13f, Pressure); now.ServerArea(Target(), Mathf.Lerp(9f, 5.5f, Pressure)); }
+            if (Show.Busy || now is Hush { State: { Value: Mood.Hang } }) return; here += dt; visit += dt; stress = Mathf.Clamp(stress + dt * (chase ? 0.028f : near < 7f ? 0.02f : near < 14f ? 0.008f : -0.004f), 0f, 1.4f); hint -= dt; if (hint <= 0 && !chase) { hint = Mathf.Lerp(22f, 13f, Pressure); now.ServerArea(Target(), Mathf.Lerp(9f, 5.5f, Pressure)); }
             if (!Rage && !chase && !KeepHim && (stress > 1f || visit > rules.Visit(Pressure))) now.ServerSendAway();
         }
         /// <summary>A monster has left the building. Another one may come next time, if the map has more than one.</summary>
-        public void ServerLeft(Monster m) { if (m != now) return; away = Mathf.Max(away, Rage ? 3f : Rules.Rest(Pressure) * Random.Range(0.8f, 1.25f)); now = Choose(); }
+        public void ServerLeft(Monster m) { if (m != now) return; away = Mathf.Max(away, Rage ? 3f : Rules.Rest(Pressure) * Random.Range(0.75f, 1.25f)); hurried = false; now = Choose(); }
         Monster Choose() { var a = Monster.All.FindAll(m => m.IsSpawned); return a.Count == 0 ? null : a[Random.Range(0, a.Count)]; }
 
         /// <summary>A rough place to look: near whoever is alone. Never the exact spot.</summary>
@@ -214,7 +214,7 @@ namespace MonsterSuit
         /// <summary>A worker screamed. If he is not in the building, he is on his way now.</summary>
         /// <summary>Only one of them screams at a time, and then it is quiet for a while. A scream has to stay a shock.</summary>
         public bool MayScream => Time.time > screamAt + Rules.ScreamAgain(Pressure); float screamAt = -99f;
-        public void ServerAlarm(Vector3 at, PlayerAvatar who) { screamAt = Time.time; Alarms.Value++; if (!Power.Value || now == null) return; if (now.Away) { if (Time.time > calmUntil && (firstVisit <= 0 || stress < 0.8f)) { away = Mathf.Min(away, Rules.Alarm); } } else now.ServerHear(at, 60f); }
+        public void ServerAlarm(Vector3 at, PlayerAvatar who) { screamAt = Time.time; Alarms.Value++; if (!Power.Value || now == null) return; if (now.Away) { if (Time.time > calmUntil && (firstVisit <= 0 || stress < 0.8f)) { if (!hurried) { hurried = true; away = Mathf.Max(Mathf.Min(away, Rules.Alarm), away * 0.6f); } } } else now.ServerHear(at, 60f); }
         public void ServerRage(float seconds, Vector3 at) { rageUntil = Time.time + seconds; ragePoint = at; if (now == null || now.Away) away = Mathf.Min(away, 2.5f); else now.ServerHear(at, 90f); RageRpc(); }
         [Rpc(SendTo.Everyone)] void RageRpc() { Sfx.Here("rage"); Lamp.Scare(Camera.main != null ? Camera.main.transform.position : Vector3.zero, 60f, 1.4f); }
         public void ServerFlash(Vector3 at, float power) => FlashRpc(at, power);
@@ -224,6 +224,9 @@ namespace MonsterSuit
         public void ServerDressed(PlayerAvatar p, bool on) { foreach (var m in Monster.All) if (m.IsSpawned) m.ServerDressed(p); }
         public void ServerSpotted(PlayerAvatar p) { }
         /// <summary>After he has taken someone, no scream brings him straight back.</summary>
+        bool hurried; float here;
+        /// <summary>For tests: how much of the night with power he was in the building, from 0 to 1.</summary>
+        public float HereShare => Power.Value ? here / Mathf.Max(1f, (float)(Now - PowerSince.Value)) : 0f;
         float calmUntil; public void ServerCaught(PlayerAvatar p) { calmUntil = Time.time + Rules.Mercy; Caught.Value++; p.Hugs.Value++; Intercom.Me?.ServerTopic("caught", p); stress = 0.6f; rageUntil = Mathf.Min(rageUntil, Time.time + 6f); SayAllBut(p); }
         void SayAllBut(PlayerAvatar p) { if (PlayerAvatar.Players.Count > 1) SayRpc("CAUGHT|" + p.Called, 6f); }
         public void ServerLost(PlayerAvatar p) { if (PlayerAvatar.Players.Count > 1) SayRpc("LOST|" + p.Called, 7f); foreach (var w in workers) if (!w.Up.Value) { w.ServerRise(p.transform.position, (byte)(p.Number.Value % 3)); return; } }

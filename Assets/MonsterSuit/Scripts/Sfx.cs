@@ -11,7 +11,12 @@ namespace MonsterSuit
     {
         class Loop { public AudioSource source; public SoundBook.Entry entry; public float want, now; public AudioLowPassFilter wall; public float next; }
         static Sfx me; static SoundBook book;
-        readonly List<AudioSource> pool = new List<AudioSource>(); readonly List<Loop> loops = new List<Loop>(); int turn;
+        readonly List<AudioSource> pool = new List<AudioSource>(); readonly List<Loop> loops = new List<Loop>(); int turn; readonly Dictionary<AudioSource, (float volume, bool his)> played = new Dictionary<AudioSource, (float, bool)>(); static float duckUntil = -1f, duckTo; 
+        /// <summary>How loud everything is that is neither your breath nor him: 1 as always, 0 silent.</summary>
+        public static float Others { get; private set; } = 1f;
+        /// <summary>The world goes silent as long as somebody keeps calling this. Only your breath, the air and he are left.</summary>
+        public static void Hush_(float to = 0f) { duckUntil = Time.unscaledTime + 0.25f; duckTo = to; _ = Me; }
+        static bool His(string name) => name.StartsWith("hush_") || name == "breath_suit" || name == "cough" || name == "locker_open" || name == "hooks" || name == "scare";
         /// <summary>Text, where it comes from, and whether it is a monster.</summary>
         public static event Action<string, Vector3?, bool> Caption;
 
@@ -52,7 +57,7 @@ namespace MonsterSuit
             AudioSource s = null; for (int i = 0; i < pool.Count; i++) { var q = pool[(turn + i) % pool.Count]; if (!q.isPlaying) { s = q; turn = (turn + i + 1) % pool.Count; break; } } if (s == null) { s = pool[turn]; turn = (turn + 1) % pool.Count; }
             float r = range > 0 ? range : e.range; s.clip = e.clips[UnityEngine.Random.Range(0, e.clips.Length)]; s.volume = e.volume * volume * Level(e.bus); s.pitch = pitch * UnityEngine.Random.Range(1f - e.wobble, 1f + e.wobble); s.loop = false; Shape(s, at.HasValue ? r : 0f);
             var f = s.GetComponent<AudioLowPassFilter>(); f.cutoffFrequency = 22000f; if (at.HasValue) { s.transform.position = at.Value; f.cutoffFrequency = Muffle(at.Value); if (f.cutoffFrequency < 9000f) s.volume *= 0.75f; }
-            s.Play();
+            played[s] = (s.volume, His(name)); if (!played[s].his) s.volume *= Others; s.Play();
             if (e.caption.Length > 0 && (!at.HasValue || Camera.main == null || Vector3.Distance(at.Value, Camera.main.transform.position) < r * 0.75f)) Caption?.Invoke(e.caption, at, e.bus == Bus.Monsters);
             return s;
         }
@@ -74,10 +79,11 @@ namespace MonsterSuit
 
         void Update()
         {
+            float others = Time.unscaledTime < duckUntil ? duckTo : 1f; if (!Mathf.Approximately(others, Others)) { Others = Mathf.MoveTowards(Others, others, Time.unscaledDeltaTime * (others < Others ? 2.2f : 0.8f)); foreach (var s in pool) if (s.isPlaying && played.TryGetValue(s, out var q) && !q.his) s.volume = q.volume * Others; }
             for (int i = loops.Count - 1; i >= 0; i--)
             {
                 var l = loops[i]; if (l.source == null) { loops.RemoveAt(i); continue; }
-                l.now = Mathf.MoveTowards(l.now, l.want, Time.unscaledDeltaTime * 1.3f); l.source.volume = l.now * l.entry.volume * Level(l.entry.bus);
+                l.now = Mathf.MoveTowards(l.now, l.want, Time.unscaledDeltaTime * 1.3f); l.source.volume = l.now * l.entry.volume * Level(l.entry.bus) * (His(l.entry.name) ? 1f : Others);
                 if (l.wall == null) continue; if (Time.unscaledTime > l.next) { l.next = Time.unscaledTime + 0.35f + UnityEngine.Random.value * 0.1f; l.source.priority = l.now > 0.02f ? 110 : 250; target[l.source] = Muffle(l.source.transform.position); }
                 if (target.TryGetValue(l.source, out float to)) l.wall.cutoffFrequency = Mathf.Lerp(l.wall.cutoffFrequency, to, Time.unscaledDeltaTime * 6f);
             }
